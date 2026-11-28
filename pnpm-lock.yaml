@@ -27,26 +27,26 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(terser@5.51.4))
 
-  apps/mobile:
+  apps/budget:
     dependencies:
       '@expo/ui':
         specifier: ~58.0.29
         version: 58.0.29(@babel/core@7.29.13)(expo@58.0.26)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.0(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@ra/assistant':
         specifier: workspace:*
-        version: link:../../packages/assistant
+        version: link:../../packages/budget/assistant
       '@ra/core':
         specifier: workspace:*
-        version: link:../../packages/core
+        version: link:../../packages/budget/core
       '@ra/insights':
         specifier: workspace:*
-        version: link:../../packages/insights
+        version: link:../../packages/budget/insights
       '@ra/parser':
         specifier: workspace:*
-        version: link:../../packages/parser
+        version: link:../../packages/budget/parser
       '@ra/team':
         specifier: workspace:*
-        version: link:../../packages/team
+        version: link:../../packages/budget/team
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))
@@ -157,7 +157,7 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
-  packages/assistant:
+  packages/budget/assistant:
     dependencies:
       '@ra/core':
         specifier: workspace:*
@@ -166,25 +166,25 @@ importers:
         specifier: workspace:*
         version: link:../parser
 
-  packages/core:
+  packages/budget/core:
     dependencies:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
 
-  packages/insights:
+  packages/budget/insights:
     dependencies:
       '@ra/core':
         specifier: workspace:*
         version: link:../core
 
-  packages/parser:
+  packages/budget/parser:
     dependencies:
       '@ra/core':
         specifier: workspace:*
         version: link:../core
 
-  packages/team: {}
+  packages/budget/team: {}
 
 packages:
 

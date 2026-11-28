@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "mobile-web",
+      "name": "budget-web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@ra/mobile", "exec", "expo", "start", "--web", "--port", "8081"],
+      "runtimeArgs": ["--filter", "@ra/budget-app", "exec", "expo", "start", "--web", "--port", "8081"],
       "port": 8081
     }
   ]

@@ -85,7 +85,7 @@ export const en: Messages = {
     forgot: "Forgot your password?",
     forgotHelp: "Sign in with an email code, then choose a new password in your profile.",
     confirmSignUp: "To confirm your account, enter the code sent to {{email}}.",
-    notConfigured: "Supabase isn't configured yet: fill in apps/mobile/.env and restart Expo.",
+    notConfigured: "Supabase isn't configured yet: fill in apps/budget/.env and restart Expo.",
     errors: {
       invalidCredentials: "Wrong email or password.",
       userExists: "An account already exists with this email. Sign in instead.",

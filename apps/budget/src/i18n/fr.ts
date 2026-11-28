@@ -85,7 +85,7 @@ export const fr = {
       "Connecte-toi avec un code reçu par e-mail, puis choisis un nouveau mot de passe dans ton profil.",
     confirmSignUp: "Pour confirmer ton compte, saisis le code envoyé à {{email}}.",
     notConfigured:
-      "Supabase n'est pas encore configuré : remplis le fichier apps/mobile/.env puis relance Expo.",
+      "Supabase n'est pas encore configuré : remplis le fichier apps/budget/.env puis relance Expo.",
     errors: {
       invalidCredentials: "E-mail ou mot de passe incorrect.",
       userExists: "Un compte existe déjà avec cet e-mail. Connecte-toi plutôt.",

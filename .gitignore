@@ -9,3 +9,5 @@ web-build/
 .env.*
 !.env.example
 .DS_Store
+dist-site/
+.wrangler/

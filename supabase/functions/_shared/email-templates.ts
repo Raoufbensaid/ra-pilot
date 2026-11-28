@@ -203,6 +203,32 @@ export function renderEmail(email: OutboxEmail, siteUrl: string): RenderedEmail 
         footer: "Tu reçois cet e-mail parce que tu participes à cette Team.",
       });
     }
+    case "confirm_receipts": {
+      const total = formatEuros(cents(p, "total_remaining_cents"));
+      const name = str(p, "name");
+      const raw = Array.isArray(p.lines) ? p.lines : [];
+      const lines = raw
+        .filter((l): l is Record<string, unknown> => typeof l === "object" && l !== null)
+        .map((l) => {
+          const from = str(l, "from_name", "Un membre");
+          const declared = cents(l, "declared_cents") > 0 ? ` (${from} indique te l'avoir envoyé)` : "";
+          return `• ${from} : ${formatEuros(cents(l, "remaining_cents"))}${declared}`;
+        });
+      return layout({
+        subject: `Confirme les ${total} que tu dois recevoir (${team})`,
+        title: "Confirme ce que tu as reçu",
+        lines: [
+          name ? `Bonjour ${name},` : "Bonjour,",
+          `Pour solder la Team « ${team} », tu dois recevoir ${total} au total :`,
+          ...lines,
+          "Quand l'argent est arrivé, ouvre le lien : tu peux tout confirmer d'un coup, ou personne par personne, même en partie.",
+        ],
+        button: "Confirmer ce que j'ai reçu",
+        url: `${site}/t/${token(p)}`,
+        footer:
+          "Ce lien ne sert qu'une fois et reste valable 7 jours. S'il reste quelque chose à recevoir, tu en recevras un nouveau.",
+      });
+    }
     case "confirm_repayment": {
       const from = str(p, "from_name", "Un membre");
       const declared = cents(p, "declared_cents");

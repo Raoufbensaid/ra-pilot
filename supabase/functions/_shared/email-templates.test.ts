@@ -172,6 +172,30 @@ describe("renderEmail", () => {
     expect(member.html).toContain("https://ra-budget.pages.dev/teams/t1");
   });
 
+  it("réceptions groupées : un seul e-mail avec le total et le détail par personne", () => {
+    const m = renderEmail(
+      {
+        kind: "confirm_receipts",
+        payload: {
+          token: "g1",
+          team_name: "Coloc",
+          name: "C",
+          total_remaining_cents: 20000,
+          lines: [
+            { from_name: "A", amount_cents: 10000, declared_cents: 10000, remaining_cents: 10000 },
+            { from_name: "B <b>", amount_cents: 10000, declared_cents: 0, remaining_cents: 10000 },
+          ],
+        },
+      },
+      site,
+    );
+    expect(m.subject).toBe("Confirme les 200,00 € que tu dois recevoir (Coloc)");
+    expect(m.html).toContain("https://ra-budget.pages.dev/t/g1");
+    expect(m.text).toContain("A : 100,00 € (A indique te l'avoir envoyé)");
+    expect(m.text).toContain("B <b> : 100,00 €");
+    expect(m.html).not.toContain("B <b>");
+  });
+
   it("réception pour un invité créancier : reste dû et lien de confirmation", () => {
     const m = renderEmail(
       {

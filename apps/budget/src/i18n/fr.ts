@@ -580,6 +580,25 @@ export const fr = {
         dispute: "Merci, ta contestation est transmise !",
       },
     },
+    receipts: {
+      title: "Confirme ce que tu as reçu",
+      intro:
+        "pour solder la Team « {{team}} », tu dois recevoir {{amount}} au total. Voici le détail par personne.",
+      total: "Total à recevoir",
+      line: "{{amount}} à recevoir",
+      already: "{{amount}} déjà confirmés",
+      confirmAll: "Je confirme avoir reçu la totalité de mon argent",
+      partial: "Je n'ai pas tout reçu",
+      partialHint: "Indique ce que tu as reçu de chaque personne. Laisse 0 si tu n'as rien reçu.",
+      amountFrom: "Reçu de {{name}} (€)",
+      sendPartial: "Confirmer ces montants",
+      nothing: "Indique au moins un montant reçu.",
+      back: "Retour",
+      hint: "Ce lien ne sert qu'une fois. S'il reste quelque chose à recevoir, tu recevras un nouveau lien.",
+      closed: "Ce lien n'est plus utilisable : tout a déjà été confirmé, ou la Team est close.",
+      doneAll: "Merci, tout est reçu !",
+      donePartial: "Merci, c'est noté ! Reste à recevoir : {{rest}}.",
+    },
     repayment: {
       title: "As-tu reçu l'argent de {{name}} ?",
       intro:

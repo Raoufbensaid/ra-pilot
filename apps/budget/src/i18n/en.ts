@@ -550,6 +550,25 @@ export const en: Messages = {
         dispute: "Thanks, your dispute has been passed on!",
       },
     },
+    receipts: {
+      title: "Confirm what you received",
+      intro:
+        "to settle the “{{team}}” Team, you should receive {{amount}} in total. Here is the detail per person.",
+      total: "Total to receive",
+      line: "{{amount}} to receive",
+      already: "{{amount}} already confirmed",
+      confirmAll: "I confirm I received all my money",
+      partial: "I didn't receive everything",
+      partialHint: "Enter what you received from each person. Leave 0 if you received nothing.",
+      amountFrom: "Received from {{name}} (€)",
+      sendPartial: "Confirm these amounts",
+      nothing: "Enter at least one amount received.",
+      back: "Back",
+      hint: "This link works once. If something is still owed to you, you'll get a new link.",
+      closed: "This link can no longer be used: everything was confirmed, or the Team is closed.",
+      doneAll: "Thanks, everything is received!",
+      donePartial: "Thanks, noted! Left to receive: {{rest}}.",
+    },
     repayment: {
       title: "Did you receive the money from {{name}}?",
       intro:

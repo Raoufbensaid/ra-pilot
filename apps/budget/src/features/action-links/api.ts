@@ -43,9 +43,27 @@ export interface LinkRepayment {
   remaining_cents: number;
 }
 
+/** Lien unique d'un invité créancier : tout ce qu'il doit recevoir sur le bilan. */
+export interface LinkReceipts {
+  total_remaining_cents: number;
+  lines: {
+    repayment_id: string;
+    from_name: string;
+    amount_cents: number;
+    declared_cents: number;
+    confirmed_cents: number;
+    remaining_cents: number;
+  }[];
+}
+
 export interface LinkView {
   state: LinkState;
-  kind?: "approve_expense" | "accept_invitation" | "approve_settlement" | "confirm_repayment";
+  kind?:
+    | "approve_expense"
+    | "accept_invitation"
+    | "approve_settlement"
+    | "confirm_repayment"
+    | "confirm_receipts";
   team_name?: string;
   member_name?: string;
   email?: string;
@@ -53,6 +71,7 @@ export interface LinkView {
   expense?: LinkExpense;
   settlement?: LinkSettlement;
   repayment?: LinkRepayment;
+  receipts?: LinkReceipts;
 }
 
 export type DisputeKind = "refuse" | "error" | "correction";
@@ -79,10 +98,12 @@ export function useLinkAct(token: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (args: {
-      action: "approve" | "dispute" | "confirm";
+      action: "approve" | "dispute" | "confirm" | "confirm_all";
       kind?: DisputeKind;
       reason?: string;
       amountCents?: number;
+      /** Montant reçu par remboursement (lien unique d'un créancier). */
+      amounts?: Record<string, number>;
     }) => {
       const { error } = await supabase.rpc("token_act", {
         p_token: token,
@@ -90,6 +111,7 @@ export function useLinkAct(token: string) {
         p_kind: args.kind ?? null,
         p_reason: args.reason ?? null,
         p_amount: args.amountCents ?? null,
+        p_amounts: args.amounts ?? null,
       });
       if (error) throw error;
     },

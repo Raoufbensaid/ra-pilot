@@ -165,6 +165,20 @@ reset role;
 select set_config('s.t2_ra', (select id from budget.repayments where settlement_id = pg_temp.v('s.t2_s') and from_member = pg_temp.v('s.t2_a'))::text, true);
 select set_config('s.t2_rb', (select id from budget.repayments where settlement_id = pg_temp.v('s.t2_s') and from_member = pg_temp.v('s.t2_b'))::text, true);
 
+-- Section 8.7 : un seul e-mail pour C, avec le total attendu (200 €), plus de lien par remboursement.
+do $$ begin
+  if (select count(*) from budget.email_outbox where to_email = 't2-c@test.local' and kind = 'confirm_receipts') <> 1
+     or (select (payload ->> 'total_remaining_cents')::int from budget.email_outbox
+         where to_email = 't2-c@test.local' and kind = 'confirm_receipts') <> 20000
+     or (select jsonb_array_length(payload -> 'lines') from budget.email_outbox
+         where to_email = 't2-c@test.local' and kind = 'confirm_receipts') <> 2 then
+    raise exception '8.7 : un seul e-mail de réception de 200 € (2 lignes) attendu pour C';
+  end if;
+  if exists (select 1 from budget.email_outbox where to_email = 't2-c@test.local' and kind = 'confirm_repayment') then
+    raise exception '8.7 : plus aucun lien par remboursement';
+  end if;
+end $$;
+
 -- Critère 15 : A et B déclarent leurs virements ; rien n'est confirmé pour autant.
 select pg_temp.login('a');
 set local role authenticated;
@@ -182,19 +196,24 @@ do $$ begin
   end if;
 end $$;
 
--- Critères 16 et 17 : C confirme par lien, sans compte, d'abord en partie.
-select set_config('s.t2_l1', (select payload ->> 'token' from budget.email_outbox
-  where kind = 'confirm_repayment' and to_email = 't2-c@test.local'
-    and payload ->> 'from_name' = (select display_name from budget.team_members where id = pg_temp.v('s.t2_a'))
-  order by created_at desc limit 1), true);
-select set_config('s.t2_l2', (select payload ->> 'token' from budget.email_outbox
-  where kind = 'confirm_repayment' and to_email = 't2-c@test.local'
-    and payload ->> 'from_name' = (select display_name from budget.team_members where id = pg_temp.v('s.t2_b'))
-  order by created_at desc limit 1), true);
+-- Critères 16 et 17 : C confirme par son lien unique, sans compte, d'abord en partie
+-- (100 € de A, 40 € de B).
+select set_config('s.t2_l1', pg_temp.last_token('t2-c@test.local', 'confirm_receipts'), true);
 select pg_temp.anon();
 set local role anon;
-select budget.token_act(current_setting('s.t2_l1'), 'confirm', null, null, 10000);
-select budget.token_act(current_setting('s.t2_l2'), 'confirm', null, null, 4000);
+do $$ declare v jsonb := budget.token_view(current_setting('s.t2_l1')); begin
+  if v ->> 'state' <> 'open' or (v -> 'receipts' ->> 'total_remaining_cents')::int <> 20000
+     or jsonb_array_length(v -> 'receipts' -> 'lines') <> 2 then
+    raise exception '8.7 : page avec 200 € et le détail par personne attendue, obtenu %', v;
+  end if;
+end $$;
+-- Montant supérieur au reste : refusé, rien n'est enregistré.
+select pg_temp.expect_error(format('select budget.token_act(%L, %L, p_amounts => %L)', current_setting('s.t2_l1'),
+  'confirm', jsonb_build_object(current_setting('s.t2_rb'), 10001)), 'invalid_amount');
+select budget.token_act(current_setting('s.t2_l1'), 'confirm', p_amounts => jsonb_build_object(
+  current_setting('s.t2_ra'), 10000, current_setting('s.t2_rb'), 4000));
+-- Lien réutilisé : refusé.
+select pg_temp.expect_error(format('select budget.token_act(%L, %L)', current_setting('s.t2_l1'), 'confirm_all'), 'link_used');
 reset role;
 do $$ begin
   -- Critère 18 : 60 € restent dus : la Team n'est pas soldée.
@@ -210,14 +229,35 @@ do $$ begin
     raise exception '16 : 2 confirmations horodatées par e-mail attendues';
   end if;
 end $$;
-select set_config('s.t2_l3', pg_temp.last_token('t2-c@test.local', 'confirm_repayment'), true);
+
+-- Un nouveau lien part pour le reste (60 €), et un seul.
+select set_config('s.t2_l2', pg_temp.last_token('t2-c@test.local', 'confirm_receipts'), true);
+do $$ begin
+  if current_setting('s.t2_l2') = current_setting('s.t2_l1') then
+    raise exception '8.7 : nouveau lien pour le reste attendu';
+  end if;
+  if (select payload ->> 'total_remaining_cents' from budget.email_outbox
+      where payload ->> 'token' = current_setting('s.t2_l2')) <> '6000' then
+    raise exception '8.7 : nouveau lien de 60 € attendu';
+  end if;
+  if (select count(*) from budget.action_tokens where kind = 'confirm_receipts'
+      and team_id = pg_temp.v('s.t2') and used_at is null and revoked_at is null) <> 1 then
+    raise exception '8.7 : un seul lien ouvert attendu';
+  end if;
+end $$;
+
+-- « Je confirme avoir reçu la totalité de mon argent » : la Team est soldée.
 select pg_temp.anon();
 set local role anon;
-select budget.token_act(current_setting('s.t2_l3'), 'confirm', null, null, 6000);
+select budget.token_act(current_setting('s.t2_l2'), 'confirm_all');
 reset role;
 do $$ begin
   if (select status from budget.teams where id = pg_temp.v('s.t2')) <> 'settled' then
-    raise exception '18 : Team soldée attendue après la dernière confirmation';
+    raise exception '18 : Team soldée attendue après la confirmation globale';
+  end if;
+  if (select count(*) from budget.action_tokens where kind = 'confirm_receipts'
+      and team_id = pg_temp.v('s.t2') and used_at is null and revoked_at is null) <> 0 then
+    raise exception '8.7 : plus aucun lien ouvert une fois tout reçu';
   end if;
 end $$;
 

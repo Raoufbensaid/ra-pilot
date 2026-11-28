@@ -23,6 +23,7 @@ import {
   LinkText,
   LinkUnavailable,
 } from "@/features/action-links/link-page";
+import { ReceiptsLink } from "@/features/action-links/receipts-link";
 import { RepaymentLink, SettlementLink } from "@/features/action-links/settlement-link";
 import { language } from "@/i18n";
 import { capitalize, categoryLabel, formatCents, formatDate } from "@/lib/format";
@@ -151,6 +152,14 @@ export default function ActionLinkScreen() {
       </>
     );
   }
+  if (data.state === "open" && data.kind === "confirm_receipts") {
+    return (
+      <>
+        {screen}
+        <ReceiptsLink token={token} data={data} />
+      </>
+    );
+  }
   if (data.state === "open" && data.kind === "confirm_repayment") {
     return (
       <>
@@ -169,9 +178,11 @@ export default function ActionLinkScreen() {
           closedText={
             data.kind === "approve_settlement"
               ? t("links.settlement.closed")
-              : data.kind === "confirm_repayment"
-                ? t("links.repayment.closed")
-                : t("links.expense.closed")
+              : data.kind === "confirm_receipts"
+                ? t("links.receipts.closed")
+                : data.kind === "confirm_repayment"
+                  ? t("links.repayment.closed")
+                  : t("links.expense.closed")
           }
         />
       </>

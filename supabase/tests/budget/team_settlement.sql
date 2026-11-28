@@ -267,28 +267,51 @@ set local role anon;
 select budget.token_act(current_setting('t.tz'), 'approve');
 reset role;
 select set_config('t.r3', (select id from budget.repayments where settlement_id = pg_temp.v('t.s3'))::text, true);
-select set_config('t.tk1', pg_temp.last_token('zoe@test.local', 'confirm_repayment'), true);
+select set_config('t.tk1', pg_temp.last_token('zoe@test.local', 'confirm_receipts'), true);
 select pg_temp.anon();
 set local role anon;
 do $$ declare v jsonb := budget.token_view(current_setting('t.tk1')); begin
-  if v ->> 'state' <> 'open' or (v -> 'repayment' ->> 'remaining_cents')::int <> 1000 then
+  if v ->> 'state' <> 'open' or (v -> 'receipts' ->> 'total_remaining_cents')::int <> 1000
+     or (v -> 'receipts' -> 'lines' -> 0 ->> 'repayment_id')::uuid <> pg_temp.v('t.r3') then
     raise exception '7 : lien de réception ouvert, 10 € restants attendus, obtenu %', v;
   end if;
 end $$;
-select pg_temp.expect_error(format('select budget.token_act(%L, %L, null, null, 5000)', current_setting('t.tk1'), 'confirm'), 'invalid_amount');
-select budget.token_act(current_setting('t.tk1'), 'confirm', null, null, 400);
-select pg_temp.expect_error(format('select budget.token_act(%L, %L, null, null, 600)', current_setting('t.tk1'), 'confirm'), 'link_used');
+select pg_temp.expect_error(format('select budget.token_act(%L, %L, p_amounts => %L)', current_setting('t.tk1'),
+  'confirm', jsonb_build_object(current_setting('t.r3'), 5000)), 'invalid_amount');
+select pg_temp.expect_error(format('select budget.token_act(%L, %L, p_amounts => %L)', current_setting('t.tk1'),
+  'confirm', '{}'), 'invalid_amount');
+-- Un remboursement d'une autre personne ne se confirme pas par ce lien.
+select pg_temp.expect_error(format('select budget.token_act(%L, %L, p_amounts => %L)', current_setting('t.tk1'),
+  'confirm', jsonb_build_object(current_setting('t.r1'), 1)), 'invalid_amount');
+select pg_temp.expect_error(format('select budget.token_act(%L, %L)', current_setting('t.tk1'), 'approve'), 'invalid_action');
+select budget.token_act(current_setting('t.tk1'), 'confirm', p_amounts => jsonb_build_object(current_setting('t.r3'), 400));
+select pg_temp.expect_error(format('select budget.token_act(%L, %L)', current_setting('t.tk1'), 'confirm_all'), 'link_used');
 reset role;
-select set_config('t.tk2', pg_temp.last_token('zoe@test.local', 'confirm_repayment'), true);
+select set_config('t.tk2', pg_temp.last_token('zoe@test.local', 'confirm_receipts'), true);
 do $$ begin
   if current_setting('t.tk2') = current_setting('t.tk1') then raise exception '7 : nouveau lien pour le reste attendu'; end if;
   if (select status || ':' || confirmed_cents from budget.repayments where id = pg_temp.v('t.r3')) <> 'partial:400' then
     raise exception '7 : partial 4 € attendu';
   end if;
 end $$;
+-- Un ancien lien par remboursement, envoyé avant la mise à jour, marche encore.
+select set_config('t.old', budget.issue_action_token('confirm_repayment', pg_temp.v('t.team2'), pg_temp.v('t.zoe'),
+  null, pg_temp.v('t.r3'), null, 'zoe@test.local'), true);
 select pg_temp.anon();
 set local role anon;
-select budget.token_act(current_setting('t.tk2'), 'confirm', null, null, 600);
+select budget.token_act(current_setting('t.old'), 'confirm', null, null, 100);
+-- Le lien précédent est remplacé par un nouveau, pour les 5 € restants.
+select pg_temp.expect_error(format('select budget.token_act(%L, %L)', current_setting('t.tk2'), 'confirm_all'), 'link_revoked');
+reset role;
+select set_config('t.tk3', pg_temp.last_token('zoe@test.local', 'confirm_receipts'), true);
+select pg_temp.anon();
+set local role anon;
+do $$ begin
+  if (budget.token_view(current_setting('t.tk3')) -> 'receipts' ->> 'total_remaining_cents')::int <> 500 then
+    raise exception '7 : 5 € restants attendus';
+  end if;
+end $$;
+select budget.token_act(current_setting('t.tk3'), 'confirm_all');
 reset role;
 do $$ begin
   if pg_temp.team_status('t.team2') <> 'settled' then raise exception '7 : Coloc soldée attendue'; end if;

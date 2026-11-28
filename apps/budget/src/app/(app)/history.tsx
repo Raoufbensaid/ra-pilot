@@ -1,3 +1,4 @@
+import { useSession } from "@ra/auth";
 import { Button, confirm, font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react-native";
@@ -14,7 +15,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SignInPrompt } from "@/components/sign-in-prompt";
-import { useSession } from "@/features/auth/session-provider";
 import {
   purchaseTotal,
   type SavedPurchase,

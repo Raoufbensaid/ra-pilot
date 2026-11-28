@@ -1,3 +1,4 @@
+import { useSession } from "@ra/auth";
 import {
   Button,
   confirm,
@@ -14,7 +15,6 @@ import { Pencil, XCircle } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSession } from "@/features/auth/session-provider";
 import { ReceiptPhoto } from "@/features/receipts/receipt-photo";
 import {
   canEditExpense,

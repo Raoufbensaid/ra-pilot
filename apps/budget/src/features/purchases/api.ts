@@ -2,9 +2,10 @@
  * Accès aux dépenses enregistrées dans Supabase. Les règles RLS de la base
  * garantissent que chacun ne lit et n'écrit que ses propres dépenses.
  */
+
+import { useSession } from "@ra/auth";
 import type { CategoryId, PurchaseDraft, Unit } from "@ra/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "@/features/auth/session-provider";
 import { supabase } from "@/lib/supabase";
 
 export interface SavedItem {

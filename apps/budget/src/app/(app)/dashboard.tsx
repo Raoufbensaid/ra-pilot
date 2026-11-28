@@ -1,3 +1,4 @@
+import { useSession } from "@ra/auth";
 import {
   compareToPrevious,
   firstDay,
@@ -23,7 +24,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SignInPrompt } from "@/components/sign-in-prompt";
-import { useSession } from "@/features/auth/session-provider";
 import { usePurchasesBetween } from "@/features/dashboard/api";
 import { BudgetCard } from "@/features/dashboard/budget-card";
 import { CategoryCard } from "@/features/dashboard/category-card";

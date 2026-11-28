@@ -3,12 +3,12 @@
  * le profil et dans toutes les Teams (fonction set_display_name).
  */
 
+import { useSession } from "@ra/auth";
 import { Button, Field, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { useSession } from "@/features/auth/session-provider";
 import { supabase } from "@/lib/supabase";
 
 function useDisplayName() {

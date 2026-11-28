@@ -1,0 +1,41 @@
+/** Texts shared by every Ra Pilot app (English). */
+import type { CommonMessages } from "./fr";
+
+export const en: CommonMessages = {
+  auth: {
+    modeCode: "Email code",
+    modePassword: "Password",
+    email: "Email address",
+    emailPlaceholder: "you@example.com",
+    password: "Password",
+    passwordHint: "At least 8 characters, with letters and digits.",
+    sendCode: "Get a code",
+    codeSent: "Code sent to {{email}}. Check your spam folder too.",
+    code: "Code from the email",
+    verify: "Verify code",
+    resend: "Resend code",
+    changeEmail: "Use another email",
+    signIn: "Sign in",
+    signUp: "Create my account",
+    toSignUp: "No account yet? Create one",
+    toSignIn: "Already have an account? Sign in",
+    forgot: "Forgot your password?",
+    forgotHelp: "Sign in with an email code, then choose a new password in your profile.",
+    confirmSignUp: "To confirm your account, enter the code sent to {{email}}.",
+    notConfigured: "Supabase isn't configured yet: fill in the app's .env file and restart Expo.",
+    errors: {
+      invalidCredentials: "Wrong email or password.",
+      userExists: "An account already exists with this email. Sign in instead.",
+      weakPassword: "Password too weak: at least 8 characters, with letters and digits.",
+      rateLimit: "Too many requests. Wait a few minutes and try again.",
+      badCode: "Wrong or expired code. Ask for a new one.",
+      invalidEmail: "This email address isn't valid.",
+      unknownAccount: "Can't sign in with this address.",
+      network: "No internet connection. Check your network.",
+      generic: "Something went wrong. Try again.",
+      emailRequired: "Enter your email address.",
+      passwordRequired: "Enter your password.",
+      codeRequired: "Enter the code you received.",
+    },
+  },
+};

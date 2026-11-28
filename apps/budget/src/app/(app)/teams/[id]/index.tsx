@@ -1,3 +1,4 @@
+import { useSession } from "@ra/auth";
 import {
   Button,
   confirm,
@@ -22,7 +23,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { useSession } from "@/features/auth/session-provider";
 import { ChatSection } from "@/features/team-chat/chat-section";
 import { ExpensesSection } from "@/features/team-expenses/expenses-section";
 import { AccountsSection } from "@/features/team-settlement/accounts-section";

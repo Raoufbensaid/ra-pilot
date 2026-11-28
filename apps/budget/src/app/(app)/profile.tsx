@@ -1,3 +1,4 @@
+import { authErrorMessage, useSession } from "@ra/auth";
 import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { LogOut } from "lucide-react-native";
 import { useState } from "react";
@@ -5,8 +6,6 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SignInPrompt } from "@/components/sign-in-prompt";
-import { authErrorMessage } from "@/features/auth/auth-errors";
-import { useSession } from "@/features/auth/session-provider";
 import { DisplayNameCard } from "@/features/profile/display-name-card";
 import { supabase } from "@/lib/supabase";
 

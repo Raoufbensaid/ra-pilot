@@ -4,6 +4,7 @@
  * (onglet Teams).
  */
 
+import { useSession } from "@ra/auth";
 import { Button } from "@ra/ui";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -15,7 +16,6 @@ import {
   LinkText,
   LinkUnavailable,
 } from "@/features/action-links/link-page";
-import { useSession } from "@/features/auth/session-provider";
 
 export default function InviteLinkScreen() {
   const { token = "" } = useLocalSearchParams<{ token: string }>();

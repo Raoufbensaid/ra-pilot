@@ -3,9 +3,10 @@
  * passent par des fonctions de la base qui vérifient les droits et laissent
  * une trace dans l'historique.
  */
+
+import { useSession } from "@ra/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { useSession } from "@/features/auth/session-provider";
 import { supabase } from "@/lib/supabase";
 
 export type TeamStatus = "active" | "closing" | "settling" | "settled" | "archived";

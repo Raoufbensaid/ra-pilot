@@ -4,8 +4,11 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.29",
+    "@ra/apps": "workspace:*",
     "@ra/assistant": "workspace:*",
+    "@ra/auth": "workspace:*",
     "@ra/core": "workspace:*",
+    "@ra/i18n": "workspace:*",
     "@ra/insights": "workspace:*",
     "@ra/parser": "workspace:*",
     "@ra/team": "workspace:*",

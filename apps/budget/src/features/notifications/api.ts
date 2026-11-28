@@ -1,7 +1,8 @@
 /** Notifications de l'application (validation demandée, contestation…), en temps réel. */
+
+import { useSession } from "@ra/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { useSession } from "@/features/auth/session-provider";
 import { supabase } from "@/lib/supabase";
 
 export type NotificationKind =

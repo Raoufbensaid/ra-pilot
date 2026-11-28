@@ -3,9 +3,10 @@
  * et le budget mensuel du profil. Les règles RLS limitent tout au compte connecté.
  * Ta part des dépenses de Team validées y est ajoutée.
  */
+
+import { useSession } from "@ra/auth";
 import type { InsightPurchase } from "@ra/insights";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "@/features/auth/session-provider";
 import type { SavedItem } from "@/features/purchases/api";
 import { fetchTeamShares, shareAsPurchase } from "@/features/team-shares/api";
 import { supabase } from "@/lib/supabase";

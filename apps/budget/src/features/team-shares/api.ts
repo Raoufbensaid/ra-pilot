@@ -2,10 +2,11 @@
  * Ta part des dépenses de Team validées (décision : « seulement ma part »).
  * Elle compte dans l'Historique et dans le Bilan comme une dépense personnelle.
  */
+
+import { useSession } from "@ra/auth";
 import type { CategoryId } from "@ra/core";
 import type { InsightPurchase } from "@ra/insights";
 import { useQuery } from "@tanstack/react-query";
-import { useSession } from "@/features/auth/session-provider";
 import { supabase } from "@/lib/supabase";
 
 export interface TeamShare {

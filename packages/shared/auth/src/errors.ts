@@ -1,7 +1,5 @@
-import type { TFunction } from "i18next";
-
 /** Message lisible pour une erreur d'authentification Supabase. */
-export function authErrorMessage(error: unknown, t: TFunction): string {
+export function authErrorMessage(error: unknown, t: (key: string) => string): string {
   const code =
     typeof error === "object" && error !== null && "code" in error
       ? String((error as { code?: unknown }).code ?? "")

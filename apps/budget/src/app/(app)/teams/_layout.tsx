@@ -1,8 +1,8 @@
+import { useSession } from "@ra/auth";
 import { useTheme } from "@ra/ui";
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { SignInPrompt } from "@/components/sign-in-prompt";
-import { useSession } from "@/features/auth/session-provider";
 
 function TeamsLayoutContent() {
   const { t } = useTranslation();

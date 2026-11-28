@@ -1,3 +1,4 @@
+import { useSession } from "@ra/auth";
 import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { Redirect, router } from "expo-router";
 import { Undo2 } from "lucide-react-native";
@@ -11,7 +12,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useSession } from "@/features/auth/session-provider";
 import { CartPanel } from "@/features/expense/cart-panel";
 import { ChatList } from "@/features/expense/chat-list";
 import { Composer } from "@/features/expense/composer";

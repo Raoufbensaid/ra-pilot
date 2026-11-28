@@ -1,10 +1,10 @@
+import { useSession } from "@ra/auth";
 import { space, useTheme } from "@ra/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { useSession } from "@/features/auth/session-provider";
 import { createReceipt, discardReceipt, uploadReceipt } from "@/features/receipts/api";
 import { useOcr } from "@/features/receipts/ocr";
 import { ScanCard, type ScannedReceipt } from "@/features/receipts/scan-card";

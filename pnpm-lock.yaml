@@ -32,12 +32,21 @@ importers:
       '@expo/ui':
         specifier: ~58.0.29
         version: 58.0.29(@babel/core@7.29.13)(expo@58.0.26)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.0(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      '@ra/apps':
+        specifier: workspace:*
+        version: link:../../packages/shared/apps
       '@ra/assistant':
         specifier: workspace:*
         version: link:../../packages/budget/assistant
+      '@ra/auth':
+        specifier: workspace:*
+        version: link:../../packages/shared/auth
       '@ra/core':
         specifier: workspace:*
         version: link:../../packages/budget/core
+      '@ra/i18n':
+        specifier: workspace:*
+        version: link:../../packages/shared/i18n
       '@ra/insights':
         specifier: workspace:*
         version: link:../../packages/budget/insights
@@ -188,6 +197,53 @@ importers:
         version: link:../core
 
   packages/budget/team: {}
+
+  packages/shared/apps: {}
+
+  packages/shared/auth:
+    dependencies:
+      '@ra/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@react-native-async-storage/async-storage':
+        specifier: '*'
+        version: 2.2.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))
+      '@supabase/supabase-js':
+        specifier: '*'
+        version: 2.119.2
+      '@tanstack/react-query':
+        specifier: '*'
+        version: 5.108.4(@types/react@19.3.0)(react@19.3.0)
+      i18next:
+        specifier: '*'
+        version: 27.2.6(typescript@7.0.2)
+      react:
+        specifier: '*'
+        version: 19.3.0
+      react-i18next:
+        specifier: '*'
+        version: 18.0.3(@types/react@19.3.0)(i18next@27.2.6(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2)
+      react-native:
+        specifier: '*'
+        version: 0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0)
+      react-native-safe-area-context:
+        specifier: '*'
+        version: 5.11.1(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      react-native-url-polyfill:
+        specifier: '*'
+        version: 4.0.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))
+
+  packages/shared/i18n:
+    dependencies:
+      expo-localization:
+        specifier: '*'
+        version: 58.0.5(expo@58.0.26)(react@19.3.0)
+      i18next:
+        specifier: '*'
+        version: 27.2.6(typescript@7.0.2)
+      react-i18next:
+        specifier: '*'
+        version: 18.0.3(@types/react@19.3.0)(i18next@27.2.6(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2)
 
   packages/shared/ui:
     dependencies:
@@ -5899,6 +5955,10 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
+  i18next@27.2.6(typescript@7.0.2):
+    optionalDependencies:
+      typescript: 7.0.2
+
   iceberg-js@0.8.1: {}
 
   ignore@5.3.2: {}
@@ -6616,6 +6676,15 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
       typescript: 6.0.3
+
+  react-i18next@18.0.3(@types/react@19.3.0)(i18next@27.2.6(typescript@7.0.2))(react@19.3.0)(typescript@7.0.2):
+    dependencies:
+      html-parse-stringify: 4.0.1
+      i18next: 27.2.6(typescript@7.0.2)
+      react: 19.3.0
+    optionalDependencies:
+      '@types/react': 19.3.0
+      typescript: 7.0.2
 
   react-is@18.3.1: {}
 

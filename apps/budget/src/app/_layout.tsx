@@ -1,4 +1,5 @@
 import "@/i18n";
+import { SessionProvider, useSession } from "@ra/auth";
 import { ThemeProvider, useTheme } from "@ra/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -7,7 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { budgetAccent } from "@/accent";
-import { SessionProvider, useSession } from "@/features/auth/session-provider";
+import { supabase } from "@/lib/supabase";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -46,7 +47,7 @@ export default function RootLayout() {
     <ThemeProvider accent={budgetAccent}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <SessionProvider>
+          <SessionProvider client={supabase}>
             <StatusBar style="auto" />
             <RootNavigator />
           </SessionProvider>

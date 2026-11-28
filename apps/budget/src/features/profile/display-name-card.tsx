@@ -18,6 +18,7 @@ function useDisplayName() {
     enabled: userId !== null,
     queryFn: async (): Promise<string> => {
       const { data, error } = await supabase
+        .schema("pilot")
         .from("profiles")
         .select("display_name")
         .eq("id", userId as string)
@@ -32,7 +33,7 @@ function useSetDisplayName() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (name: string) => {
-      const { error } = await supabase.rpc("set_display_name", { p_name: name });
+      const { error } = await supabase.schema("pilot").rpc("set_display_name", { p_name: name });
       if (error) throw error;
     },
     onSuccess: () => {

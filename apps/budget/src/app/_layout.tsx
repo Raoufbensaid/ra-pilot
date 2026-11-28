@@ -1,5 +1,5 @@
 import "@/i18n";
-import { SessionProvider, useSession } from "@ra/auth";
+import { SessionProvider, useActivateApp, useSession } from "@ra/auth";
 import { ThemeProvider, useTheme } from "@ra/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -20,6 +20,8 @@ const queryClient = new QueryClient({
 function RootNavigator() {
   const c = useTheme();
   const { session, loading } = useSession();
+  // Inscrit Ra Budget parmi les apps du compte (sans effet si c'est déjà fait).
+  useActivateApp("budget");
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();

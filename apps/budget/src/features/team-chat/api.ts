@@ -26,7 +26,7 @@ export function useTeamMessages(teamId: string) {
         "postgres_changes",
         {
           event: "INSERT",
-          schema: "public",
+          schema: "budget",
           table: "team_messages",
           filter: `team_id=eq.${teamId}`,
         },

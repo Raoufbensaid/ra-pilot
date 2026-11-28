@@ -131,9 +131,9 @@ function useTeamsRealtime(userId: string | null) {
     const channel = supabase
       // Nom unique : la liste et le détail peuvent être ouverts en même temps.
       .channel(`teams-${userId}-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "teams" }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "team_members" }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "team_invitations" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "budget", table: "teams" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "budget", table: "team_members" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "budget", table: "team_invitations" }, refresh)
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);

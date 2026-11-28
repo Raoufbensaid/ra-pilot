@@ -44,7 +44,13 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   const key = serviceKey();
   const url = Deno.env.get("SUPABASE_URL");
   if (!key || !url) throw new Error("server_key_missing");
-  const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
+  // Les fonctions de Ra Budget vivent dans l'espace « budget » de la base.
+  const headers: Record<string, string> = {
+    apikey: key,
+    "Content-Type": "application/json",
+    "Accept-Profile": "budget",
+    "Content-Profile": "budget",
+  };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
   const res = await fetch(`${url}/rest/v1/rpc/${name}`, {
     method: "POST",

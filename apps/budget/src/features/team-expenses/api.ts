@@ -168,14 +168,14 @@ function useExpensesRealtime(teamId: string) {
       .channel(`expenses-${teamId}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "expenses", filter: `team_id=eq.${teamId}` },
+        { event: "*", schema: "budget", table: "expenses", filter: `team_id=eq.${teamId}` },
         () => void client.invalidateQueries({ queryKey: KEY }),
       )
       // Les validations et contestations n'ont pas de team_id : la RLS filtre.
-      .on("postgres_changes", { event: "*", schema: "public", table: "expense_approvals" }, () =>
+      .on("postgres_changes", { event: "*", schema: "budget", table: "expense_approvals" }, () =>
         client.invalidateQueries({ queryKey: KEY }),
       )
-      .on("postgres_changes", { event: "*", schema: "public", table: "expense_disputes" }, () =>
+      .on("postgres_changes", { event: "*", schema: "budget", table: "expense_disputes" }, () =>
         client.invalidateQueries({ queryKey: KEY }),
       )
       .subscribe();

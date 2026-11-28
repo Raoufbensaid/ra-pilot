@@ -169,17 +169,17 @@ function useSettlementRealtime(teamId: string) {
       .channel(`settlement-${teamId}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "team_settlements", filter: `team_id=eq.${teamId}` },
+        { event: "*", schema: "budget", table: "team_settlements", filter: `team_id=eq.${teamId}` },
         refresh,
       )
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "settlement_approvals" },
+        { event: "*", schema: "budget", table: "settlement_approvals" },
         refresh,
       )
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "repayments", filter: `team_id=eq.${teamId}` },
+        { event: "*", schema: "budget", table: "repayments", filter: `team_id=eq.${teamId}` },
         refresh,
       )
       .subscribe();

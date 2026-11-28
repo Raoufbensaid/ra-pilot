@@ -61,13 +61,13 @@ export function usePurchasesBetween(from: string, to: string) {
 export function useBudget() {
   const userId = useSession().session?.user.id ?? null;
   return useQuery({
-    queryKey: ["profile", userId, "budget"],
+    queryKey: ["settings", userId, "budget"],
     enabled: userId !== null,
     queryFn: async (): Promise<number | null> => {
       const { data, error } = await supabase
-        .from("profiles")
+        .from("settings")
         .select("monthly_budget_cents")
-        .eq("id", userId as string)
+        .eq("user_id", userId as string)
         .maybeSingle();
       if (error) throw error;
       return (data?.monthly_budget_cents as number | null | undefined) ?? null;
@@ -81,13 +81,13 @@ export function useSetBudget() {
   return useMutation({
     mutationFn: async (cents: number | null) => {
       if (!userId) throw new Error("not signed in");
+      // Réglages de Ra Budget : la ligne est créée au premier enregistrement.
       const { error } = await supabase
-        .from("profiles")
-        .update({ monthly_budget_cents: cents })
-        .eq("id", userId);
+        .from("settings")
+        .upsert({ user_id: userId, monthly_budget_cents: cents });
       if (error) throw error;
       return cents;
     },
-    onSuccess: (cents) => client.setQueryData(["profile", userId, "budget"], cents),
+    onSuccess: (cents) => client.setQueryData(["settings", userId, "budget"], cents),
   });
 }

@@ -69,7 +69,15 @@ export function redirectsFor(apps) {
   }
   const hasPortal = apps.some((a) => a.path === "");
   const first = apps.find((a) => a.path !== "");
-  if (!hasPortal && first) lines.unshift(`/  /${first.path}/  302`);
+  if (!hasPortal && first) {
+    // Sans portail, les anciennes adresses à la racine (liens des e-mails déjà
+    // envoyés, favoris) mènent à la même page de la première app.
+    const legacy = first.routes.flatMap((route) => [
+      `/${route}  /${first.path}/${route}  302`,
+      `/${route}/*  /${first.path}/${route}/:splat  302`,
+    ]);
+    lines.unshift(`/  /${first.path}/  302`, ...legacy);
+  }
   return `${lines.join("\n")}\n`;
 }
 

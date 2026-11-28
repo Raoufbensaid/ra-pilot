@@ -30,6 +30,13 @@ describe("redirectsFor", () => {
     expect(lines(redirectsFor([{ path: "budget", routes: [] }]))).toContain("/  /budget/  302");
   });
 
+  it("sans portail, garde les anciennes adresses des e-mails (/t/…, /invite/…)", () => {
+    const out = lines(redirectsFor([{ path: "budget", routes: ["t", "invite"] }]));
+    expect(out).toContain("/t/*  /budget/t/:splat  302");
+    expect(out).toContain("/invite/*  /budget/invite/:splat  302");
+    expect(out).toContain("/t  /budget/t  302");
+  });
+
   it("avec un portail à la racine, sert ses pages sans préfixe", () => {
     const out = lines(
       redirectsFor([

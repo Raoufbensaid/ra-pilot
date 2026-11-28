@@ -1,9 +1,8 @@
+import { Button, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, Notice } from "@/components/ui";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import { type LinkState, useLinkResend } from "./api";
 
 /** Mise en page des pages ouvertes depuis un e-mail (sans connexion). */

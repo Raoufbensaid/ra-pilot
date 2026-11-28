@@ -1,11 +1,10 @@
 import { approvalState, requiredApprovers } from "@ra/team";
+import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { CircleCheck, Hourglass, TriangleExclamationPoint } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import { Button, Field, Notice } from "@/components/ui";
 import type { TeamMember } from "@/features/teams/api";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import {
   type ExpenseDispute,
   type TeamExpenseView,

@@ -1,3 +1,4 @@
+import { Button, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { Bell, ChevronRight, Plus } from "lucide-react-native";
 import { useState } from "react";
@@ -12,7 +13,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, Notice } from "@/components/ui";
 import { useUnreadCount } from "@/features/notifications/api";
 import {
   type ReceivedInvitation,
@@ -23,7 +23,6 @@ import {
 } from "@/features/teams/api";
 import { teamErrorMessage } from "@/features/teams/errors";
 import { StatusPill } from "@/features/teams/status-pill";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
   const { t } = useTranslation();

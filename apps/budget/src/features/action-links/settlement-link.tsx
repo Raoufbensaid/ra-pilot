@@ -3,14 +3,14 @@
  * Team, ou confirmer ce qu'il a reçu (montant modifiable pour un paiement
  * partiel).
  */
+
+import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { ArrowRight, CheckCircle2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import { Button, Field, Notice } from "@/components/ui";
 import { language } from "@/i18n";
 import { formatCents, parseEuros } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import { type LinkView, linkErrorMessage, useLinkAct } from "./api";
 import { LinkCard, LinkPage, LinkText } from "./link-page";
 

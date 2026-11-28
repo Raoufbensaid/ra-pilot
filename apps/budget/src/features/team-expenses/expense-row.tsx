@@ -1,9 +1,9 @@
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { ChevronRight } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, formatDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import type { TeamExpenseView } from "./api";
 import { ExpenseStatusPill } from "./expense-status";
 

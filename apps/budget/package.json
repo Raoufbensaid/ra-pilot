@@ -9,6 +9,7 @@
     "@ra/insights": "workspace:*",
     "@ra/parser": "workspace:*",
     "@ra/team": "workspace:*",
+    "@ra/ui": "workspace:*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "9.2.1",
     "@supabase/supabase-js": "^2.119.2",

@@ -2,14 +2,14 @@
  * Affiché à la place d'un onglet qui demande un compte (Bilan, Teams,
  * Historique, Profil) quand on utilise Ra Budget sans être connecté.
  */
+
+import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { LockKeyhole } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button } from "@/components/ui";
 import { chooseGuest } from "@/lib/guest";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 export function SignInPrompt() {
   const { t } = useTranslation();

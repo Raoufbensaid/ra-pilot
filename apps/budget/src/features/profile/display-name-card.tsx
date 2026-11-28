@@ -2,14 +2,14 @@
  * Pseudo affiché aux autres membres des Teams. Le changer le met à jour dans
  * le profil et dans toutes les Teams (fonction set_display_name).
  */
+
+import { Button, Field, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { Button, Field, Notice } from "@/components/ui";
 import { useSession } from "@/features/auth/session-provider";
 import { supabase } from "@/lib/supabase";
-import { type Palette, radius, space, useTheme } from "@/theme";
 
 function useDisplayName() {
   const userId = useSession().session?.user.id ?? null;

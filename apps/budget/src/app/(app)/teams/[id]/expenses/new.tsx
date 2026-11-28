@@ -1,3 +1,4 @@
+import { space, useTheme } from "@ra/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -12,7 +13,6 @@ import { expenseErrorMessage } from "@/features/team-expenses/errors";
 import { ExpenseForm, type ExpensePrefill } from "@/features/team-expenses/expense-form";
 import { myMember, useTeam } from "@/features/teams/api";
 import { supabase } from "@/lib/supabase";
-import { space, useTheme } from "@/theme";
 
 export default function NewTeamExpenseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

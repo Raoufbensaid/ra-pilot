@@ -1,7 +1,7 @@
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { Pencil, UserMinus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import type { TeamMember } from "./api";
 
 /** Initiales d'un nom (« Dana Lopez » → « DL »). */

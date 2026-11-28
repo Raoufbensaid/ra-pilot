@@ -2,16 +2,16 @@
  * Connexion : par code reçu par e-mail (sans mot de passe) ou par mot de passe.
  * Les codes à 6 chiffres fonctionnent partout (Expo Go, web), contrairement aux liens.
  */
+
+import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, Field, Notice } from "@/components/ui";
 import { authErrorMessage, isEmailNotConfirmed } from "@/features/auth/auth-errors";
 import { chooseGuest } from "@/lib/guest";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 type Mode = "code" | "password";
 /** « email » : connexion par code ; « signup » : confirmation d'un compte créé avec mot de passe. */

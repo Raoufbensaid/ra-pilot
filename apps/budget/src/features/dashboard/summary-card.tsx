@@ -1,11 +1,11 @@
 import type { Comparison, MonthSummary } from "@ra/insights";
 import { shiftMonth } from "@ra/insights";
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { TrendingDown, TrendingUp } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, formatMonth, formatPercent } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 /** Grand total du mois, comparaison avec le mois précédent et rythme de dépense. */
 export function SummaryCard({

@@ -5,6 +5,7 @@
 import type { CategoryId } from "@ra/core";
 import { lastDay, type MonthKey } from "@ra/insights";
 import { type DashboardExpense, summarizeTeam, teamMonths } from "@ra/team";
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { CircleAlert, CircleCheck, Hourglass, Receipt } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,7 +13,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { TeamExpenseView } from "@/features/team-expenses/api";
 import { language } from "@/i18n";
 import { capitalize, categoryLabel, formatCents, formatMonth } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 const money = (cents: number) => formatCents(cents, language);
 

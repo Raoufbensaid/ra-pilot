@@ -5,17 +5,16 @@
  */
 import type { PurchaseDraft } from "@ra/core";
 import { categoryTotals, type InsightPurchase, purchaseTotal } from "@ra/insights";
+import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { CircleCheck, CloudOff } from "lucide-react-native";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Button } from "@/components/ui";
 import { Card } from "@/features/dashboard/card";
 import { CategoryCard } from "@/features/dashboard/category-card";
 import { language } from "@/i18n";
 import { capitalize, formatCents, formatDate, isoDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 function toInsight(draft: PurchaseDraft, index: number): InsightPurchase {
   return {

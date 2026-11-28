@@ -1,12 +1,11 @@
 import { type BudgetLevel, budgetStatus, type MonthKey } from "@ra/insights";
+import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { CircleCheck, Pencil, TriangleExclamationPoint } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Button, Field, Notice } from "@/components/ui";
 import { language } from "@/i18n";
 import { formatCents, formatPercent, parseEuros } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import { useBudget, useSetBudget } from "./api";
 import { Card } from "./card";
 

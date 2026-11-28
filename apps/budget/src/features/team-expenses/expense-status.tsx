@@ -1,8 +1,8 @@
 import type { ExpenseStatus } from "@ra/team";
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { CircleCheck, CircleX, Hourglass, TriangleExclamationPoint } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 const ICONS = {
   pending: Hourglass,

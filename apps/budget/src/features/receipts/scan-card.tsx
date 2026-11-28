@@ -1,11 +1,10 @@
 import { type ParsedReceipt, parseReceiptText } from "@ra/parser";
+import { Button, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Images, ScanText } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Image, Platform, StyleSheet, Text, View } from "react-native";
-import { Button, Notice } from "@/components/ui";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 export interface ScannedReceipt {
   base64: string;

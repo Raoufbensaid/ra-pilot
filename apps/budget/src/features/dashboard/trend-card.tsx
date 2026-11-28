@@ -1,9 +1,9 @@
 import type { MonthKey, MonthTotal } from "@ra/insights";
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, formatMonth } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import { Card } from "./card";
 
 const CHART_HEIGHT = 120;

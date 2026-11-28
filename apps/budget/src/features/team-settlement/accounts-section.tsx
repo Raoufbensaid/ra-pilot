@@ -3,6 +3,17 @@
  * clôture (bilan à valider), remboursements et Team soldée.
  */
 import { computeBalances, planRepayments, type TeamExpense } from "@ra/team";
+import {
+  Button,
+  confirm,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  space,
+  useTheme,
+} from "@ra/ui";
 import { useRouter } from "expo-router";
 import {
   Archive,
@@ -17,13 +28,10 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { Button, Field, Notice } from "@/components/ui";
 import { type TeamExpenseView, useTeamExpenses } from "@/features/team-expenses/api";
 import type { Team, TeamMember } from "@/features/teams/api";
 import { language } from "@/i18n";
-import { confirm } from "@/lib/confirm";
 import { capitalize, formatCents, formatDate, parseEuros } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import {
   type Repayment,
   type Settlement,

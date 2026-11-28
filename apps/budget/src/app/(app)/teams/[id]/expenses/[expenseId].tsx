@@ -1,9 +1,19 @@
+import {
+  Button,
+  confirm,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  space,
+  useTheme,
+} from "@ra/ui";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Pencil, XCircle } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Button, Field, Notice } from "@/components/ui";
 import { useSession } from "@/features/auth/session-provider";
 import { ReceiptPhoto } from "@/features/receipts/receipt-photo";
 import {
@@ -19,9 +29,7 @@ import { ExpenseStatusPill } from "@/features/team-expenses/expense-status";
 import { HistoryCard } from "@/features/team-expenses/history-card";
 import { myMember, useTeam } from "@/features/teams/api";
 import { language } from "@/i18n";
-import { confirm } from "@/lib/confirm";
 import { capitalize, categoryLabel, formatCents, formatDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   const s = styles(useTheme());

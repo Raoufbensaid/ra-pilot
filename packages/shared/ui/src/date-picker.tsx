@@ -5,11 +5,22 @@
  */
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
-import { Button } from "@/components/ui";
-import { isoDate } from "@/lib/format";
-import { type Palette, radius, space, useTheme } from "@/theme";
+import { Button } from "./components";
+import { type Palette, radius, space } from "./palette";
+import { useTheme } from "./theme";
+
+/** Textes des boutons, traduits par l'app. */
+export interface DatePickerLabels {
+  choose: string;
+  cancel: string;
+}
+
+function isoDate(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
 
 function toDate(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
@@ -22,6 +33,7 @@ export function DatePicker({
   open,
   onChange,
   onClose,
+  labels,
 }: {
   value: string;
   /** Date la plus tardive possible (« AAAA-MM-JJ »). */
@@ -29,8 +41,8 @@ export function DatePicker({
   open: boolean;
   onChange: (iso: string) => void;
   onClose: () => void;
+  labels: DatePickerLabels;
 }) {
-  const { t } = useTranslation();
   const c = useTheme();
   const s = styles(c);
   const [draft, setDraft] = useState(() => toDate(value));
@@ -56,11 +68,7 @@ export function DatePicker({
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable
-        style={s.backdrop}
-        onPress={onClose}
-        accessibilityLabel={t("teams.detail.cancel")}
-      />
+      <Pressable style={s.backdrop} onPress={onClose} accessibilityLabel={labels.cancel} />
       <View style={s.sheet}>
         <DateTimePicker
           value={draft}
@@ -71,13 +79,13 @@ export function DatePicker({
           accentColor={c.accent}
         />
         <Button
-          label={t("datePicker.choose")}
+          label={labels.choose}
           onPress={() => {
             onChange(isoDate(draft));
             onClose();
           }}
         />
-        <Button variant="ghost" label={t("teams.detail.cancel")} onPress={onClose} />
+        <Button variant="ghost" label={labels.cancel} onPress={onClose} />
       </View>
     </Modal>
   );

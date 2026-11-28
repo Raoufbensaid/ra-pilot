@@ -47,6 +47,9 @@ importers:
       '@ra/team':
         specifier: workspace:*
         version: link:../../packages/budget/team
+      '@ra/ui':
+        specifier: workspace:*
+        version: link:../../packages/shared/ui
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))
@@ -185,6 +188,18 @@ importers:
         version: link:../core
 
   packages/budget/team: {}
+
+  packages/shared/ui:
+    dependencies:
+      '@react-native-community/datetimepicker':
+        specifier: '*'
+        version: 9.2.1(expo@58.0.26)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: '*'
+        version: 19.3.0
+      react-native:
+        specifier: '*'
+        version: 0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0)
 
 packages:
 

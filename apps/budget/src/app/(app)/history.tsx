@@ -1,3 +1,4 @@
+import { Button, confirm, font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react-native";
 import { useMemo, useState } from "react";
@@ -13,7 +14,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SignInPrompt } from "@/components/sign-in-prompt";
-import { Button } from "@/components/ui";
 import { useSession } from "@/features/auth/session-provider";
 import {
   purchaseTotal,
@@ -23,7 +23,6 @@ import {
 } from "@/features/purchases/api";
 import { type TeamShare, useTeamShares } from "@/features/team-shares/api";
 import { language } from "@/i18n";
-import { confirm } from "@/lib/confirm";
 import {
   capitalize,
   categoryLabel,
@@ -32,7 +31,6 @@ import {
   formatDate,
   isoDate,
 } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 /** Une ligne de l'historique : ta dépense, ou ta part d'une dépense de Team. */
 type Entry = { kind: "purchase"; purchase: SavedPurchase } | { kind: "team"; share: TeamShare };

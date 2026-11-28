@@ -2,12 +2,13 @@
  * Page ouverte depuis un e-mail par un invité sans compte : il voit la dépense
  * qui le concerne et la valide ou la conteste. Le lien ne sert qu'une fois.
  */
+
+import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { CheckCircle2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import { Button, Field, Notice } from "@/components/ui";
 import {
   type DisputeKind,
   type LinkExpense,
@@ -25,7 +26,6 @@ import {
 import { RepaymentLink, SettlementLink } from "@/features/action-links/settlement-link";
 import { language } from "@/i18n";
 import { capitalize, categoryLabel, formatCents, formatDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   const s = styles(useTheme());

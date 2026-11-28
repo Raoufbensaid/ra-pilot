@@ -8,6 +8,7 @@ import {
   shiftMonth,
   summarizeMonth,
 } from "@ra/insights";
+import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +23,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SignInPrompt } from "@/components/sign-in-prompt";
-import { Button } from "@/components/ui";
 import { useSession } from "@/features/auth/session-provider";
 import { usePurchasesBetween } from "@/features/dashboard/api";
 import { BudgetCard } from "@/features/dashboard/budget-card";
@@ -32,7 +32,6 @@ import { TopProductsCard } from "@/features/dashboard/top-products-card";
 import { TrendCard } from "@/features/dashboard/trend-card";
 import { language } from "@/i18n";
 import { capitalize, formatMonth, isoDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 const TREND_MONTHS = 6;
 

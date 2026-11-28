@@ -1,7 +1,7 @@
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { Archive, CircleCheck, CircleDot, Hourglass, Wallet } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import type { TeamStatus } from "./api";
 
 const ICONS = {

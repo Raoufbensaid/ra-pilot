@@ -1,10 +1,10 @@
 import { suggestProducts } from "@ra/parser";
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { ArrowUp, Mic, Square } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSpeech } from "@/lib/speech";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 interface Props {
   onSend: (text: string, viaVoice: boolean) => void;

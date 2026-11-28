@@ -1,9 +1,9 @@
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import type { TeamMember } from "@/features/teams/api";
 import { language } from "@/i18n";
 import { formatDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import { type HistoryEntry, useExpenseHistory } from "./api";
 
 function describe(

@@ -1,15 +1,23 @@
 import { CATEGORY_IDS, type CategoryId } from "@ra/core";
 import { buildShares, type SplitMode } from "@ra/team";
+import {
+  Button,
+  DatePicker,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  space,
+  useTheme,
+} from "@ra/ui";
 import { CalendarDays, Check, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { DatePicker } from "@/components/date-picker";
-import { Button, Field, Notice } from "@/components/ui";
 import type { TeamMember } from "@/features/teams/api";
 import { language } from "@/i18n";
 import { categoryLabel, formatCents, formatDate, isoDate, parseEuros } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 import type { ExpenseDraft, TeamExpenseView } from "./api";
 import {
   centsToText,
@@ -242,6 +250,7 @@ export function ExpenseForm({
             open={picking}
             onChange={setDate}
             onClose={() => setPicking(false)}
+            labels={{ choose: t("datePicker.choose"), cancel: t("teams.detail.cancel") }}
           />
         </View>
       </View>

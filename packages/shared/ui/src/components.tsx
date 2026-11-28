@@ -8,7 +8,8 @@ import {
   type TextInputProps,
   View,
 } from "react-native";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
+import { font, type Palette, radius, space } from "./palette";
+import { useTheme } from "./theme";
 
 interface ButtonProps {
   label: string;

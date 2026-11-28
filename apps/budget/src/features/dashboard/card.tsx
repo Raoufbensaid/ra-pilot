@@ -1,6 +1,6 @@
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 /** Carte du tableau de bord : un titre, une action facultative et un contenu. */
 export function Card({

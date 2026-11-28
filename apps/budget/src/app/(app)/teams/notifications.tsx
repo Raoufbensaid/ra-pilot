@@ -1,3 +1,4 @@
+import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { Bell, CheckCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -10,11 +11,9 @@ import {
   Text,
   View,
 } from "react-native";
-import { Button } from "@/components/ui";
 import { type AppNotification, useMarkRead, useNotifications } from "@/features/notifications/api";
 import { language } from "@/i18n";
 import { formatCents, formatDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 function text(n: AppNotification, t: ReturnType<typeof useTranslation>["t"]): string {
   const title = (n.data.title as string | undefined) ?? "";

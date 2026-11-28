@@ -1,10 +1,10 @@
 import type { PurchaseDraft } from "@ra/core";
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { CircleCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { language } from "@/i18n";
 import { capitalize, categoryLabel, describeItem, formatCents, formatDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 interface Props {
   draft: PurchaseDraft;

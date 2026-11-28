@@ -1,8 +1,8 @@
+import { useTheme } from "@ra/ui";
 import { Tabs } from "expo-router";
 import { ChartPie, History, PlusCircle, UserRound, Users } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useUnreadCount } from "@/features/notifications/api";
-import { useTheme } from "@/theme";
 
 export default function AppTabsLayout() {
   const { t } = useTranslation();

@@ -1,3 +1,14 @@
+import {
+  Button,
+  confirm,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  space,
+  useTheme,
+} from "@ra/ui";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { LogOut, MailX, Pencil, Trash2 } from "lucide-react-native";
 import { useState } from "react";
@@ -11,7 +22,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { Button, Field, Notice } from "@/components/ui";
 import { useSession } from "@/features/auth/session-provider";
 import { ChatSection } from "@/features/team-chat/chat-section";
 import { ExpensesSection } from "@/features/team-expenses/expenses-section";
@@ -33,9 +43,7 @@ import { GuestForm, InviteForm } from "@/features/teams/member-forms";
 import { MemberRow } from "@/features/teams/member-row";
 import { StatusPill } from "@/features/teams/status-pill";
 import { language } from "@/i18n";
-import { confirm } from "@/lib/confirm";
 import { formatDate } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 type Section = "members" | "chat" | "expenses" | "accounts";
 

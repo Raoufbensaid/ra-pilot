@@ -1,12 +1,13 @@
 import "@/i18n";
+import { ThemeProvider, useTheme } from "@ra/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { budgetAccent } from "@/accent";
 import { SessionProvider, useSession } from "@/features/auth/session-provider";
-import { useTheme } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -42,13 +43,15 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <SessionProvider>
-          <StatusBar style="auto" />
-          <RootNavigator />
-        </SessionProvider>
-      </QueryClientProvider>
-    </SafeAreaProvider>
+    <ThemeProvider accent={budgetAccent}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <SessionProvider>
+            <StatusBar style="auto" />
+            <RootNavigator />
+          </SessionProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </ThemeProvider>
   );
 }

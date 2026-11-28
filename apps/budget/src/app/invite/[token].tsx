@@ -3,9 +3,10 @@
  * personne se connecte avec l'adresse invitée pour accepter ou refuser
  * (onglet Teams).
  */
+
+import { Button } from "@ra/ui";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui";
 import { useLinkView } from "@/features/action-links/api";
 import {
   LinkCard,

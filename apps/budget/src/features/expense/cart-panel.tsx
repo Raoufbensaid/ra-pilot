@@ -1,4 +1,5 @@
 import { type Cart, type CartItem, cartTotals } from "@ra/assistant";
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import type { TFunction } from "i18next";
 import { ChevronDown, ChevronUp, ShoppingBasket, Trash2 } from "lucide-react-native";
 import { useState } from "react";
@@ -6,7 +7,6 @@ import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { language } from "@/i18n";
 import { capitalize, categoryLabel, describeItem, formatCents } from "@/lib/format";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 interface Props {
   cart: Cart;

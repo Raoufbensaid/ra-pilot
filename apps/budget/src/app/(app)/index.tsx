@@ -1,3 +1,4 @@
+import { font, type Palette, radius, space, useTheme } from "@ra/ui";
 import { Redirect, router } from "expo-router";
 import { Undo2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -20,7 +21,6 @@ import { useExpenseChat } from "@/features/expense/use-expense-chat";
 import { language } from "@/i18n";
 import { formatDate, isoDate } from "@/lib/format";
 import { guestChosen } from "@/lib/guest";
-import { font, type Palette, radius, space, useTheme } from "@/theme";
 
 /** Au-delà de cette largeur, le panier s'affiche à côté de la conversation. */
 const WIDE = 900;

@@ -3,6 +3,7 @@
  * par showPicker).
  */
 import { useEffect, useRef } from "react";
+import type { DatePickerLabels } from "./date-picker";
 
 export function DatePicker({
   value,
@@ -16,6 +17,8 @@ export function DatePicker({
   open: boolean;
   onChange: (iso: string) => void;
   onClose: () => void;
+  /** Inutilisés sur le web : le calendrier du navigateur a ses propres boutons. */
+  labels?: DatePickerLabels;
 }) {
   const input = useRef<HTMLInputElement | null>(null);
 

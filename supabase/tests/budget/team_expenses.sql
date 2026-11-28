@@ -1,5 +1,5 @@
 -- Test des dépenses de Team (transaction annulée : rien ne reste en base).
--- Lancer : pnpm exec supabase db query --remote --yes -f supabase/tests/team_expenses.sql
+-- Lancer : pnpm exec supabase db query --remote --yes -f supabase/tests/budget/team_expenses.sql
 begin;
 
 insert into auth.users (id, email, aud, role, email_confirmed_at)
@@ -38,59 +38,59 @@ grant execute on function pg_temp.draft(uuid, uuid[], text, int[]) to authentica
 -- ── A crée la Team, ajoute Dana, invite B ; C crée sa propre Team ──
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000c","role":"authenticated"}', true);
 set local role authenticated;
-select set_config('test.cteam', public.create_team('Autre', '👥')::text, true);
-select set_config('test.cm', (select id from public.team_members where team_id = current_setting('test.cteam')::uuid)::text, true);
+select set_config('test.cteam', budget.create_team('Autre', '👥')::text, true);
+select set_config('test.cm', (select id from budget.team_members where team_id = current_setting('test.cteam')::uuid)::text, true);
 reset role;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000a","role":"authenticated"}', true);
 set local role authenticated;
-select set_config('test.team', public.create_team('Voyage', '✈️')::text, true);
-select set_config('test.am', (select id from public.team_members where team_id = current_setting('test.team')::uuid and user_id = auth.uid())::text, true);
-select set_config('test.dana', public.add_guest(current_setting('test.team')::uuid, 'Dana', null)::text, true);
-select set_config('test.inv', public.invite_member(current_setting('test.team')::uuid, 'b@test.local')::text, true);
+select set_config('test.team', budget.create_team('Voyage', '✈️')::text, true);
+select set_config('test.am', (select id from budget.team_members where team_id = current_setting('test.team')::uuid and user_id = auth.uid())::text, true);
+select set_config('test.dana', budget.add_guest(current_setting('test.team')::uuid, 'Dana', null)::text, true);
+select set_config('test.inv', budget.invite_member(current_setting('test.team')::uuid, 'b@test.local')::text, true);
 reset role;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000b","role":"authenticated"}', true);
 set local role authenticated;
-select set_config('test.bm', public.respond_invitation(current_setting('test.inv')::uuid, true)::text, true);
+select set_config('test.bm', budget.respond_invitation(current_setting('test.inv')::uuid, true)::text, true);
 reset role;
 
 -- ── A saisit 10 € payés par Dana pour A, B et Dana ──
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000a","role":"authenticated"}', true);
 set local role authenticated;
-select set_config('test.exp', public.create_expense(
+select set_config('test.exp', budget.create_expense(
   current_setting('test.team')::uuid,
   pg_temp.draft(current_setting('test.dana')::uuid,
     array[current_setting('test.am'), current_setting('test.bm'), current_setting('test.dana')]::uuid[])
 )::text, true);
 
 do $$
-declare e public.expenses;
+declare e budget.expenses;
 begin
-  select * into e from public.expenses where id = current_setting('test.exp')::uuid;
+  select * into e from budget.expenses where id = current_setting('test.exp')::uuid;
   if e.status <> 'pending' or e.version <> 1 then raise exception 'statut/version inattendus'; end if;
   if e.entered_by <> current_setting('test.am')::uuid then raise exception 'saisi par doit être A'; end if;
   if e.paid_by <> current_setting('test.dana')::uuid then raise exception 'payé par doit être Dana'; end if;
-  if (select array_agg(share_cents order by position) from public.expense_beneficiaries
+  if (select array_agg(share_cents order by position) from budget.expense_beneficiaries
       where expense_id = e.id) <> array[334, 333, 333] then
     raise exception 'parts attendues 334/333/333';
   end if;
-  if (select count(*) from public.receipt_items where expense_id = e.id) <> 1 then
+  if (select count(*) from budget.receipt_items where expense_id = e.id) <> 1 then
     raise exception 'un article attendu';
   end if;
 end $$;
 
 -- Parts personnalisées fausses, membre d'une autre Team, dépense invalide.
-select pg_temp.expect_error(format('select public.create_expense(%L, pg_temp.draft(%L, array[%L, %L]::uuid[], %L, array[400, 500]))',
+select pg_temp.expect_error(format('select budget.create_expense(%L, pg_temp.draft(%L, array[%L, %L]::uuid[], %L, array[400, 500]))',
   current_setting('test.team'), current_setting('test.am'), current_setting('test.am'), current_setting('test.bm'), 'custom'), 'invalid_shares');
-select pg_temp.expect_error(format('select public.create_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]))',
+select pg_temp.expect_error(format('select budget.create_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]))',
   current_setting('test.team'), current_setting('test.am'), current_setting('test.cm')), 'invalid_member');
-select pg_temp.expect_error(format('select public.create_expense(%L, pg_temp.draft(%L, array[]::uuid[]))',
+select pg_temp.expect_error(format('select budget.create_expense(%L, pg_temp.draft(%L, array[]::uuid[]))',
   current_setting('test.team'), current_setting('test.am')), 'invalid_shares');
-select pg_temp.expect_error(format($f$select public.create_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]) || '{"total_cents": 0}')$f$,
+select pg_temp.expect_error(format($f$select budget.create_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]) || '{"total_cents": 0}')$f$,
   current_setting('test.team'), current_setting('test.am'), current_setting('test.am')), 'invalid_expense');
 -- Parts personnalisées justes.
-select public.create_expense(current_setting('test.team')::uuid,
+select budget.create_expense(current_setting('test.team')::uuid,
   pg_temp.draft(current_setting('test.am')::uuid,
     array[current_setting('test.am'), current_setting('test.bm')]::uuid[], 'custom', array[400, 600]));
 reset role;
@@ -99,11 +99,11 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000c","role":"authenticated"}', true);
 set local role authenticated;
 do $$ begin
-  if (select count(*) from public.expenses) <> 0 then raise exception 'C ne doit voir aucune dépense'; end if;
-  if (select count(*) from public.expense_beneficiaries) <> 0 then raise exception 'C ne doit voir aucune part'; end if;
-  if (select count(*) from public.receipt_items) <> 0 then raise exception 'C ne doit voir aucun article'; end if;
+  if (select count(*) from budget.expenses) <> 0 then raise exception 'C ne doit voir aucune dépense'; end if;
+  if (select count(*) from budget.expense_beneficiaries) <> 0 then raise exception 'C ne doit voir aucune part'; end if;
+  if (select count(*) from budget.receipt_items) <> 0 then raise exception 'C ne doit voir aucun article'; end if;
 end $$;
-select pg_temp.expect_error(format('select public.create_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]))',
+select pg_temp.expect_error(format('select budget.create_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]))',
   current_setting('test.team'), current_setting('test.cm'), current_setting('test.cm')), 'forbidden');
 reset role;
 
@@ -111,37 +111,37 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000b","role":"authenticated"}', true);
 set local role authenticated;
 do $$ begin
-  if (select count(*) from public.expenses) <> 2 then raise exception 'B doit voir les 2 dépenses'; end if;
+  if (select count(*) from budget.expenses) <> 2 then raise exception 'B doit voir les 2 dépenses'; end if;
 end $$;
-select pg_temp.expect_error(format('select public.update_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]))',
+select pg_temp.expect_error(format('select budget.update_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]))',
   current_setting('test.exp'), current_setting('test.bm'), current_setting('test.bm')), 'forbidden');
-select pg_temp.expect_error(format('select public.cancel_expense(%L, %L)', current_setting('test.exp'), 'non'), 'forbidden');
-select pg_temp.expect_error($q$insert into public.expenses (team_id, entered_by, paid_by, title, spent_on, total_cents, split_mode) values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'x', now(), 1, 'equal')$q$, 'permission denied for table expenses');
+select pg_temp.expect_error(format('select budget.cancel_expense(%L, %L)', current_setting('test.exp'), 'non'), 'forbidden');
+select pg_temp.expect_error($q$insert into budget.expenses (team_id, entered_by, paid_by, title, spent_on, total_cents, split_mode) values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'x', now(), 1, 'equal')$q$, 'permission denied for table expenses');
 reset role;
 
 -- ── A corrige (version 2, avant/après tracés), annule, ne peut plus supprimer la Team ──
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000a","role":"authenticated"}', true);
 set local role authenticated;
-select public.update_expense(current_setting('test.exp')::uuid,
+select budget.update_expense(current_setting('test.exp')::uuid,
   pg_temp.draft(current_setting('test.dana')::uuid,
     array[current_setting('test.am'), current_setting('test.dana')]::uuid[]));
 do $$ begin
-  if (select version from public.expenses where id = current_setting('test.exp')::uuid) <> 2
+  if (select version from budget.expenses where id = current_setting('test.exp')::uuid) <> 2
   then raise exception 'version 2 attendue'; end if;
-  if (select count(*) from public.expense_beneficiaries where expense_id = current_setting('test.exp')::uuid) <> 2
+  if (select count(*) from budget.expense_beneficiaries where expense_id = current_setting('test.exp')::uuid) <> 2
   then raise exception '2 bénéficiaires attendus après correction'; end if;
-  if not exists (select 1 from public.audit_logs where action = 'expense.updated'
+  if not exists (select 1 from budget.audit_logs where action = 'expense.updated'
       and target_id = current_setting('test.exp')::uuid and data ? 'before' and data ? 'after')
   then raise exception 'historique avant/après manquant'; end if;
 end $$;
-select public.cancel_expense(current_setting('test.exp')::uuid, 'Doublon');
+select budget.cancel_expense(current_setting('test.exp')::uuid, 'Doublon');
 do $$ begin
-  if (select status from public.expenses where id = current_setting('test.exp')::uuid) <> 'cancelled'
+  if (select status from budget.expenses where id = current_setting('test.exp')::uuid) <> 'cancelled'
   then raise exception 'dépense annulée attendue'; end if;
 end $$;
-select pg_temp.expect_error(format('select public.update_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]))',
+select pg_temp.expect_error(format('select budget.update_expense(%L, pg_temp.draft(%L, array[%L]::uuid[]))',
   current_setting('test.exp'), current_setting('test.am'), current_setting('test.am')), 'expense_cancelled');
-select pg_temp.expect_error(format('select public.delete_team(%L)', current_setting('test.team')), 'team_has_expenses');
+select pg_temp.expect_error(format('select budget.delete_team(%L)', current_setting('test.team')), 'team_has_expenses');
 reset role;
 
 select 'team_expenses : tous les tests passent' as resultat;

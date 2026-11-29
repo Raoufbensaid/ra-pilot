@@ -48,6 +48,24 @@ describe("redirectsFor", () => {
     expect(out.some((l) => l.startsWith("/  "))).toBe(false);
   });
 
+  it("avec un portail, garde les anciens liens des e-mails vers la première app", () => {
+    const out = lines(
+      redirectsFor([
+        { path: "", routes: ["settings", "sign-in"] },
+        { path: "budget", routes: ["invite", "sign-in", "t", "teams"] },
+      ]),
+    );
+    expect(out).toContain("/t/*  /budget/t/:splat  302");
+    expect(out).toContain("/invite/*  /budget/invite/:splat  302");
+    expect(out).toContain("/teams  /budget/teams  302");
+    // Une page du portail l'emporte : /sign-in reste celle du portail.
+    expect(out.some((l) => l.startsWith("/sign-in  /budget"))).toBe(false);
+    // Les anciennes adresses passent avant les pages du portail.
+    expect(out.indexOf("/t/*  /budget/t/:splat  302")).toBeLessThan(
+      out.indexOf("/settings  /  200"),
+    );
+  });
+
   it("refuse un chemin ou une route invalide", () => {
     expect(() => redirectsFor([{ path: "../x", routes: [] }])).toThrow();
     expect(() => redirectsFor([{ path: "budget", routes: ["_expo"] }])).toThrow();

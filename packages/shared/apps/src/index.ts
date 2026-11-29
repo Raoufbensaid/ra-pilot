@@ -88,3 +88,25 @@ export const RA_APPS: readonly RaApp[] = [
 export function findApp(id: string): RaApp | undefined {
   return RA_APPS.find((app) => app.id === id);
 }
+
+export interface AppGroups {
+  /** Apps déjà ouvertes par la personne. */
+  active: RaApp[];
+  /** Apps disponibles qu'elle n'a pas encore ouvertes. */
+  available: RaApp[];
+  /** Apps annoncées, pas encore prêtes. */
+  soon: RaApp[];
+}
+
+/** Tableau de bord du portail : les apps rangées, dans l'ordre du catalogue (sans le portail lui-même). */
+export function groupApps(apps: readonly RaApp[], activated: readonly string[]): AppGroups {
+  const on = new Set(activated);
+  const groups: AppGroups = { active: [], available: [], soon: [] };
+  for (const app of apps) {
+    if (app.id === "pilot") continue;
+    if (app.status === "soon") groups.soon.push(app);
+    else if (on.has(app.id)) groups.active.push(app);
+    else groups.available.push(app);
+  }
+  return groups;
+}

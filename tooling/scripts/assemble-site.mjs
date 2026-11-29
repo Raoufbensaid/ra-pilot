@@ -10,7 +10,10 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Les apps publiées : dossier source et chemin sur le site ("" = racine). */
-export const SITE_APPS = [{ dir: "apps/budget", path: "budget" }];
+export const SITE_APPS = [
+  { dir: "apps/pilot", path: "" },
+  { dir: "apps/budget", path: "budget" },
+];
 
 const VALID_PATH = /^[a-z0-9-]*$/;
 const VALID_ROUTE = /^[a-z0-9][a-z0-9-]*$/;
@@ -67,16 +70,21 @@ export function redirectsFor(apps) {
       lines.push(`${prefix}/${route}/*  ${prefix}/  200`);
     }
   }
-  const hasPortal = apps.some((a) => a.path === "");
+  const portal = apps.find((a) => a.path === "");
   const first = apps.find((a) => a.path !== "");
-  if (!hasPortal && first) {
-    // Sans portail, les anciennes adresses à la racine (liens des e-mails déjà
-    // envoyés, favoris) mènent à la même page de la première app.
-    const legacy = first.routes.flatMap((route) => [
-      `/${route}  /${first.path}/${route}  302`,
-      `/${route}/*  /${first.path}/${route}/:splat  302`,
-    ]);
-    lines.unshift(`/  /${first.path}/  302`, ...legacy);
+  if (first) {
+    // Les anciennes adresses à la racine (liens des e-mails déjà envoyés,
+    // favoris) mènent à la même page de la première app, sauf si le portail
+    // a une page du même nom.
+    const taken = new Set(portal ? portal.routes : []);
+    const legacy = first.routes
+      .filter((route) => !taken.has(route))
+      .flatMap((route) => [
+        `/${route}  /${first.path}/${route}  302`,
+        `/${route}/*  /${first.path}/${route}/:splat  302`,
+      ]);
+    // Sans portail, la racine mène aussi à la première app.
+    lines.unshift(...(portal ? [] : [`/  /${first.path}/  302`]), ...legacy);
   }
   return `${lines.join("\n")}\n`;
 }

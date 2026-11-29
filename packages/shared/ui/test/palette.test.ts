@@ -1,84 +1,56 @@
 import { describe, expect, it } from "vitest";
-import { type Accent, createTheme } from "../src/palette";
+import { contrastRatio } from "../src/contrast";
+import { type Accent, createTheme, TONES } from "../src/palette";
 
-// Palette de Ra Budget avant Ra Pilot : elle doit rester identique.
-const budgetAccent: Accent = {
-  light: {
-    accent: "#0E7C66",
-    accentPressed: "#0B6654",
-    accentSoft: "#DDF0EA",
-    onAccent: "#FFFFFF",
-  },
-  dark: { accent: "#3CC9A4", accentPressed: "#31AD8C", accentSoft: "#12352C", onAccent: "#06140F" },
-};
+// Couleur de Ra Budget dans la charte du portfolio : menthe.
+const menthe: Accent = { face: "#BDEBDC", edge: "#86D3BA", ink: "#0B6B52", text: "#0B6B52" };
 
 describe("createTheme", () => {
-  it("redonne exactement la palette actuelle de Ra Budget", () => {
-    const theme = createTheme(budgetAccent);
-    expect(theme.light).toEqual({
-      background: "#F5F4EF",
+  it("donne une seule palette claire aux couleurs de la charte", () => {
+    expect(createTheme(menthe)).toEqual({
+      background: "#EEF0F4",
       surface: "#FFFFFF",
-      surfaceMuted: "#EFEDE6",
-      border: "#E3E0D7",
-      text: "#15171A",
-      textMuted: "#6A6E75",
-      accent: "#0E7C66",
-      accentPressed: "#0B6654",
-      accentSoft: "#DDF0EA",
+      edge: "#D9DDE6",
+      text: "#161922",
+      textSecondary: "#4B5263",
+      textMuted: "#6E7586",
+      border: "rgba(22, 25, 34, 0.10)",
+      line2: "rgba(22, 25, 34, 0.18)",
+      accent: "#0B6B52",
+      accentSoft: "#BDEBDC",
+      accentEdge: "#86D3BA",
+      onAccentSoft: "#0B6B52",
       onAccent: "#FFFFFF",
+      primary: "#2A2F3D",
+      primaryEdge: "#141822",
+      onPrimary: "#FFFFFF",
+      okBg: "#DDF5E6",
+      okInk: "#155C33",
+      okEdge: "#B5E3C6",
+      okDot: "#22A355",
+      focus: "#2F47C4",
       warning: "#A35A00",
       warningSoft: "#FBEBD3",
       danger: "#B4321F",
     });
-    expect(theme.dark).toEqual({
-      background: "#0E1012",
-      surface: "#171A1E",
-      surfaceMuted: "#1F2328",
-      border: "#2A2F35",
-      text: "#F1F2F3",
-      textMuted: "#9BA1A8",
-      accent: "#3CC9A4",
-      accentPressed: "#31AD8C",
-      accentSoft: "#12352C",
-      onAccent: "#06140F",
-      warning: "#F2B35B",
-      warningSoft: "#3A2A12",
-      danger: "#F07A66",
-    });
-  });
-
-  it("change seulement l'accent d'une app à l'autre", () => {
-    const other = createTheme({
-      light: {
-        accent: "#3355CC",
-        accentPressed: "#2244AA",
-        accentSoft: "#E0E7FA",
-        onAccent: "#FFFFFF",
-      },
-      dark: {
-        accent: "#8FA8FF",
-        accentPressed: "#7A93EA",
-        accentSoft: "#1B2440",
-        onAccent: "#0A0F1F",
-      },
-    });
-    const budget = createTheme(budgetAccent);
-    expect(other.light.accent).toBe("#3355CC");
-    expect(other.dark.accentSoft).toBe("#1B2440");
-    expect({ ...other.light, accent: "", accentPressed: "", accentSoft: "", onAccent: "" }).toEqual(
-      {
-        ...budget.light,
-        accent: "",
-        accentPressed: "",
-        accentSoft: "",
-        onAccent: "",
-      },
-    );
   });
 
   it("refuse une couleur mal écrite", () => {
-    expect(() =>
-      createTheme({ ...budgetAccent, light: { ...budgetAccent.light, accent: "vert" } }),
-    ).toThrow();
+    expect(() => createTheme({ ...menthe, face: "vert" })).toThrow();
+  });
+});
+
+describe("contrastes", () => {
+  it("garde les textes lisibles sur leur fond", () => {
+    expect(contrastRatio("#161922", "#EEF0F4")).toBeGreaterThan(15);
+    // Pervenche (4,3:1) et argile (3,8:1) : encre réservée aux textes en 500
+    // d'au moins 15 px (seuil AA des grands textes : 3:1).
+    const largeOnly = ["peri", "clay"];
+    for (const [name, tone] of Object.entries(TONES)) {
+      const min = largeOnly.includes(name) ? 3 : 4.5;
+      expect(contrastRatio(tone.ink, tone.face)).toBeGreaterThanOrEqual(min);
+    }
+    expect(contrastRatio("#FFFFFF", "#2A2F3D")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(TONES.peri.ink, TONES.peri.face)).toBeGreaterThanOrEqual(4.2);
   });
 });

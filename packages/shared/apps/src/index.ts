@@ -3,11 +3,12 @@
  * l'utilise pour afficher les apps ; chaque app y lit sa couleur d'accent.
  */
 
+/** Couleur d'une app dans la charte : face, tranche, texte sur la face, texte sur la porcelaine. */
 export interface AppAccentColors {
-  accent: string;
-  accentPressed: string;
-  accentSoft: string;
-  onAccent: string;
+  face: string;
+  edge: string;
+  ink: string;
+  text: string;
 }
 
 export interface RaApp {
@@ -17,7 +18,7 @@ export interface RaApp {
   tagline: { fr: string; en: string };
   /** Nom d'une icône lucide (par ex. « wallet »). */
   icon: string;
-  accent: { light: AppAccentColors; dark: AppAccentColors };
+  accent: AppAccentColors;
   /** Adresse sur le site Ra Pilot (« / » pour le portail). */
   webPath: string;
   /** Schéma des liens de l'app mobile. */
@@ -31,20 +32,7 @@ export const RA_APPS: readonly RaApp[] = [
     name: "Ra Pilot",
     tagline: { fr: "Toutes tes apps, un seul compte.", en: "All your apps, one account." },
     icon: "compass",
-    accent: {
-      light: {
-        accent: "#4F46B8",
-        accentPressed: "#3F3896",
-        accentSoft: "#E6E4F7",
-        onAccent: "#FFFFFF",
-      },
-      dark: {
-        accent: "#9D97F0",
-        accentPressed: "#8781DB",
-        accentSoft: "#24223F",
-        onAccent: "#0D0B1F",
-      },
-    },
+    accent: { face: "#2A2F3D", edge: "#141822", ink: "#FFFFFF", text: "#2A2F3D" },
     webPath: "/",
     scheme: "rapilot",
     status: "available",
@@ -54,20 +42,7 @@ export const RA_APPS: readonly RaApp[] = [
     name: "Ra Budget",
     tagline: { fr: "Ton budget, en toute simplicité.", en: "Your budget, made simple." },
     icon: "wallet",
-    accent: {
-      light: {
-        accent: "#0E7C66",
-        accentPressed: "#0B6654",
-        accentSoft: "#DDF0EA",
-        onAccent: "#FFFFFF",
-      },
-      dark: {
-        accent: "#3CC9A4",
-        accentPressed: "#31AD8C",
-        accentSoft: "#12352C",
-        onAccent: "#06140F",
-      },
-    },
+    accent: { face: "#BDEBDC", edge: "#86D3BA", ink: "#0B6B52", text: "#0B6B52" },
     webPath: "/budget",
     scheme: "rabudget",
     status: "available",
@@ -80,20 +55,7 @@ export const RA_APPS: readonly RaApp[] = [
       en: "Quotes and invoices, hassle-free.",
     },
     icon: "file-text",
-    accent: {
-      light: {
-        accent: "#1C64B5",
-        accentPressed: "#16508F",
-        accentSoft: "#DCE8F6",
-        onAccent: "#FFFFFF",
-      },
-      dark: {
-        accent: "#6AA6EE",
-        accentPressed: "#5590D8",
-        accentSoft: "#14263D",
-        onAccent: "#06111F",
-      },
-    },
+    accent: { face: "#FFE3A3", edge: "#F2C766", ink: "#7A5200", text: "#7A5200" },
     webPath: "/devis",
     scheme: "radevis",
     status: "soon",
@@ -103,20 +65,7 @@ export const RA_APPS: readonly RaApp[] = [
     name: "Ra Sign",
     tagline: { fr: "Fais signer tes documents en ligne.", en: "Get your documents signed online." },
     icon: "pen-tool",
-    accent: {
-      light: {
-        accent: "#8E3B8A",
-        accentPressed: "#73306F",
-        accentSoft: "#F1E1F0",
-        onAccent: "#FFFFFF",
-      },
-      dark: {
-        accent: "#D78AD2",
-        accentPressed: "#C075BB",
-        accentSoft: "#33182F",
-        onAccent: "#1A0818",
-      },
-    },
+    accent: { face: "#B4C3FF", edge: "#8EA2F0", ink: "#2F47C4", text: "#2F47C4" },
     webPath: "/sign",
     scheme: "rasign",
     status: "soon",
@@ -129,20 +78,7 @@ export const RA_APPS: readonly RaApp[] = [
       en: "Your clients and follow-ups, in one place.",
     },
     icon: "users",
-    accent: {
-      light: {
-        accent: "#0F6E8C",
-        accentPressed: "#0C5970",
-        accentSoft: "#D9EDF3",
-        onAccent: "#FFFFFF",
-      },
-      dark: {
-        accent: "#5CC0DE",
-        accentPressed: "#47A9C7",
-        accentSoft: "#11303A",
-        onAccent: "#04161C",
-      },
-    },
+    accent: { face: "#FFB59C", edge: "#EE9478", ink: "#A63A12", text: "#A63A12" },
     webPath: "/crm",
     scheme: "racrm",
     status: "soon",

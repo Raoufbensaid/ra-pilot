@@ -17,22 +17,33 @@ describe("RA_APPS", () => {
     expect(unique(RA_APPS.map((a) => a.scheme))).toBe(true);
   });
 
-  it("donne à chaque app ses couleurs d'accent en clair et en sombre", () => {
+  it("donne à chaque app face, tranche, encre et couleur de texte", () => {
     for (const app of RA_APPS) {
-      for (const mode of [app.accent.light, app.accent.dark]) {
-        for (const color of Object.values(mode)) expect(color).toMatch(HEX);
-      }
+      for (const color of Object.values(app.accent)) expect(color).toMatch(HEX);
     }
-    expect(unique(RA_APPS.map((a) => a.accent.light.accent))).toBe(true);
+    expect(unique(RA_APPS.map((a) => a.accent.face))).toBe(true);
   });
 
-  it("garde l'adresse, le schéma et le vert de Ra Budget", () => {
+  it("garde l'adresse et le schéma de Ra Budget, en menthe", () => {
     const budget = findApp("budget");
     expect(budget?.webPath).toBe("/budget");
     expect(budget?.scheme).toBe("rabudget");
-    expect(budget?.accent.light.accent).toBe("#0E7C66");
-    expect(budget?.accent.dark.accent).toBe("#3CC9A4");
+    expect(budget?.accent).toEqual({
+      face: "#BDEBDC",
+      edge: "#86D3BA",
+      ink: "#0B6B52",
+      text: "#0B6B52",
+    });
     expect(findApp("pilot")?.webPath).toBe("/");
+  });
+
+  it("met Ra Pilot en ardoise", () => {
+    expect(findApp("pilot")?.accent).toEqual({
+      face: "#2A2F3D",
+      edge: "#141822",
+      ink: "#FFFFFF",
+      text: "#2A2F3D",
+    });
   });
 
   it("ne trouve pas une app inconnue", () => {

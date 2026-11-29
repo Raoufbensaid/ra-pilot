@@ -9,12 +9,14 @@ import {
   type Palette,
   radius,
   space,
+  Text,
+  TextInput,
   useTheme,
 } from "@ra/ui";
 import { CalendarDays, Check, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import type { TeamMember } from "@/features/teams/api";
 import { language } from "@/i18n";
 import { categoryLabel, formatCents, formatDate, isoDate, parseEuros } from "@/lib/format";
@@ -428,7 +430,7 @@ const styles = (c: Palette) =>
     chipTextSelected: { color: c.onAccent, fontWeight: "700" },
     segment: {
       flexDirection: "row",
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
       borderRadius: radius.pill,
       padding: space.xs,
       gap: space.xs,

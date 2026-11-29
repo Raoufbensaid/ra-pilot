@@ -1,7 +1,7 @@
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, TextInput, useTheme } from "@ra/ui";
 import { Plus, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { parseEuros } from "@/lib/format";
 

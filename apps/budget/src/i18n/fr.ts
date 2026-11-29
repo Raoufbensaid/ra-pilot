@@ -523,7 +523,7 @@ export const fr = {
     ],
   },
   links: {
-    brand: "RA BUDGET",
+    brand: "Ra Budget",
     unavailable: "Lien indisponible",
     loadError: "Impossible d'ouvrir ce lien. Vérifie ta connexion, puis réessaie.",
     retry: "Réessayer",

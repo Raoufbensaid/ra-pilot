@@ -1,7 +1,18 @@
-import { Button, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  BrandMark,
+  Button,
+  Notice,
+  type Palette,
+  radius,
+  shadow,
+  space,
+  Text,
+  textStyles,
+  useTheme,
+} from "@ra/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { type LinkState, useLinkResend } from "./api";
 
@@ -14,7 +25,7 @@ export function LinkPage({ title, children }: { title?: string; children: ReactN
     <SafeAreaView style={[s.safe, { backgroundColor: c.background }]}>
       <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
         <View style={s.column}>
-          <Text style={s.brand}>{t("links.brand")}</Text>
+          <BrandMark name={t("links.brand")} />
           {title ? (
             <Text style={s.title} accessibilityRole="header">
               {title}
@@ -93,17 +104,15 @@ const styles = (c: Palette) =>
     safe: { flex: 1 },
     scroll: { flexGrow: 1, padding: space.lg },
     column: { width: "100%", maxWidth: 520, alignSelf: "center", gap: space.lg },
-    brand: { color: c.accent, fontWeight: "700", letterSpacing: 1, fontSize: font.tiny },
-    title: { color: c.text, fontSize: font.title, fontWeight: "700" },
+    title: { ...textStyles.title, color: c.text },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
+      boxShadow: shadow.block,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
     },
     center: { paddingVertical: space.xxl, alignItems: "center" },
-    text: { color: c.text, fontSize: font.body, lineHeight: 22 },
-    muted: { color: c.textMuted, fontSize: font.small, lineHeight: 20 },
+    text: { ...textStyles.body, color: c.text },
+    muted: { ...textStyles.body, fontSize: 14, lineHeight: 21, color: c.textSecondary },
   });

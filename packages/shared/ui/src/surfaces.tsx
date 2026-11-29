@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { type StyleProp, StyleSheet, Text, View, type ViewStyle } from "react-native";
-import { textStyles } from "./fonts";
+import { fontFamily, textStyles } from "./fonts";
 import { radius, space, TONES, type Tone } from "./palette";
 import { shadow, slab } from "./shadows";
 import { useTheme } from "./theme";
@@ -91,7 +91,37 @@ export function BigNumber({ value, rest }: { value: string; rest?: string }) {
   );
 }
 
+/** Marque de l'app : chevrons de code sur un carré de 32 px à sa couleur, et son nom. */
+export function BrandMark({ name }: { name?: string }) {
+  const c = useTheme();
+  return (
+    <View style={s.brand}>
+      <View
+        style={[
+          s.mark,
+          { backgroundColor: c.accentSoft, boxShadow: `0 3px 0 -1px ${c.accentEdge}` },
+        ]}
+      >
+        <Text
+          style={[textStyles.label, { color: c.onAccentSoft, fontFamily: fontFamily.semibold }]}
+        >
+          ‹ ›
+        </Text>
+      </View>
+      {name ? <Text style={[textStyles.label, { color: c.text }]}>{name}</Text> : null}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  mark: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   card: { borderRadius: radius.lg, padding: space.lg, gap: space.md },
   pill: {
     flexDirection: "row",

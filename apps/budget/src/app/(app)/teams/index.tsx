@@ -1,4 +1,15 @@
-import { Button, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  Button,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  shadow,
+  space,
+  Text,
+  textStyles,
+  useTheme,
+} from "@ra/ui";
 import { useRouter } from "expo-router";
 import { Bell, ChevronRight, Plus } from "lucide-react-native";
 import { useState } from "react";
@@ -9,7 +20,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -209,18 +219,17 @@ const styles = (c: Palette) =>
       justifyContent: "space-between",
       marginTop: -space.md,
     },
-    title: { color: c.text, fontSize: font.title, fontWeight: "700" },
+    title: { ...textStyles.title, color: c.text },
     subtitle: { color: c.textMuted, fontSize: font.small, lineHeight: 20, marginTop: -space.sm },
     bell: {
       width: 40,
       height: 40,
-      borderRadius: radius.pill,
+      borderRadius: radius.lg,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: c.surface,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: c.border,
       marginRight: space.sm,
+      boxShadow: shadow.block,
     },
     badge: {
       position: "absolute",
@@ -246,11 +255,10 @@ const styles = (c: Palette) =>
     section: { color: c.textMuted, fontSize: font.small, fontWeight: "700" },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     invitation: { borderColor: c.accent, borderWidth: 1 },
     pressed: { opacity: 0.7 },

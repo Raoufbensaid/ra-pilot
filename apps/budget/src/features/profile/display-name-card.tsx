@@ -4,7 +4,7 @@
  */
 
 import { useSession } from "@ra/auth";
-import { Button, Field, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import { Button, Field, Notice, type Palette, radius, shadow, space, useTheme } from "@ra/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -94,10 +94,9 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
   });

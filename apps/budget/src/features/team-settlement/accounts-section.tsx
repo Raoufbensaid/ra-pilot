@@ -11,7 +11,10 @@ import {
   Notice,
   type Palette,
   radius,
+  shadow,
   space,
+  Text,
+  textStyles,
   useTheme,
 } from "@ra/ui";
 import { useRouter } from "expo-router";
@@ -27,7 +30,7 @@ import {
 } from "lucide-react-native";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { type TeamExpenseView, useTeamExpenses } from "@/features/team-expenses/api";
 import type { Team, TeamMember } from "@/features/teams/api";
 import { language } from "@/i18n";
@@ -841,11 +844,10 @@ const styles = (c: Palette) =>
     stack: { gap: space.md },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     cardTitle: { color: c.text, fontSize: font.body, fontWeight: "700" },
     line: { flexDirection: "row", justifyContent: "space-between", gap: space.md },
@@ -871,7 +873,7 @@ const styles = (c: Palette) =>
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
       borderRadius: radius.md,
       paddingHorizontal: space.md,
       paddingVertical: space.sm,
@@ -886,7 +888,7 @@ const styles = (c: Palette) =>
     statusRow: { flexDirection: "row", alignItems: "center", gap: space.xs },
     statusText: { fontSize: font.tiny, fontWeight: "700" },
     settled: { alignItems: "center" },
-    settledTitle: { color: c.text, fontSize: font.title, fontWeight: "700", textAlign: "center" },
+    settledTitle: { ...textStyles.title, color: c.text, textAlign: "center" },
     banner: {
       flexDirection: "row",
       gap: space.sm,

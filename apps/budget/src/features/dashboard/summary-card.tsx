@@ -1,9 +1,9 @@
 import type { Comparison, MonthSummary } from "@ra/insights";
 import { shiftMonth } from "@ra/insights";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, useTheme } from "@ra/ui";
 import { TrendingDown, TrendingUp } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, formatMonth, formatPercent } from "@/lib/format";
 

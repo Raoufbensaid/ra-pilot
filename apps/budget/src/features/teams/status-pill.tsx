@@ -1,7 +1,7 @@
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, useTheme } from "@ra/ui";
 import { Archive, CircleCheck, CircleDot, Hourglass, Wallet } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { TeamStatus } from "./api";
 
 const ICONS = {
@@ -14,7 +14,7 @@ const ICONS = {
 
 function tone(status: TeamStatus, c: Palette): { fg: string; bg: string } {
   if (status === "closing" || status === "settling") return { fg: c.warning, bg: c.warningSoft };
-  if (status === "archived") return { fg: c.textMuted, bg: c.surfaceMuted };
+  if (status === "archived") return { fg: c.textMuted, bg: c.background };
   return { fg: c.accent, bg: c.accentSoft };
 }
 

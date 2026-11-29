@@ -9,7 +9,17 @@ import {
   shiftMonth,
   summarizeMonth,
 } from "@ra/insights";
-import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  Button,
+  font,
+  type Palette,
+  radius,
+  shadow,
+  space,
+  Text,
+  textStyles,
+  useTheme,
+} from "@ra/ui";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,7 +29,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -153,16 +162,15 @@ const styles = (c: Palette) =>
     },
     gap: { gap: space.sm },
     brand: { color: c.accent, fontSize: font.tiny, fontWeight: "700", letterSpacing: 1.2 },
-    title: { color: c.text, fontSize: font.title, fontWeight: "700", marginTop: -space.md },
+    title: { ...textStyles.title, color: c.text, marginTop: -space.md },
     switcher: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: radius.pill,
+      borderRadius: radius.lg,
       padding: space.xs,
+      boxShadow: shadow.block,
     },
     arrow: {
       width: 40,
@@ -171,7 +179,7 @@ const styles = (c: Palette) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    pressed: { backgroundColor: c.surfaceMuted },
+    pressed: { backgroundColor: c.background },
     disabled: { opacity: 0.3 },
     monthLabel: { color: c.text, fontSize: font.body, fontWeight: "700" },
     muted: { color: c.textMuted, fontSize: font.small, lineHeight: 20 },

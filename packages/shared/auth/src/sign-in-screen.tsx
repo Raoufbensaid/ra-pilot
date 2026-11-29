@@ -4,10 +4,22 @@
  * partout (Expo Go, web), contrairement aux liens.
  */
 
-import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  BrandMark,
+  Button,
+  Field,
+  Notice,
+  type Palette,
+  radius,
+  shadow,
+  space,
+  Text,
+  textStyles,
+  useTheme,
+} from "@ra/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { authErrorMessage, isEmailNotConfirmed } from "./errors";
 import { useSupabase } from "./session";
@@ -140,7 +152,7 @@ export function SignInScreen({ appName, tagline, configured, guest }: SignInScre
       <KeyboardAvoidingView style={s.flex} behavior="padding">
         <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
           <View style={s.card}>
-            <Text style={s.brand}>{appName.toUpperCase()}</Text>
+            <BrandMark name={appName} />
             <Text style={s.tagline}>{tagline}</Text>
 
             {!configured ? <Notice tone="error" text={t("auth.notConfigured")} /> : null}
@@ -277,8 +289,8 @@ export function SignInScreen({ appName, tagline, configured, guest }: SignInScre
 const styles = (c: Palette) =>
   StyleSheet.create({
     guestHint: {
+      ...textStyles.meta,
       color: c.textMuted,
-      fontSize: font.tiny,
       textAlign: "center",
       marginTop: -space.xs,
     },
@@ -291,30 +303,28 @@ const styles = (c: Palette) =>
       alignSelf: "center",
       gap: space.lg,
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
+      boxShadow: shadow.block,
       borderRadius: radius.lg,
       padding: space.xl,
     },
-    brand: { color: c.accent, fontSize: font.title, fontWeight: "800", letterSpacing: 2 },
-    tagline: { color: c.textMuted, fontSize: font.body, marginTop: -space.sm },
+    tagline: { ...textStyles.title, color: c.text },
     form: { gap: space.md },
     segment: {
       flexDirection: "row",
-      backgroundColor: c.surfaceMuted,
-      borderRadius: radius.md,
+      backgroundColor: c.background,
+      borderRadius: radius.pill,
       padding: space.xs,
     },
     segmentItem: {
       flex: 1,
       alignItems: "center",
       paddingVertical: space.sm,
-      borderRadius: radius.sm,
+      borderRadius: radius.pill,
     },
-    segmentActive: { backgroundColor: c.surface },
-    segmentText: { color: c.textMuted, fontSize: font.small, fontWeight: "600" },
+    segmentActive: { backgroundColor: c.surface, boxShadow: shadow.blockLow },
+    segmentText: { ...textStyles.label, fontSize: 14, color: c.textSecondary },
     segmentTextActive: { color: c.text },
-    hint: { color: c.textMuted, fontSize: font.tiny, marginTop: -space.xs },
-    codeInput: { fontSize: 24, letterSpacing: 6, textAlign: "center", fontWeight: "700" },
+    hint: { ...textStyles.meta, color: c.textMuted, marginTop: -space.xs },
+    codeInput: { fontSize: 24, letterSpacing: 6, textAlign: "center", fontWeight: "500" },
     row: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap" },
   });

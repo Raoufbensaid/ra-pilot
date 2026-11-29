@@ -1,10 +1,10 @@
 import { type ParsedReceipt, parseReceiptText } from "@ra/parser";
-import { Button, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import { Button, font, Notice, type Palette, radius, shadow, space, Text, useTheme } from "@ra/ui";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Images, ScanText } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Image, Platform, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Platform, StyleSheet, View } from "react-native";
 
 export interface ScannedReceipt {
   base64: string;
@@ -122,11 +122,10 @@ const styles = (c: Palette) =>
     flex: { flex: 1 },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     header: { flexDirection: "row", alignItems: "center", gap: space.sm },
     title: { color: c.text, fontSize: font.body, fontWeight: "700" },
@@ -135,7 +134,7 @@ const styles = (c: Palette) =>
       width: "100%",
       height: 180,
       borderRadius: radius.md,
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
     },
     busy: { flexDirection: "row", alignItems: "center", gap: space.md },
     actions: { flexDirection: "row", gap: space.sm },

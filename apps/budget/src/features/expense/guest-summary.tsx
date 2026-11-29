@@ -5,12 +5,12 @@
  */
 import type { PurchaseDraft } from "@ra/core";
 import { categoryTotals, type InsightPurchase, purchaseTotal } from "@ra/insights";
-import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { Button, font, type Palette, radius, space, Text, textStyles, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { CircleCheck, CloudOff } from "lucide-react-native";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { Card } from "@/features/dashboard/card";
 import { CategoryCard } from "@/features/dashboard/category-card";
 import { language } from "@/i18n";
@@ -112,7 +112,7 @@ const styles = (c: Palette) =>
     },
     flex: { flex: 1 },
     head: { alignItems: "center", gap: space.xs, paddingTop: space.lg },
-    title: { color: c.text, fontSize: font.title, fontWeight: "700", textAlign: "center" },
+    title: { ...textStyles.title, color: c.text, textAlign: "center" },
     total: { color: c.text, fontSize: 36, fontWeight: "800" },
     muted: { color: c.textMuted, fontSize: font.small },
     banner: {

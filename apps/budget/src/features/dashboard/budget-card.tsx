@@ -1,9 +1,9 @@
 import { type BudgetLevel, budgetStatus, type MonthKey } from "@ra/insights";
-import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import { Button, Field, font, Notice, type Palette, radius, space, Text, useTheme } from "@ra/ui";
 import { CircleCheck, Pencil, TriangleExclamationPoint } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, formatPercent, parseEuros } from "@/lib/format";
 import { useBudget, useSetBudget } from "./api";
@@ -204,7 +204,7 @@ const styles = (c: Palette) =>
     track: {
       height: 12,
       borderRadius: radius.pill,
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
       overflow: "hidden",
     },
     fill: { height: "100%", borderRadius: radius.pill },

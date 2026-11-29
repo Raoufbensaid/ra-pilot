@@ -4,11 +4,22 @@
  * personne par personne (même en partie).
  */
 
-import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  Button,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  slab,
+  space,
+  Text,
+  useTheme,
+} from "@ra/ui";
 import { CheckCircle2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, parseEuros } from "@/lib/format";
 import { type LinkReceipts, type LinkView, linkErrorMessage, useLinkAct } from "./api";
@@ -76,8 +87,8 @@ export function ReceiptsLink({ token, data }: { token: string; data: LinkView })
       <LinkText>{intro}</LinkText>
       <LinkCard>
         <View style={s.highlight}>
-          <Text style={s.label}>{t("links.receipts.total")}</Text>
-          <Text style={s.strong}>{money(total)}</Text>
+          <Text style={[s.label, { color: c.onAccentSoft }]}>{t("links.receipts.total")}</Text>
+          <Text style={[s.strong, { color: c.onAccentSoft }]}>{money(total)}</Text>
         </View>
         {open.map((line) => (
           <View key={line.repayment_id} style={s.line}>
@@ -185,8 +196,18 @@ const styles = (c: Palette) =>
       borderTopColor: c.border,
     },
     label: { color: c.textMuted, fontSize: font.small, flexShrink: 1 },
-    value: { color: c.text, fontSize: font.small, textAlign: "right" },
-    strong: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    value: {
+      fontVariant: ["tabular-nums"],
+      color: c.text,
+      fontSize: font.small,
+      textAlign: "right",
+    },
+    strong: {
+      fontVariant: ["tabular-nums"],
+      color: c.text,
+      fontSize: font.body,
+      fontWeight: "700",
+    },
     name: { color: c.text, fontSize: font.small, fontWeight: "600" },
     muted: { color: c.textMuted, fontSize: font.tiny, lineHeight: 18 },
     highlight: {
@@ -197,6 +218,7 @@ const styles = (c: Palette) =>
       borderRadius: radius.md,
       paddingHorizontal: space.md,
       paddingVertical: space.sm,
+      boxShadow: slab(c.accentEdge, 3),
     },
     actions: { gap: space.sm },
     doneIcon: { alignItems: "center", paddingVertical: space.sm },

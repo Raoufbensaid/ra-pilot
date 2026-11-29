@@ -1,10 +1,10 @@
 import type { Conversation } from "@ra/assistant";
 import { CATEGORY_IDS, type CategoryId } from "@ra/core";
 import type { PriceScope } from "@ra/parser";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, useTheme } from "@ra/ui";
 import { type ComponentRef, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { categoryLabel } from "@/lib/format";
 import type { ChatMessage } from "./use-expense-chat";

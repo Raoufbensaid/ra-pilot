@@ -1,6 +1,6 @@
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, shadow, space, Text, useTheme } from "@ra/ui";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 /** Carte du tableau de bord : un titre, une action facultative et un contenu. */
 export function Card({
@@ -30,11 +30,10 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     title: { color: c.text, fontSize: font.body, fontWeight: "700", flex: 1 },

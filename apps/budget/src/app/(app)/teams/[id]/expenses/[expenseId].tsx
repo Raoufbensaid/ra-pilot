@@ -7,14 +7,17 @@ import {
   Notice,
   type Palette,
   radius,
+  shadow,
   space,
+  Text,
+  textStyles,
   useTheme,
 } from "@ra/ui";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Pencil, XCircle } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { ReceiptPhoto } from "@/features/receipts/receipt-photo";
 import {
   canEditExpense,
@@ -262,15 +265,14 @@ const styles = (c: Palette) =>
     flex: { flex: 1 },
     muted: { color: c.textMuted, fontSize: font.small, lineHeight: 20 },
     hero: { gap: space.xs },
-    title: { color: c.text, fontSize: font.title, fontWeight: "800" },
+    title: { ...textStyles.title, color: c.text },
     amount: { color: c.text, fontSize: 34, fontWeight: "800", fontVariant: ["tabular-nums"] },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.sm,
+      boxShadow: shadow.block,
     },
     cardTitle: { color: c.text, fontSize: font.body, fontWeight: "700" },
     infoRow: { flexDirection: "row", justifyContent: "space-between", gap: space.md },

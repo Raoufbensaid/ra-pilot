@@ -1,8 +1,8 @@
 import type { ExpenseStatus } from "@ra/team";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, useTheme } from "@ra/ui";
 import { CircleCheck, CircleX, Hourglass, TriangleExclamationPoint } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 const ICONS = {
   pending: Hourglass,
@@ -14,7 +14,7 @@ const ICONS = {
 function tone(status: ExpenseStatus, c: Palette) {
   if (status === "validated") return { fg: c.accent, bg: c.accentSoft };
   if (status === "disputed") return { fg: c.danger, bg: c.warningSoft };
-  if (status === "cancelled") return { fg: c.textMuted, bg: c.surfaceMuted };
+  if (status === "cancelled") return { fg: c.textMuted, bg: c.background };
   return { fg: c.warning, bg: c.warningSoft };
 }
 

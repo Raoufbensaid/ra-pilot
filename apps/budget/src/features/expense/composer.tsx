@@ -1,9 +1,9 @@
 import { suggestProducts } from "@ra/parser";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, shadow, space, Text, TextInput, useTheme } from "@ra/ui";
 import { ArrowUp, Mic, Square } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSpeech } from "@/lib/speech";
 
 interface Props {
@@ -107,8 +107,8 @@ export function Composer({ onSend }: Props) {
           accessibilityLabel={t("expense.send")}
           style={({ pressed }) => [
             s.round,
-            { backgroundColor: text.trim() ? c.accent : c.surfaceMuted },
-            pressed && { backgroundColor: c.accentPressed },
+            { backgroundColor: text.trim() ? c.accent : c.background },
+            pressed && { backgroundColor: c.accentEdge },
           ]}
         >
           <ArrowUp size={20} color={text.trim() ? c.onAccent : c.textMuted} />
@@ -128,11 +128,10 @@ const styles = (c: Palette) =>
     suggestions: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
     suggestion: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: radius.pill,
+      borderRadius: radius.lg,
       paddingHorizontal: space.md,
       paddingVertical: 6,
+      boxShadow: shadow.block,
     },
     suggestionText: { color: c.text, fontSize: font.small },
     bar: {
@@ -146,12 +145,11 @@ const styles = (c: Palette) =>
       flex: 1,
       minHeight: 46,
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: radius.pill,
+      borderRadius: radius.lg,
       paddingHorizontal: space.lg,
       color: c.text,
       fontSize: font.body,
+      boxShadow: shadow.block,
     },
     round: {
       width: 46,

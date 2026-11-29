@@ -1,8 +1,8 @@
-import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { Button, font, type Palette, radius, shadow, space, Text, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import type { Team } from "@/features/teams/api";
 import { language } from "@/i18n";
 import { formatCents } from "@/lib/format";
@@ -59,11 +59,10 @@ const styles = (c: Palette) =>
     flex: { flex: 1 },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     header: { flexDirection: "row", alignItems: "flex-end" },
     label: { color: c.textMuted, fontSize: font.small, fontWeight: "600" },

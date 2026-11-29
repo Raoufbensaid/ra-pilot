@@ -4,11 +4,22 @@
  * partiel).
  */
 
-import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  Button,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  slab,
+  space,
+  Text,
+  useTheme,
+} from "@ra/ui";
 import { ArrowRight, CheckCircle2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, parseEuros } from "@/lib/format";
 import { type LinkView, linkErrorMessage, useLinkAct } from "./api";
@@ -51,7 +62,6 @@ export function SettlementLink({ token, data }: { token: string; data: LinkView 
   if (!settlement) return null;
 
   const mine = settlement.my_balance_cents;
-  const myColor = mine > 0 ? c.accent : mine < 0 ? c.danger : c.textMuted;
   const intro = `${t("links.expense.hello", { name: data.member_name ?? "" })} ${t("links.settlement.intro", { team: data.team_name ?? "" })}`;
 
   return (
@@ -69,8 +79,8 @@ export function SettlementLink({ token, data }: { token: string; data: LinkView 
           </Text>
         </View>
         <View style={s.highlight}>
-          <Text style={s.label}>{t("settlement.myBalance")}</Text>
-          <Text style={[s.strong, { color: myColor }]}>{balanceLabel(mine, t)}</Text>
+          <Text style={[s.label, { color: c.onAccentSoft }]}>{t("settlement.myBalance")}</Text>
+          <Text style={[s.strong, { color: c.onAccentSoft }]}>{balanceLabel(mine, t)}</Text>
         </View>
       </LinkCard>
 
@@ -207,8 +217,8 @@ export function RepaymentLink({ token, data }: { token: string; data: LinkView }
           </View>
         ) : null}
         <View style={s.highlight}>
-          <Text style={s.label}>{t("links.repayment.remaining")}</Text>
-          <Text style={s.strong}>{money(remaining)}</Text>
+          <Text style={[s.label, { color: c.onAccentSoft }]}>{t("links.repayment.remaining")}</Text>
+          <Text style={[s.strong, { color: c.onAccentSoft }]}>{money(remaining)}</Text>
         </View>
         {repayment.declared_cents > repayment.confirmed_cents ? (
           <Text style={s.muted}>
@@ -262,8 +272,18 @@ const styles = (c: Palette) =>
       gap: space.md,
     },
     label: { color: c.textMuted, fontSize: font.small, flexShrink: 1 },
-    value: { color: c.text, fontSize: font.small, textAlign: "right" },
-    strong: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    value: {
+      fontVariant: ["tabular-nums"],
+      color: c.text,
+      fontSize: font.small,
+      textAlign: "right",
+    },
+    strong: {
+      fontVariant: ["tabular-nums"],
+      color: c.text,
+      fontSize: font.body,
+      fontWeight: "700",
+    },
     name: { color: c.text, fontSize: font.small, fontWeight: "600" },
     muted: { color: c.textMuted, fontSize: font.tiny, lineHeight: 18 },
     section: { color: c.text, fontSize: font.small, fontWeight: "700" },
@@ -275,6 +295,7 @@ const styles = (c: Palette) =>
       borderRadius: radius.md,
       paddingHorizontal: space.md,
       paddingVertical: space.sm,
+      boxShadow: slab(c.accentEdge, 3),
     },
     actions: { gap: space.sm },
   });

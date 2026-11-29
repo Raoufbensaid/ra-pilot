@@ -7,7 +7,10 @@ import {
   Notice,
   type Palette,
   radius,
+  shadow,
   space,
+  Text,
+  textStyles,
   useTheme,
 } from "@ra/ui";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -20,7 +23,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { ChatSection } from "@/features/team-chat/chat-section";
@@ -339,10 +341,10 @@ const styles = (c: Palette) =>
     header: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
     headerText: { gap: space.xs },
     bigIcon: { fontSize: 44 },
-    teamName: { color: c.text, fontSize: font.title, fontWeight: "800" },
+    teamName: { ...textStyles.title, color: c.text },
     tabs: {
       flexDirection: "row",
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
       borderRadius: radius.pill,
       padding: space.xs,
       gap: space.xs,
@@ -360,11 +362,10 @@ const styles = (c: Palette) =>
     },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     cardTitle: { color: c.text, fontSize: font.body, fontWeight: "700" },
     subTitle: { color: c.textMuted, fontSize: font.tiny, fontWeight: "700" },

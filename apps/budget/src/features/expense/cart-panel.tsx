@@ -1,10 +1,10 @@
 import { type Cart, type CartItem, cartTotals } from "@ra/assistant";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, shadow, slab, space, Text, useTheme } from "@ra/ui";
 import type { TFunction } from "i18next";
 import { ChevronDown, ChevronUp, ShoppingBasket, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { capitalize, categoryLabel, describeItem, formatCents } from "@/lib/format";
 
@@ -158,7 +158,7 @@ export function CartPanel({
           style={({ pressed }) => [
             s.validate,
             !canValidate && s.validateDisabled,
-            pressed && { backgroundColor: c.accentPressed },
+            pressed && { backgroundColor: c.accentEdge },
           ]}
         >
           <Text style={[s.validateText, !canValidate && { color: c.textMuted }]}>
@@ -174,11 +174,10 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     panel: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     panelCompact: { marginHorizontal: space.lg, marginBottom: space.sm },
     panelSide: { width: 360, alignSelf: "stretch" },
@@ -215,6 +214,7 @@ const styles = (c: Palette) =>
       paddingVertical: 2,
       borderRadius: radius.pill,
       overflow: "hidden",
+      boxShadow: slab(c.accentEdge, 3),
     },
     pillWarning: { color: c.warning, backgroundColor: c.warningSoft },
     price: {
@@ -238,7 +238,7 @@ const styles = (c: Palette) =>
       paddingVertical: 14,
       alignItems: "center",
     },
-    validateDisabled: { backgroundColor: c.surfaceMuted },
+    validateDisabled: { backgroundColor: c.background },
     saveError: { color: c.danger, fontSize: font.small },
     validateText: { color: c.onAccent, fontSize: font.body, fontWeight: "700" },
   });

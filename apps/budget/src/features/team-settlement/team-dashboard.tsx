@@ -5,11 +5,11 @@
 import type { CategoryId } from "@ra/core";
 import { lastDay, type MonthKey } from "@ra/insights";
 import { type DashboardExpense, summarizeTeam, teamMonths } from "@ra/team";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, shadow, space, Text, useTheme } from "@ra/ui";
 import { CircleAlert, CircleCheck, Hourglass, Receipt } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { TeamExpenseView } from "@/features/team-expenses/api";
 import { language } from "@/i18n";
 import { capitalize, categoryLabel, formatCents, formatMonth } from "@/lib/format";
@@ -172,11 +172,10 @@ const styles = (c: Palette) =>
     flex: { flex: 1 },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     title: { color: c.text, fontSize: font.body, fontWeight: "700" },
     chips: { gap: space.sm },
@@ -197,7 +196,7 @@ const styles = (c: Palette) =>
       flexDirection: "row",
       alignItems: "center",
       gap: space.xs,
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
       borderRadius: radius.pill,
       paddingHorizontal: space.md,
       paddingVertical: space.xs,
@@ -211,7 +210,7 @@ const styles = (c: Palette) =>
     track: {
       height: 8,
       borderRadius: radius.pill,
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
       overflow: "hidden",
     },
     fill: { height: 8, borderRadius: radius.pill },

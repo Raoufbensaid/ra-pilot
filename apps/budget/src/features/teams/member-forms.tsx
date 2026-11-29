@@ -1,8 +1,19 @@
-import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  Button,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  shadow,
+  space,
+  Text,
+  useTheme,
+} from "@ra/ui";
 import { Mail, UserPlus } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { type TeamMember, useAddGuest, useInviteMember, useUpdateGuest } from "./api";
 import { teamErrorMessage } from "./errors";
 
@@ -175,11 +186,10 @@ const styles = (c: Palette) =>
     actions: { flexDirection: "row", gap: space.sm },
     panel: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     title: { color: c.text, fontSize: font.body, fontWeight: "700" },
     hint: { color: c.textMuted, fontSize: font.tiny, lineHeight: 18, marginTop: -space.sm },

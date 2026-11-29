@@ -1,7 +1,7 @@
 import type { MonthKey, MonthTotal } from "@ra/insights";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, useTheme } from "@ra/ui";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, formatMonth } from "@/lib/format";
 import { Card } from "./card";
@@ -58,7 +58,7 @@ export function TrendCard({
                   style={[
                     s.bar,
                     { height, backgroundColor: active ? c.accent : c.accentSoft },
-                    m.cents === 0 && { backgroundColor: c.surfaceMuted },
+                    m.cents === 0 && { backgroundColor: c.background },
                   ]}
                 />
               </View>

@@ -1,7 +1,7 @@
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, useTheme } from "@ra/ui";
 import { ChevronRight } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { formatCents, formatDate } from "@/lib/format";
 import type { TeamExpenseView } from "./api";

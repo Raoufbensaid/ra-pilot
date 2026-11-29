@@ -1,4 +1,4 @@
-import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { Button, font, type Palette, radius, shadow, space, Text, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { Bell, CheckCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,6 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { type AppNotification, useMarkRead, useNotifications } from "@/features/notifications/api";
@@ -111,10 +110,9 @@ const styles = (c: Palette) =>
       alignItems: "center",
       gap: space.md,
       padding: space.md,
-      borderRadius: radius.md,
+      borderRadius: radius.lg,
       backgroundColor: c.surface,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: c.border,
+      boxShadow: shadow.block,
     },
     unread: { borderColor: c.accent },
     pressed: { opacity: 0.7 },

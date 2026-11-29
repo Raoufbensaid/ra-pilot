@@ -28,3 +28,14 @@ export const textStyles = {
     fontVariant: ["tabular-nums" as const],
   },
 } as const;
+
+/** Police Space Grotesk correspondant à une graisse (rien au-delà de 600). */
+export function fontForWeight(weight: string | number | undefined): string {
+  if (weight === undefined || weight === "normal") return fontFamily.regular;
+  if (weight === "bold") return fontFamily.semibold;
+  const n = Number(weight);
+  if (n <= 300) return fontFamily.light;
+  if (n <= 400) return fontFamily.regular;
+  if (n <= 500) return fontFamily.medium;
+  return fontFamily.semibold;
+}

@@ -495,7 +495,7 @@ export const en: Messages = {
     regret: ["It happens to everyone! What matters is tracking it."],
   },
   links: {
-    brand: "RA BUDGET",
+    brand: "Ra Budget",
     unavailable: "Link unavailable",
     loadError: "We couldn't open this link. Check your connection and try again.",
     retry: "Try again",

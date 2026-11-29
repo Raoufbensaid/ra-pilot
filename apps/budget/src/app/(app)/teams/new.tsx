@@ -1,8 +1,8 @@
-import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import { Button, Field, font, Notice, type Palette, radius, space, Text, useTheme } from "@ra/ui";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useCreateTeam } from "@/features/teams/api";
 import { teamErrorMessage } from "@/features/teams/errors";
 import { TEAM_ICONS } from "@/features/teams/icons";

@@ -3,12 +3,23 @@
  * qui le concerne et la valide ou la conteste. Le lien ne sert qu'une fois.
  */
 
-import { Button, Field, font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  Button,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  slab,
+  space,
+  Text,
+  useTheme,
+} from "@ra/ui";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { CheckCircle2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
   type DisputeKind,
   type LinkExpense,
@@ -269,6 +280,7 @@ const styles = (c: Palette) =>
       borderRadius: radius.md,
       paddingHorizontal: space.md,
       paddingVertical: space.sm,
+      boxShadow: slab(c.accentEdge, 3),
     },
     section: { gap: space.xs, marginTop: space.xs },
     sectionTitle: { color: c.text, fontSize: font.small, fontWeight: "600" },

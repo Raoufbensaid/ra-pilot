@@ -3,11 +3,21 @@
  * Historique, Profil) quand on utilise Ra Budget sans être connecté.
  */
 
-import { Button, font, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  Button,
+  font,
+  type Palette,
+  radius,
+  shadow,
+  space,
+  Text,
+  textStyles,
+  useTheme,
+} from "@ra/ui";
 import { useRouter } from "expo-router";
 import { LockKeyhole } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { chooseGuest } from "@/lib/guest";
 
@@ -60,12 +70,11 @@ const styles = (c: Palette) =>
       alignItems: "center",
       gap: space.md,
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.xl,
+      boxShadow: shadow.block,
     },
-    title: { color: c.text, fontSize: font.title, fontWeight: "700", textAlign: "center" },
+    title: { ...textStyles.title, color: c.text, textAlign: "center" },
     text: { color: c.textMuted, fontSize: font.body, lineHeight: 22, textAlign: "center" },
     list: { alignSelf: "stretch", gap: space.xs },
     item: { color: c.text, fontSize: font.small, lineHeight: 20 },

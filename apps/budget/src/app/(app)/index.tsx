@@ -1,5 +1,5 @@
 import { useSession } from "@ra/auth";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, textStyles, useTheme } from "@ra/ui";
 import { Redirect, router } from "expo-router";
 import { Undo2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -7,7 +7,6 @@ import {
   KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -101,7 +100,7 @@ export default function AddExpenseScreen() {
               style={({ pressed }) => [
                 s.undo,
                 chat.conv.past.length === 0 && { opacity: 0.35 },
-                pressed && { backgroundColor: c.surfaceMuted },
+                pressed && { backgroundColor: c.background },
               ]}
             >
               <Undo2 size={18} color={c.text} />
@@ -165,7 +164,7 @@ const styles = (c: Palette) =>
       letterSpacing: 1.2,
       textTransform: "uppercase",
     },
-    title: { color: c.text, fontSize: font.title, fontWeight: "700" },
+    title: { ...textStyles.title, color: c.text },
     undo: {
       flexDirection: "row",
       alignItems: "center",
@@ -184,7 +183,7 @@ const styles = (c: Palette) =>
     },
     contextPill: {
       color: c.textMuted,
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
       fontSize: font.tiny,
       fontWeight: "600",
       paddingHorizontal: space.md,

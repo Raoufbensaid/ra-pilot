@@ -1,8 +1,8 @@
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, shadow, space, Text, useTheme } from "@ra/ui";
 import { ReceiptText } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 import { useReceiptUrl } from "./api";
 
 /** Photo du ticket d'une dépense (adresse temporaire), agrandie au toucher. */
@@ -44,15 +44,14 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     header: { flexDirection: "row", alignItems: "center", gap: space.sm },
     title: { color: c.text, fontSize: font.body, fontWeight: "700" },
     muted: { color: c.textMuted, fontSize: font.small },
-    image: { width: "100%", height: 200, borderRadius: radius.md, backgroundColor: c.surfaceMuted },
+    image: { width: "100%", height: 200, borderRadius: radius.md, backgroundColor: c.background },
     imageLarge: { height: 520 },
   });

@@ -1,9 +1,19 @@
-import { font, Notice, type Palette, radius, space, useTheme } from "@ra/ui";
+import {
+  font,
+  Notice,
+  type Palette,
+  radius,
+  shadow,
+  space,
+  Text,
+  TextInput,
+  useTheme,
+} from "@ra/ui";
 import { useRouter } from "expo-router";
 import { SendHorizontal } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import type { Team } from "@/features/teams/api";
 import { type TeamMessage, useSendMessage, useTeamMessages } from "./api";
 import { systemMessageText } from "./system-text";
@@ -115,11 +125,10 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.md,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     muted: { color: c.textMuted, fontSize: font.small, lineHeight: 20, textAlign: "center" },
     list: { gap: space.sm },
@@ -135,7 +144,7 @@ const styles = (c: Palette) =>
       gap: 2,
     },
     bubbleMine: { backgroundColor: c.accent, borderBottomRightRadius: 4 },
-    bubbleOther: { backgroundColor: c.surfaceMuted, borderBottomLeftRadius: 4 },
+    bubbleOther: { backgroundColor: c.background, borderBottomLeftRadius: 4 },
     author: { color: c.accent, fontSize: font.tiny, fontWeight: "700" },
     body: { color: c.text, fontSize: font.body, lineHeight: 21 },
     bodyMine: { color: c.onAccent },

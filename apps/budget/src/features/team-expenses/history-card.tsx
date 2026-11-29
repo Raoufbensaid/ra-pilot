@@ -1,6 +1,6 @@
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, shadow, space, Text, useTheme } from "@ra/ui";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { TeamMember } from "@/features/teams/api";
 import { language } from "@/i18n";
 import { formatDate } from "@/lib/format";
@@ -73,11 +73,10 @@ const styles = (c: Palette) =>
     flex: { flex: 1 },
     card: {
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.lg,
       gap: space.md,
+      boxShadow: shadow.block,
     },
     title: { color: c.text, fontSize: font.body, fontWeight: "700" },
     row: { flexDirection: "row", gap: space.md },

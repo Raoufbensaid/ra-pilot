@@ -1,8 +1,8 @@
 import type { PurchaseDraft } from "@ra/core";
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, shadow, space, Text, textStyles, useTheme } from "@ra/ui";
 import { CircleCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
 import { capitalize, categoryLabel, describeItem, formatCents, formatDate } from "@/lib/format";
 
@@ -49,7 +49,7 @@ export function SuccessView({ draft, sessionCount, onAgain, onHistory }: Props) 
         <Pressable
           onPress={onAgain}
           accessibilityRole="button"
-          style={({ pressed }) => [s.button, pressed && { backgroundColor: c.accentPressed }]}
+          style={({ pressed }) => [s.button, pressed && { backgroundColor: c.accentEdge }]}
         >
           <Text style={s.buttonText}>{t("done.again")}</Text>
         </Pressable>
@@ -76,12 +76,11 @@ const styles = (c: Palette) =>
       alignItems: "center",
       gap: space.md,
       backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
       borderRadius: radius.lg,
       padding: space.xl,
+      boxShadow: shadow.block,
     },
-    title: { color: c.text, fontSize: font.title, fontWeight: "700" },
+    title: { ...textStyles.title, color: c.text },
     subtitle: { color: c.textMuted, fontSize: font.small },
     amount: {
       color: c.text,

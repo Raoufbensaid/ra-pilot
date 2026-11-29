@@ -1,7 +1,7 @@
-import { font, type Palette, radius, space, useTheme } from "@ra/ui";
+import { font, type Palette, radius, slab, space, Text, useTheme } from "@ra/ui";
 import { Pencil, UserMinus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import type { TeamMember } from "./api";
 
 /** Initiales d'un nom (« Dana Lopez » → « DL »). */
@@ -91,9 +91,10 @@ const styles = (c: Palette) =>
       backgroundColor: c.accentSoft,
       alignItems: "center",
       justifyContent: "center",
+      boxShadow: slab(c.accentEdge, 3),
     },
     avatarGuest: {
-      backgroundColor: c.surfaceMuted,
+      backgroundColor: c.background,
       borderWidth: 1,
       borderColor: c.border,
       borderStyle: "dashed",

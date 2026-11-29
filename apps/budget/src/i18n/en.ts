@@ -582,9 +582,6 @@ export const en: Messages = {
       doneAll: "Thanks, everything is received!",
       donePartial: "Thanks, noted! Left to receive: {{rest}}.",
     },
-    detailTitle: "Expense details",
-    noExpense: "No approved expense yet.",
-    paidBy: "paid by {{name}}",
     errors: {
       link_used: "You already answered with this link.",
       link_revoked: "This link was replaced by a newer one: check the latest email.",
@@ -598,6 +595,9 @@ export const en: Messages = {
     },
   },
   settlement: {
+    detailTitle: "Expense details",
+    noExpense: "No approved expense yet.",
+    paidBy: "paid by {{name}}",
     loadError: "We couldn't load the Team's accounts.",
     dashboard: "Dashboard",
     totalValidated: "Total of approved expenses",

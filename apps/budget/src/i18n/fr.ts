@@ -612,9 +612,6 @@ export const fr = {
       doneAll: "Merci, tout est reçu !",
       donePartial: "Merci, c'est noté ! Reste à recevoir : {{rest}}.",
     },
-    detailTitle: "Détail des dépenses",
-    noExpense: "Aucune dépense validée pour l'instant.",
-    paidBy: "payé par {{name}}",
     errors: {
       link_used: "Tu as déjà répondu avec ce lien.",
       link_revoked: "Ce lien a été remplacé par un plus récent : regarde le dernier e-mail reçu.",
@@ -628,6 +625,9 @@ export const fr = {
     },
   },
   settlement: {
+    detailTitle: "Détail des dépenses",
+    noExpense: "Aucune dépense validée pour l'instant.",
+    paidBy: "payé par {{name}}",
     loadError: "Impossible de charger les comptes de la Team.",
     dashboard: "Tableau de bord",
     totalValidated: "Total des dépenses validées",

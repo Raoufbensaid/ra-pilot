@@ -1,5 +1,4 @@
 import {
-  BrandMark,
   Button,
   font,
   Notice,
@@ -24,6 +23,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AppHeader } from "@/components/app-header";
 import { useUnreadCount } from "@/features/notifications/api";
 import {
   type ReceivedInvitation,
@@ -137,7 +137,7 @@ export default function TeamsScreen() {
           <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
         }
       >
-        <BrandMark name="Ra Budget" />
+        <AppHeader />
         <View style={s.titleRow}>
           <Text style={[s.title, s.flex]}>{t("teams.title")}</Text>
           <Pressable

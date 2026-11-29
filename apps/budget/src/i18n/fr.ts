@@ -449,6 +449,10 @@ export const fr = {
     confirmDelete: "Supprimer cette dépense de {{total}} ? C'est définitif.",
     cancel: "Annuler",
   },
+  pilot: {
+    back: "Ra Pilot",
+    backA11y: "Retour à Ra Pilot : toutes tes apps",
+  },
   profile: {
     title: "Profil",
     account: "Compte",

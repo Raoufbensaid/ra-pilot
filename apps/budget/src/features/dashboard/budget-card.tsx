@@ -178,7 +178,7 @@ export function BudgetCard({
       </View>
       {showToday ? (
         <Text
-          style={[s.todayLabel, { paddingLeft: `${Math.min(status.timeElapsed, 0.85) * 100}%` }]}
+          style={[s.todayLabel, { paddingLeft: `${Math.min(status.timeElapsed, 0.7) * 100}%` }]}
         >
           {t("dashboard.budget.today")}
         </Text>

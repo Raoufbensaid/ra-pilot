@@ -1,6 +1,5 @@
 import { authErrorMessage, useSession } from "@ra/auth";
 import {
-  BrandMark,
   Button,
   Field,
   font,
@@ -18,6 +17,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AppHeader } from "@/components/app-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { DisplayNameCard } from "@/features/profile/display-name-card";
 import { supabase } from "@/lib/supabase";
@@ -72,7 +72,7 @@ function ProfileScreenContent() {
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-        <BrandMark name="Ra Budget" />
+        <AppHeader />
         <Text style={s.title}>{t("profile.title")}</Text>
 
         <View style={s.card}>

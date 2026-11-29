@@ -10,7 +10,6 @@ import {
   summarizeMonth,
 } from "@ra/insights";
 import {
-  BrandMark,
   Button,
   font,
   type Palette,
@@ -33,6 +32,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AppHeader } from "@/components/app-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { usePurchasesBetween } from "@/features/dashboard/api";
 import { BudgetCard } from "@/features/dashboard/budget-card";
@@ -80,7 +80,7 @@ function DashboardScreenContent() {
           <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
         }
       >
-        <BrandMark name="Ra Budget" />
+        <AppHeader />
         <Text style={s.title}>{t("dashboard.title")}</Text>
 
         <View style={s.switcher}>

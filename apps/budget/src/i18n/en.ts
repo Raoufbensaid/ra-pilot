@@ -444,6 +444,10 @@ export const en: Messages = {
     confirmDelete: "Delete this {{total}} expense? This can't be undone.",
     cancel: "Cancel",
   },
+  pilot: {
+    back: "Ra Pilot",
+    backA11y: "Back to Ra Pilot: all your apps",
+  },
   profile: {
     title: "Profile",
     account: "Account",

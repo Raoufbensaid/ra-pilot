@@ -3,9 +3,10 @@
  * dépenses par statut, payé et part de chacun, catégories.
  */
 import type { CategoryId } from "@ra/core";
+import { categoryTone } from "@ra/core";
 import { lastDay, type MonthKey } from "@ra/insights";
 import { type DashboardExpense, summarizeTeam, teamMonths } from "@ra/team";
-import { font, type Palette, radius, shadow, space, Text, useTheme } from "@ra/ui";
+import { font, type Palette, radius, shadow, space, Text, TONES, ToneChip, useTheme } from "@ra/ui";
 import { CircleAlert, CircleCheck, Hourglass, Receipt } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,14 +30,20 @@ function toDashboard(e: TeamExpenseView): DashboardExpense {
   };
 }
 
-function Bar({ ratio, color }: { ratio: number; color: string }) {
+/** Barre horizontale : une face de couleur et sa tranche à droite. */
+function Bar({ ratio, face, edge }: { ratio: number; face: string; edge: string }) {
   const s = styles(useTheme());
   return (
     <View style={s.track}>
       <View
         style={[
           s.fill,
-          { width: `${Math.max(2, Math.round(ratio * 100))}%`, backgroundColor: color },
+          {
+            width: `${Math.max(2, Math.round(ratio * 100))}%`,
+            backgroundColor: face,
+            borderRightWidth: 3,
+            borderRightColor: edge,
+          },
         ]}
       />
     </View>
@@ -138,7 +145,7 @@ export function TeamDashboard({
             </Text>
             <Text style={s.value}>{money(m.paidCents)}</Text>
           </View>
-          <Bar ratio={m.paidCents / maxPaid} color={c.accent} />
+          <Bar ratio={m.paidCents / maxPaid} face={c.accentSoft} edge={c.accentEdge} />
           <Text style={s.muted}>{t("teamDashboard.share", { amount: money(m.shareCents) })}</Text>
         </View>
       ))}
@@ -149,6 +156,9 @@ export function TeamDashboard({
           {summary.byCategory.map((x) => (
             <View key={x.categoryId ?? "none"} style={s.block}>
               <View style={s.row}>
+                <ToneChip
+                  tone={x.categoryId ? categoryTone(x.categoryId as CategoryId) : "slate"}
+                />
                 <Text style={[s.name, s.flex]}>
                   {x.categoryId
                     ? categoryLabel(x.categoryId as CategoryId, language)
@@ -156,7 +166,11 @@ export function TeamDashboard({
                 </Text>
                 <Text style={s.value}>{money(x.cents)}</Text>
               </View>
-              <Bar ratio={x.cents / maxCategory} color={c.accent} />
+              <Bar
+                ratio={x.cents / maxCategory}
+                face={TONES[x.categoryId ? categoryTone(x.categoryId as CategoryId) : "slate"].face}
+                edge={TONES[x.categoryId ? categoryTone(x.categoryId as CategoryId) : "slate"].edge}
+              />
             </View>
           ))}
         </>

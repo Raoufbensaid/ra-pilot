@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -8,7 +8,10 @@ import {
   type TextInputProps,
   View,
 } from "react-native";
-import { font, type Palette, radius, space } from "./palette";
+import { textStyles } from "./fonts";
+import { pressTransition, useReducedMotion } from "./motion";
+import { type Palette, radius, space } from "./palette";
+import { pressStyle, shadow } from "./shadows";
 import { useTheme } from "./theme";
 
 interface ButtonProps {
@@ -20,6 +23,7 @@ interface ButtonProps {
   icon?: ReactNode;
 }
 
+/** Bouton « touche » : ardoise (principal) ou blanc, qui s'enfonce de 4 px au clic. */
 export function Button({
   label,
   onPress,
@@ -30,10 +34,12 @@ export function Button({
 }: ButtonProps) {
   const c = useTheme();
   const s = styles(c);
+  const reduced = useReducedMotion();
   const inactive = disabled || loading;
+  const raised = variant !== "ghost";
   const textColor =
     variant === "primary"
-      ? c.onAccent
+      ? c.onPrimary
       : variant === "danger"
         ? c.danger
         : variant === "ghost"
@@ -45,19 +51,33 @@ export function Button({
       disabled={inactive}
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive, busy: loading }}
-      style={({ pressed }) => [
-        s.button,
-        variant === "primary" && { backgroundColor: c.accent },
-        variant === "secondary" && s.secondary,
-        variant === "danger" && s.secondary,
-        variant === "ghost" && s.ghost,
-        pressed && variant === "primary" && { backgroundColor: c.accentPressed },
-        pressed && variant !== "primary" && { opacity: 0.6 },
-        inactive && { opacity: 0.5 },
-      ]}
+      style={(state) => {
+        const { pressed } = state;
+        const focused = (state as { focused?: boolean }).focused;
+        return [
+          s.button,
+          pressTransition(reduced),
+          variant === "primary" && { backgroundColor: c.primary, boxShadow: shadow.blockPrimary },
+          (variant === "secondary" || variant === "danger") && {
+            backgroundColor: c.surface,
+            boxShadow: shadow.blockLow,
+          },
+          variant === "ghost" && s.ghost,
+          raised && pressed && !inactive && { boxShadow: shadow.blockPressed },
+          raised && !inactive && pressStyle(pressed, reduced),
+          !raised && pressed && { opacity: 0.6 },
+          focused && {
+            outlineColor: c.focus,
+            outlineStyle: "solid",
+            outlineWidth: 2,
+            outlineOffset: 3,
+          },
+          inactive && { opacity: 0.5 },
+        ];
+      }}
     >
       {loading ? <ActivityIndicator color={textColor} /> : icon}
-      <Text style={[s.label, { color: textColor }]}>{label}</Text>
+      <Text style={[textStyles.label, { color: textColor }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -67,22 +87,38 @@ interface FieldProps extends TextInputProps {
   error?: string | null;
 }
 
-export function Field({ label, error, style, ...props }: FieldProps) {
+/** Champ de saisie blanc, filet fin, anneau pervenche au focus. */
+export function Field({ label, error, style, onFocus, onBlur, ...props }: FieldProps) {
   const c = useTheme();
   const s = styles(c);
+  const [focused, setFocused] = useState(false);
   return (
     <View style={s.field}>
-      <Text style={s.fieldLabel}>{label}</Text>
+      <Text style={[textStyles.kicker, { color: c.textSecondary }]}>{label}</Text>
       <TextInput
         placeholderTextColor={c.textMuted}
-        style={[s.input, error ? { borderColor: c.danger } : null, style]}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        style={[
+          s.input,
+          focused && { boxShadow: `0 0 0 3px ${c.background}, 0 0 0 5px ${c.focus}` },
+          error ? { borderColor: c.danger } : null,
+          style,
+        ]}
         {...props}
       />
-      {error ? <Text style={s.error}>{error}</Text> : null}
+      {error ? <Text style={[textStyles.meta, { color: c.danger }]}>{error}</Text> : null}
     </View>
   );
 }
 
+/** Message court : information (couleur de l'app) ou erreur. */
 export function Notice({ text, tone = "info" }: { text: string; tone?: "info" | "error" }) {
   const c = useTheme();
   const s = styles(c);
@@ -92,7 +128,7 @@ export function Notice({ text, tone = "info" }: { text: string; tone?: "info" | 
         s.notice,
         tone === "error"
           ? { color: c.danger, backgroundColor: c.warningSoft }
-          : { color: c.text, backgroundColor: c.accentSoft },
+          : { color: c.onAccentSoft, backgroundColor: c.accentSoft },
       ]}
     >
       {text}
@@ -108,19 +144,13 @@ const styles = (c: Palette) =>
       justifyContent: "center",
       gap: space.sm,
       minHeight: 50,
-      paddingHorizontal: space.lg,
+      paddingHorizontal: space.xl,
       borderRadius: radius.md,
     },
-    secondary: {
-      backgroundColor: c.surface,
-      borderColor: c.border,
-      borderWidth: StyleSheet.hairlineWidth,
-    },
     ghost: { backgroundColor: "transparent", minHeight: 40 },
-    label: { fontSize: font.body, fontWeight: "700" },
     field: { gap: space.xs },
-    fieldLabel: { color: c.textMuted, fontSize: font.small, fontWeight: "600" },
     input: {
+      ...textStyles.body,
       minHeight: 50,
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -128,11 +158,10 @@ const styles = (c: Palette) =>
       borderRadius: radius.md,
       paddingHorizontal: space.lg,
       color: c.text,
-      fontSize: font.body,
     },
-    error: { color: c.danger, fontSize: font.tiny },
     notice: {
-      fontSize: font.small,
+      ...textStyles.body,
+      fontSize: 14,
       lineHeight: 20,
       padding: space.md,
       borderRadius: radius.md,

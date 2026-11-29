@@ -46,3 +46,32 @@ export const CATEGORY_LABELS: Record<CategoryId, { fr: string; en: string }> = {
   cadeaux: { fr: "Cadeaux", en: "Gifts" },
   autre: { fr: "Autre", en: "Other" },
 };
+
+/** Famille de couleur d'une catégorie (pastilles de la charte du portfolio). */
+export type CategoryTone = "mint" | "honey" | "peri" | "clay" | "slate";
+
+const CATEGORY_TONES: Record<CategoryId, CategoryTone> = {
+  alimentation: "mint",
+  boissons: "mint",
+  hygiene_beaute: "mint",
+  entretien_maison: "mint",
+  sante: "mint",
+  logement: "honey",
+  energie: "honey",
+  abonnements: "honey",
+  transport: "peri",
+  high_tech: "peri",
+  education: "peri",
+  restauration: "clay",
+  loisirs: "clay",
+  habillement: "clay",
+  cadeaux: "clay",
+  enfants: "slate",
+  animaux: "slate",
+  autre: "slate",
+};
+
+/** Le quotidien en menthe, la maison en miel, les déplacements en pervenche, les loisirs en argile, le reste en ardoise. */
+export function categoryTone(id: CategoryId): CategoryTone {
+  return CATEGORY_TONES[id];
+}

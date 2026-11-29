@@ -1,0 +1,37 @@
+# Vérifications à chaque envoi et à chaque demande de fusion : mise en forme
+# et règles (Biome), types, tests, et construction web de toutes les apps.
+# Les tests SQL restent lancés depuis le poste de Raouf (connexion Supabase).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Mise en forme et règles
+        run: pnpm exec biome ci .
+      - name: Types et tests
+        run: pnpm exec turbo run typecheck test
+      - name: Tests des e-mails
+        run: pnpm test:emails
+      - name: Tests de l'outillage
+        run: pnpm test:tooling
+      - name: Construction du site
+        run: pnpm build:site

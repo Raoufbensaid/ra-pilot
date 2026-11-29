@@ -5,6 +5,7 @@
 **Goal :** donner à Ra Budget, et au design partagé de toutes les apps Ra Pilot, l'apparence de la charte du portfolio : thème clair seul, une couleur par app, touches, Space Grotesk.
 
 **Architecture :**
+
 1. `@ra/ui` reçoit les jetons de la charte et des composants « touche ».
 2. `@ra/apps` donne à chaque app sa couleur (face, tranche, encre).
 3. Les écrans de Ra Budget sont repris par groupes, chacun vérifié dans le navigateur.
@@ -43,6 +44,7 @@ Rien ne touche à la base de données.
 ### Task 1 : jetons de la charte et couleurs des apps
 
 **Files :**
+
 - Modify : `packages/shared/ui/src/palette.ts`
 - Create : `packages/shared/ui/src/contrast.ts`
 - Modify : `packages/shared/ui/test/palette.test.ts`
@@ -51,6 +53,7 @@ Rien ne touche à la base de données.
 - Modify : `packages/shared/ui/src/index.ts`
 
 **Interfaces :**
+
 - Produces : `AccentColors = { face: string; edge: string; ink: string; text: string }`, une couleur d'app.
   - `face` est le fond coloré.
   - `edge` est sa tranche.
@@ -90,6 +93,7 @@ Rien ne touche à la base de données.
 ### Task 2 : thème clair seul et police Space Grotesk
 
 **Files :**
+
 - Modify : `packages/shared/ui/src/theme.tsx`
 - Create : `packages/shared/ui/src/fonts.ts`
 - Modify : `packages/shared/ui/package.json`
@@ -100,6 +104,7 @@ Rien ne touche à la base de données.
 - Modify : `apps/budget/src/app/sign-in.tsx`, seulement pour le `useColorScheme` qu'il utilise.
 
 **Interfaces :**
+
 - Consumes : `createTheme` (tâche 1).
 - Produces : `useTheme(): Palette`, qui ne lit plus le mode du téléphone.
 - Produces : `fontFamily = { light, regular, medium, semibold }`, les noms de police chargés.
@@ -130,6 +135,7 @@ Rien ne touche à la base de données.
 ### Task 3 : composants touche
 
 **Files :**
+
 - Create : `packages/shared/ui/src/shadows.ts`
 - Modify : `packages/shared/ui/src/components.tsx`
 - Create : `packages/shared/ui/src/surfaces.tsx`
@@ -138,6 +144,7 @@ Rien ne touche à la base de données.
 - Modify : `packages/budget/core/test/`, dans un nouveau `categories.test.ts`.
 
 **Interfaces :**
+
 - Consumes : `Palette`, `TONES` et `Tone` (tâche 1), `type` (tâche 2).
 - Produces : `shadow`, qui contient les chaînes `block`, `block-low`, `block-primary` et `block-pressed`, exactes, au format `boxShadow`. Il contient aussi `slab(edgeColor: string, depth: 3 | 6)`, l'ombre `block` dont la tranche prend une autre couleur.
 - Produces : `pressStyle(pressed: boolean, reduced: boolean)`, qui renvoie `{ transform: [{ translateY: 4 }] }` si `pressed && !reduced`, et `{}` sinon.
@@ -172,6 +179,7 @@ Rien ne touche à la base de données.
 ### Task 4 : connexion, navigation et pages de lien
 
 **Files :**
+
 - `packages/shared/auth/src/sign-in-screen.tsx`
 - `apps/budget/src/app/_layout.tsx`
 - `apps/budget/src/app/(app)/_layout.tsx` : onglets avec la face blanche, l'actif en `accent`, l'inactif en `textMuted` et le filet `border`. La pastille de non-lus passe en `danger` avec un texte `onPrimary`.
@@ -184,6 +192,7 @@ Rien ne touche à la base de données.
 **Interfaces :** Consumes : les composants de la tâche 3 et `type` (tâche 2).
 
 Règles communes aux tâches 4 à 6, pour chaque fichier :
+
 - les titres d'écran passent en `type.title` ;
 - les grands montants passent en `BigNumber` ;
 - les sections deviennent des `Card` ;
@@ -204,6 +213,7 @@ Règles communes aux tâches 4 à 6, pour chaque fichier :
 ### Task 5 : budget personnel
 
 **Files :**
+
 - `apps/budget/src/app/(app)/index.tsx`, `dashboard.tsx`, `history.tsx` et `profile.tsx`
 - `apps/budget/src/features/dashboard/*.tsx`
   - `budget-card` : `BigNumber` plus une jauge de rayon 999 px. Le remplissage prend la face de l'app avec une bordure droite de 3 px `accentEdge`, sur un fond `background`.
@@ -226,6 +236,7 @@ Règles communes aux tâches 4 à 6, pour chaque fichier :
 ### Task 6 : Teams
 
 **Files :**
+
 - `apps/budget/src/app/(app)/teams/**/*.tsx`
 - `apps/budget/src/features/team-*/**/*.tsx`
 - `apps/budget/src/features/teams/*.tsx`
@@ -244,6 +255,7 @@ Règles communes aux tâches 4 à 6, pour chaque fichier :
 ### Task 7 : e-mails et contrôle final
 
 **Files :**
+
 - Modify : `supabase/functions/_shared/email-templates.ts`
 - Test : `supabase/functions/_shared/email-templates.test.ts`
 

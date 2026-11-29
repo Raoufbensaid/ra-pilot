@@ -9,15 +9,18 @@ Raouf veut qu'en passant de son portfolio (raouf-bensaid.vercel.app) à Ra Pilot
 ## 2. Objectifs, non-objectifs, anti-objectifs
 
 **Objectifs :**
+
 - tous les écrans de Ra Budget redessinés selon la charte : application connectée, connexion, pages de lien `/t/…` et `/invite/…` ;
 - le paquet de design partagé `@ra/ui` porte la charte, pour que le portail (lot 8) et les coquilles Devis, Sign et CRM (lot 9) naissent directement dans ce style ;
 - les e-mails reprennent les couleurs de la charte.
 
 **Non-objectifs :**
+
 - la scène 3D d'ouverture du portfolio (Three.js) : elle reste propre au portfolio ;
 - de nouvelles fonctionnalités : seule l'apparence change, pas le fonctionnement.
 
 **Anti-objectifs (un échec même si « ça marche ») :**
+
 - un écran qui ne ressemble plus aux autres ;
 - un texte moins lisible qu'avant : contraste, taille ;
 - une fonctionnalité cassée ou un test qui passe au rouge ;
@@ -28,13 +31,13 @@ Raouf veut qu'en passant de son portfolio (raouf-bensaid.vercel.app) à Ra Pilot
 1. **Un thème clair seulement.** Le mode sombre est supprimé, comme sur le portfolio.
 2. **Une couleur par app, prise dans la charte :**
 
-| App | Couleur | Face | Tranche | Encre (texte) |
-|---|---|---|---|---|
-| Ra Pilot (portail) | Ardoise | `#2A2F3D` | `#141822` | `#FFFFFF` sur la face |
-| Ra Budget | Menthe | `#BDEBDC` | `#86D3BA` | `#0B6B52` |
-| Ra Devis | Miel | `#FFE3A3` | `#F2C766` | `#7A5200` |
-| Ra Sign | Pervenche | `#B4C3FF` | `#8EA2F0` | `#2F47C4` |
-| Ra CRM | Argile | `#FFB59C` | `#EE9478` | `#A63A12` |
+| App                | Couleur   | Face      | Tranche   | Encre (texte)         |
+| ------------------ | --------- | --------- | --------- | --------------------- |
+| Ra Pilot (portail) | Ardoise   | `#2A2F3D` | `#141822` | `#FFFFFF` sur la face |
+| Ra Budget          | Menthe    | `#BDEBDC` | `#86D3BA` | `#0B6B52`             |
+| Ra Devis           | Miel      | `#FFE3A3` | `#F2C766` | `#7A5200`             |
+| Ra Sign            | Pervenche | `#B4C3FF` | `#8EA2F0` | `#2F47C4`             |
+| Ra CRM             | Argile    | `#FFB59C` | `#EE9478` | `#A63A12`             |
 
 3. **Le bouton principal est ardoise dans toutes les apps** (`slate` + `block-primary`). La couleur de l'app apparaît sur :
    - son logo ;
@@ -43,7 +46,7 @@ Raouf veut qu'en passant de son portfolio (raouf-bensaid.vercel.app) à Ra Pilot
    - l'onglet actif ;
    - ses jauges et ses graphiques.
 4. **Les pastilles de couleur des catégories restent multicolores** : pastilles-cubes de 22 px, rayon 6 px, prises parmi menthe, miel, pervenche, argile et ardoise. C'est voulu, même si ces couleurs sont aussi celles d'autres apps.
-   - Il y a 18 catégories pour 5 couleurs. *Mon choix :* une couleur par famille de catégories, avec des répétitions :
+   - Il y a 18 catégories pour 5 couleurs. _Mon choix :_ une couleur par famille de catégories, avec des répétitions :
      - menthe pour le quotidien (alimentation, boissons, hygiène, entretien, santé) ;
      - miel pour la maison (logement, énergie, abonnements) ;
      - pervenche pour les déplacements et la technologie (transport, high-tech, éducation) ;
@@ -61,6 +64,7 @@ Raouf veut qu'en passant de son portfolio (raouf-bensaid.vercel.app) à Ra Pilot
 ## 4. La charte appliquée (valeurs exactes)
 
 **Couleurs neutres :**
+
 - `paper` `#EEF0F4` (fond), `face` `#FFFFFF`, `edge` `#D9DDE6` ;
 - `ink` `#161922`, `ink-2` `#4B5263`, `ink-3` `#6E7586` ;
 - `line` `rgba(22,25,34,0.10)`, `line-2` `rgba(22,25,34,0.18)`.
@@ -70,10 +74,12 @@ Raouf veut qu'en passant de son portfolio (raouf-bensaid.vercel.app) à Ra Pilot
 **Braise :** `ember` `#FF7A50`, jamais en texte.
 
 **Règles de contraste :**
+
 - `ink-3` (4,0:1 sur `paper`) seulement pour les métadonnées en 500, d'au moins 13 px, et pour les grands titres ;
 - `peri-ink` sur `peri` (4,3:1) en 500 et d'au moins 15 px.
 
 **Typographie :** Space Grotesk 300, 400, 500 et 600, licence OFL.
+
 - Titres : graisse 300, approche négative (-0,045 à -0,025 em), interligne de 0,96 à 1,08.
 - Texte courant en 400 ; libellés, surtitres et métadonnées en 500.
 - Chiffres tabulaires pour les montants, les dates et les compteurs.
@@ -81,11 +87,13 @@ Raouf veut qu'en passant de son portfolio (raouf-bensaid.vercel.app) à Ra Pilot
 - Les tailles du portfolio sont pensées pour un grand écran. Dans l'app, on reprend la même hiérarchie avec des tailles adaptées au téléphone : grand chiffre autour de 38 px, titre d'écran autour de 28 px, texte courant 16 px, métadonnées 13 px.
 
 **Formes :**
+
 - rayons : 20 px (cartes), 14 px (boutons et lignes), 9 px (logo de 32 px), 6 px (pastilles-cubes), pilule pour les statuts ;
 - bouton : 50 px de haut, marge interne de 24 px, libellé 15 px en 500 ;
 - focus : anneau de 2 px `peri-ink`, décalé de 3 px.
 
 **Ombres (« la touche ») :**
+
 - `block` : `0 1px 0 rgba(255,255,255,0.9) inset, 0 6px 0 -1px #D9DDE6, 0 22px 40px -22px rgba(22,25,34,0.35)`, pour les cartes ;
 - `block-low` : `0 1px 0 rgba(255,255,255,0.9) inset, 0 3px 0 -1px #D9DDE6, 0 10px 18px -12px rgba(22,25,34,0.3)`, pour le bouton clair et les lignes ;
 - `block-primary` : `0 1px 0 rgba(255,255,255,0.15) inset, 0 5px 0 0 #141822, 0 18px 30px -16px rgba(22,25,34,0.6)`, pour le bouton ardoise ;
@@ -93,6 +101,7 @@ Raouf veut qu'en passant de son portfolio (raouf-bensaid.vercel.app) à Ra Pilot
 - Une carte de la couleur de l'app prend sa tranche colorée, par exemple `0 6px 0 -1px #86D3BA` pour la menthe.
 
 **Mouvement :**
+
 - survol en 180 ms ;
 - tout respecte `prefers-reduced-motion` : plus de translation, et l'état final s'affiche directement.
 
@@ -103,6 +112,7 @@ Raouf veut qu'en passant de son portfolio (raouf-bensaid.vercel.app) à Ra Pilot
 ## 5. Approche choisie
 
 Trois approches ont été envisagées :
+
 - **A, retenue : par le design partagé, puis des retouches écran par écran.**
   1. `@ra/ui` reçoit la charte : jetons de couleur, police, ombres, rayons, et des composants touche (bouton, carte, pastille, ligne, champ, avis, surtitre, grand chiffre).
   2. Ra Budget suit en grande partie d'elle-même.

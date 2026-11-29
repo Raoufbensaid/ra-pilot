@@ -1,11 +1,13 @@
 import { useSession } from "@ra/auth";
 import {
+  BrandMark,
   Button,
   confirm,
   font,
   type Palette,
   radius,
   shadow,
+  slab,
   space,
   Text,
   textStyles,
@@ -197,7 +199,7 @@ function HistoryScreenContent() {
           />
         }
       >
-        <Text style={s.brand}>RA BUDGET</Text>
+        <BrandMark name="Ra Budget" />
         <Text style={s.title}>{t("history.title")}</Text>
 
         <View style={s.summary}>
@@ -255,31 +257,21 @@ const styles = (c: Palette) =>
     flex: { flex: 1 },
     teamIcon: { fontSize: 22 },
     gap: { gap: space.sm },
-    brand: {
-      color: c.accent,
-      fontSize: font.tiny,
-      fontWeight: "700",
-      letterSpacing: 1.2,
-    },
     title: { ...textStyles.title, color: c.text, marginTop: -space.md },
     summary: {
-      backgroundColor: c.accent,
+      backgroundColor: c.accentSoft,
+      boxShadow: slab(c.accentEdge, 6),
       borderRadius: radius.lg,
       padding: space.xl,
       gap: space.xs,
     },
-    summaryLabel: { color: c.onAccent, fontSize: font.small, fontWeight: "600", opacity: 0.85 },
-    summaryAmount: {
-      color: c.onAccent,
-      fontSize: 34,
-      fontWeight: "800",
-      fontVariant: ["tabular-nums"],
-    },
+    summaryLabel: { color: c.onAccentSoft, fontSize: font.small, fontWeight: "600" },
+    summaryAmount: { ...textStyles.display, color: c.onAccentSoft, fontVariant: ["tabular-nums"] },
     empty: { color: c.textMuted, fontSize: font.body, lineHeight: 22 },
     dayLabel: {
       color: c.textMuted,
       fontSize: font.small,
-      fontWeight: "700",
+      fontWeight: "600",
       textTransform: "capitalize",
     },
     card: {
@@ -295,7 +287,7 @@ const styles = (c: Palette) =>
     amount: {
       color: c.text,
       fontSize: font.body,
-      fontWeight: "700",
+      fontWeight: "600",
       fontVariant: ["tabular-nums"],
     },
     items: { gap: space.sm },

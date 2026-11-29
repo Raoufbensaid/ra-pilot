@@ -42,5 +42,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignSelf: "flex-start",
   },
-  text: { fontSize: font.tiny, fontWeight: "700" },
+  text: { fontSize: font.tiny, fontWeight: "600" },
 });

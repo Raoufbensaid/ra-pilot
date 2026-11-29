@@ -206,7 +206,7 @@ const styles = (c: Palette) =>
       fontVariant: ["tabular-nums"],
       color: c.text,
       fontSize: font.body,
-      fontWeight: "700",
+      fontWeight: "600",
     },
     name: { color: c.text, fontSize: font.small, fontWeight: "600" },
     muted: { color: c.textMuted, fontSize: font.tiny, lineHeight: 18 },

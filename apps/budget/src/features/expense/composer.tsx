@@ -107,11 +107,13 @@ export function Composer({ onSend }: Props) {
           accessibilityLabel={t("expense.send")}
           style={({ pressed }) => [
             s.round,
-            { backgroundColor: text.trim() ? c.accent : c.background },
+            text.trim()
+              ? { backgroundColor: c.primary, boxShadow: shadow.blockPrimary }
+              : { backgroundColor: c.background },
             pressed && { backgroundColor: c.accentEdge },
           ]}
         >
-          <ArrowUp size={20} color={text.trim() ? c.onAccent : c.textMuted} />
+          <ArrowUp size={20} color={text.trim() ? c.onPrimary : c.textMuted} />
         </Pressable>
       </View>
     </View>

@@ -44,13 +44,13 @@ const styles = (c: Palette) =>
       justifyContent: "center",
       boxShadow: slab(c.accentEdge, 3),
     },
-    rankText: { color: c.accent, fontSize: font.tiny, fontWeight: "800" },
+    rankText: { color: c.accent, fontSize: font.tiny, fontWeight: "600" },
     name: { color: c.text, fontSize: font.small, fontWeight: "600" },
     meta: { color: c.textMuted, fontSize: font.tiny },
     amount: {
       color: c.text,
       fontSize: font.small,
-      fontWeight: "700",
+      fontWeight: "600",
       fontVariant: ["tabular-nums"],
     },
   });

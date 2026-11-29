@@ -99,7 +99,7 @@ const styles = (c: Palette) =>
       borderColor: c.border,
       borderStyle: "dashed",
     },
-    initials: { color: c.accent, fontSize: font.small, fontWeight: "800" },
+    initials: { color: c.accent, fontSize: font.small, fontWeight: "600" },
     initialsGuest: { color: c.textMuted },
     name: { color: c.text, fontSize: font.body, fontWeight: "600" },
     detail: { color: c.textMuted, fontSize: font.tiny },

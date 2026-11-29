@@ -1,6 +1,6 @@
 import type { Comparison, MonthSummary } from "@ra/insights";
 import { shiftMonth } from "@ra/insights";
-import { font, type Palette, radius, space, Text, useTheme } from "@ra/ui";
+import { font, type Palette, radius, slab, space, Text, textStyles, useTheme } from "@ra/ui";
 import { TrendingDown, TrendingUp } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -50,7 +50,7 @@ export function SummaryCard({
       </Text>
       <View style={s.row}>
         {comparison.previousCents > 0 && comparison.deltaCents !== 0 ? (
-          <Trend size={16} color={c.onAccent} />
+          <Trend size={16} color={c.onAccentSoft} />
         ) : null}
         <Text style={s.line}>{compareText}</Text>
       </View>
@@ -76,20 +76,20 @@ export function SummaryCard({
 
 const styles = (c: Palette) =>
   StyleSheet.create({
-    card: { backgroundColor: c.accent, borderRadius: radius.lg, padding: space.xl, gap: space.xs },
+    card: {
+      backgroundColor: c.accentSoft,
+      boxShadow: slab(c.accentEdge, 6),
+      borderRadius: radius.lg,
+      padding: space.xl,
+      gap: space.xs,
+    },
     label: {
-      color: c.onAccent,
+      color: c.onAccentSoft,
       fontSize: font.small,
-      fontWeight: "600",
-      opacity: 0.85,
+      fontWeight: "500",
     },
-    amount: {
-      color: c.onAccent,
-      fontSize: 34,
-      fontWeight: "800",
-      fontVariant: ["tabular-nums"],
-    },
+    amount: { ...textStyles.display, color: c.onAccentSoft, fontVariant: ["tabular-nums"] },
     row: { flexDirection: "row", alignItems: "center", gap: space.xs, marginTop: space.xs },
-    line: { color: c.onAccent, fontSize: font.small, fontWeight: "600", flexShrink: 1 },
-    meta: { color: c.onAccent, fontSize: font.tiny, opacity: 0.85 },
+    line: { color: c.onAccentSoft, fontSize: font.small, fontWeight: "600", flexShrink: 1 },
+    meta: { color: c.onAccentSoft, fontSize: font.tiny },
   });

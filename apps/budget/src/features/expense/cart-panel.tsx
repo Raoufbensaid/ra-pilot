@@ -186,7 +186,7 @@ const styles = (c: Palette) =>
     headerTotal: {
       color: c.text,
       fontSize: font.body,
-      fontWeight: "700",
+      fontWeight: "600",
       fontVariant: ["tabular-nums"],
     },
     list: { flex: 1 },
@@ -233,12 +233,13 @@ const styles = (c: Palette) =>
     },
     totalRow: { flexDirection: "row", justifyContent: "space-between", paddingRight: 34 },
     validate: {
-      backgroundColor: c.accent,
+      backgroundColor: c.primary,
+      boxShadow: shadow.blockPrimary,
       borderRadius: radius.md,
       paddingVertical: 14,
       alignItems: "center",
     },
     validateDisabled: { backgroundColor: c.background },
     saveError: { color: c.danger, fontSize: font.small },
-    validateText: { color: c.onAccent, fontSize: font.body, fontWeight: "700" },
+    validateText: { color: c.onPrimary, fontSize: font.body, fontWeight: "600" },
   });

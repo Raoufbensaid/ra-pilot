@@ -85,7 +85,7 @@ const styles = (c: Palette) =>
     amount: {
       color: c.text,
       fontSize: 36,
-      fontWeight: "700",
+      fontWeight: "600",
       fontVariant: ["tabular-nums"],
     },
     items: { alignSelf: "stretch", gap: space.xs },
@@ -102,12 +102,13 @@ const styles = (c: Palette) =>
     note: { color: c.textMuted, fontSize: font.tiny, textAlign: "center" },
     button: {
       alignSelf: "stretch",
-      backgroundColor: c.accent,
+      backgroundColor: c.primary,
+      boxShadow: shadow.blockPrimary,
       borderRadius: radius.md,
       paddingVertical: 14,
       alignItems: "center",
     },
     secondary: { alignSelf: "stretch", paddingVertical: 12, alignItems: "center" },
-    secondaryText: { color: c.accent, fontSize: font.body, fontWeight: "700" },
-    buttonText: { color: c.onAccent, fontSize: font.body, fontWeight: "700" },
+    secondaryText: { color: c.accent, fontSize: font.body, fontWeight: "600" },
+    buttonText: { color: c.onPrimary, fontSize: font.body, fontWeight: "600" },
   });

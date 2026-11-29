@@ -273,8 +273,8 @@ const styles = (c: Palette) =>
     row: { flexDirection: "row", justifyContent: "space-between", gap: space.md },
     rowLabel: { color: c.textMuted, fontSize: font.small, flexShrink: 1 },
     rowValue: { color: c.text, fontSize: font.small, textAlign: "right" },
-    strong: { fontWeight: "700", fontSize: font.body },
-    expenseTitle: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    strong: { fontWeight: "600", fontSize: font.body },
+    expenseTitle: { color: c.text, fontSize: font.body, fontWeight: "600" },
     highlight: {
       backgroundColor: c.accentSoft,
       borderRadius: radius.md,

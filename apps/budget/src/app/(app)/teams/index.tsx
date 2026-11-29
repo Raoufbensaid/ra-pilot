@@ -1,4 +1,5 @@
 import {
+  BrandMark,
   Button,
   font,
   Notice,
@@ -136,7 +137,7 @@ export default function TeamsScreen() {
           <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
         }
       >
-        <Text style={s.brand}>RA BUDGET</Text>
+        <BrandMark name="Ra Budget" />
         <View style={s.titleRow}>
           <Text style={[s.title, s.flex]}>{t("teams.title")}</Text>
           <Pressable
@@ -161,7 +162,7 @@ export default function TeamsScreen() {
               hitSlop={8}
               style={s.addButton}
             >
-              <Plus size={20} color={c.onAccent} />
+              <Plus size={20} color={c.onPrimary} />
             </Pressable>
           ) : null}
         </View>
@@ -212,7 +213,6 @@ const styles = (c: Palette) =>
     flex: { flex: 1 },
     gap: { gap: space.sm },
     row: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
-    brand: { color: c.accent, fontSize: font.tiny, fontWeight: "700", letterSpacing: 1.2 },
     titleRow: {
       flexDirection: "row",
       alignItems: "center",
@@ -243,16 +243,17 @@ const styles = (c: Palette) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    badgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+    badgeText: { color: c.onPrimary, fontSize: 11, fontWeight: "600" },
     addButton: {
       width: 40,
       height: 40,
       borderRadius: radius.pill,
-      backgroundColor: c.accent,
+      backgroundColor: c.primary,
+      boxShadow: shadow.blockPrimary,
       alignItems: "center",
       justifyContent: "center",
     },
-    section: { color: c.textMuted, fontSize: font.small, fontWeight: "700" },
+    section: { color: c.textMuted, fontSize: font.small, fontWeight: "600" },
     card: {
       backgroundColor: c.surface,
       borderRadius: radius.lg,
@@ -265,7 +266,7 @@ const styles = (c: Palette) =>
     cardHeader: { flexDirection: "row", alignItems: "center", gap: space.md },
     cardText: { gap: space.xs },
     icon: { fontSize: 30 },
-    cardTitle: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    cardTitle: { color: c.text, fontSize: font.body, fontWeight: "600" },
     meta: { color: c.textMuted, fontSize: font.tiny },
     actions: { flexDirection: "row", gap: space.sm },
     empty: {
@@ -278,6 +279,6 @@ const styles = (c: Palette) =>
       borderStyle: "dashed",
     },
     emptyIcon: { fontSize: 40 },
-    emptyTitle: { color: c.text, fontSize: font.body, fontWeight: "700", textAlign: "center" },
+    emptyTitle: { color: c.text, fontSize: font.body, fontWeight: "600", textAlign: "center" },
     emptyText: { color: c.textMuted, fontSize: font.small, lineHeight: 20, textAlign: "center" },
   });

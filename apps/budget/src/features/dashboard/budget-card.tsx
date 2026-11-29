@@ -1,5 +1,16 @@
 import { type BudgetLevel, budgetStatus, type MonthKey } from "@ra/insights";
-import { Button, Field, font, Notice, type Palette, radius, space, Text, useTheme } from "@ra/ui";
+import {
+  Button,
+  Field,
+  font,
+  Notice,
+  type Palette,
+  radius,
+  space,
+  Text,
+  textStyles,
+  useTheme,
+} from "@ra/ui";
 import { CircleCheck, Pencil, TriangleExclamationPoint } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +30,16 @@ function levelColor(level: BudgetLevel, c: Palette): string {
   if (level === "over") return c.danger;
   if (level === "watch") return c.warning;
   return c.accent;
+}
+
+/** Remplissage de la jauge : la couleur de l'app avec sa tranche, ou l'alerte. */
+function fillColors(
+  level: BudgetLevel,
+  c: Palette,
+): { backgroundColor: string; borderColor: string } {
+  if (level === "ok") return { backgroundColor: c.accentSoft, borderColor: c.accentEdge };
+  const color = levelColor(level, c);
+  return { backgroundColor: color, borderColor: color };
 }
 
 /** Budget mensuel : jauge, reste à dépenser et réglage du montant. */
@@ -150,7 +171,7 @@ export function BudgetCard({
         accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: 100, now: Math.round(status.used * 100) }}
       >
-        <View style={[s.fill, { width: `${fill * 100}%`, backgroundColor: color }]} />
+        <View style={[s.fill, { width: `${fill * 100}%` }, fillColors(status.level, c)]} />
         {showToday ? (
           <View style={[s.todayMark, { left: `${status.timeElapsed * 100}%` }]} />
         ) : null}
@@ -197,17 +218,17 @@ const styles = (c: Palette) =>
     actions: { flexDirection: "row", gap: space.sm },
     text: { color: c.textMuted, fontSize: font.small, lineHeight: 20 },
     edit: { flexDirection: "row", alignItems: "center", gap: space.xs },
-    editText: { color: c.accent, fontSize: font.small, fontWeight: "600" },
-    amounts: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
-    spent: { color: c.text, fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
-    of: { color: c.textMuted, fontSize: font.small, fontVariant: ["tabular-nums"] },
+    editText: { color: c.accent, fontSize: font.small, fontWeight: "500" },
+    amounts: { gap: 0 },
+    spent: { ...textStyles.display, color: c.text, fontVariant: ["tabular-nums"] },
+    of: { ...textStyles.display, color: c.textMuted, fontVariant: ["tabular-nums"] },
     track: {
       height: 12,
       borderRadius: radius.pill,
       backgroundColor: c.background,
       overflow: "hidden",
     },
-    fill: { height: "100%", borderRadius: radius.pill },
+    fill: { height: "100%", borderRadius: radius.pill, borderRightWidth: 3 },
     todayMark: {
       position: "absolute",
       top: 0,
@@ -219,5 +240,5 @@ const styles = (c: Palette) =>
     },
     todayLabel: { color: c.textMuted, fontSize: font.tiny, marginTop: -space.sm },
     status: { flexDirection: "row", alignItems: "center", gap: space.xs },
-    statusText: { color: c.text, fontSize: font.small, fontWeight: "600" },
+    statusText: { color: c.text, fontSize: font.small, fontWeight: "500" },
   });

@@ -36,5 +36,5 @@ const styles = (c: Palette) =>
       boxShadow: shadow.block,
     },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    title: { color: c.text, fontSize: font.body, fontWeight: "700", flex: 1 },
+    title: { color: c.text, fontSize: font.body, fontWeight: "500", flex: 1 },
   });

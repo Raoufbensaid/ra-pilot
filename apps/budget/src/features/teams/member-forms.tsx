@@ -191,6 +191,6 @@ const styles = (c: Palette) =>
       gap: space.md,
       boxShadow: shadow.block,
     },
-    title: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    title: { color: c.text, fontSize: font.body, fontWeight: "600" },
     hint: { color: c.textMuted, fontSize: font.tiny, lineHeight: 18, marginTop: -space.sm },
   });

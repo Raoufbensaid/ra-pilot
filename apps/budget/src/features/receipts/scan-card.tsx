@@ -128,7 +128,7 @@ const styles = (c: Palette) =>
       boxShadow: shadow.block,
     },
     header: { flexDirection: "row", alignItems: "center", gap: space.sm },
-    title: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    title: { color: c.text, fontSize: font.body, fontWeight: "600" },
     hint: { color: c.textMuted, fontSize: font.small, lineHeight: 20 },
     preview: {
       width: "100%",

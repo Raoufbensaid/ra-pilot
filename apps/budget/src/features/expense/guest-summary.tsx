@@ -113,7 +113,7 @@ const styles = (c: Palette) =>
     flex: { flex: 1 },
     head: { alignItems: "center", gap: space.xs, paddingTop: space.lg },
     title: { ...textStyles.title, color: c.text, textAlign: "center" },
-    total: { color: c.text, fontSize: 36, fontWeight: "800" },
+    total: { color: c.text, fontSize: 36, fontWeight: "600" },
     muted: { color: c.textMuted, fontSize: font.small },
     banner: {
       flexDirection: "row",
@@ -126,6 +126,6 @@ const styles = (c: Palette) =>
     bannerText: { color: c.text, fontSize: font.small, lineHeight: 20 },
     row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.xs },
     name: { color: c.text, fontSize: font.small, fontWeight: "600" },
-    amount: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    amount: { color: c.text, fontSize: font.body, fontWeight: "600" },
     actions: { gap: space.sm },
   });

@@ -115,14 +115,14 @@ const styles = (c: Palette) =>
       paddingVertical: space.md,
       borderRadius: radius.lg,
     },
-    bubbleUser: { backgroundColor: c.accent, borderBottomRightRadius: space.xs },
+    bubbleUser: { backgroundColor: c.accentSoft, borderBottomRightRadius: space.xs },
     bubbleAssistant: {
       backgroundColor: c.surface,
       borderColor: c.border,
       borderWidth: StyleSheet.hairlineWidth,
       borderBottomLeftRadius: space.xs,
     },
-    textUser: { color: c.onAccent, fontSize: font.body, lineHeight: 22 },
+    textUser: { color: c.onAccentSoft, fontSize: font.body, lineHeight: 22 },
     textAssistant: { color: c.text, fontSize: font.body, lineHeight: 22 },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, maxWidth: 560 },
     chip: {

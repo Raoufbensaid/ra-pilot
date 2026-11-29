@@ -113,7 +113,7 @@ export function ChatSection({ team, myMemberId }: { team: Team; myMemberId: stri
             accessibilityLabel={t("teamChat.send")}
             style={[s.send, (!text.trim() || send.isPending) && s.sendDisabled]}
           >
-            <SendHorizontal size={20} color={c.onAccent} />
+            <SendHorizontal size={20} color={c.onPrimary} />
           </Pressable>
         </View>
       )}
@@ -143,13 +143,13 @@ const styles = (c: Palette) =>
       borderRadius: radius.md,
       gap: 2,
     },
-    bubbleMine: { backgroundColor: c.accent, borderBottomRightRadius: 4 },
+    bubbleMine: { backgroundColor: c.accentSoft, borderBottomRightRadius: 4 },
     bubbleOther: { backgroundColor: c.background, borderBottomLeftRadius: 4 },
-    author: { color: c.accent, fontSize: font.tiny, fontWeight: "700" },
+    author: { color: c.accent, fontSize: font.tiny, fontWeight: "600" },
     body: { color: c.text, fontSize: font.body, lineHeight: 21 },
-    bodyMine: { color: c.onAccent },
+    bodyMine: { color: c.onPrimary },
     time: { color: c.textMuted, fontSize: 10, alignSelf: "flex-end" },
-    timeMine: { color: c.onAccent, opacity: 0.8 },
+    timeMine: { color: c.onPrimary },
     composer: { flexDirection: "row", alignItems: "flex-end", gap: space.sm },
     input: {
       flex: 1,
@@ -168,7 +168,8 @@ const styles = (c: Palette) =>
       width: 44,
       height: 44,
       borderRadius: radius.pill,
-      backgroundColor: c.accent,
+      backgroundColor: c.primary,
+      boxShadow: shadow.blockPrimary,
       alignItems: "center",
       justifyContent: "center",
     },

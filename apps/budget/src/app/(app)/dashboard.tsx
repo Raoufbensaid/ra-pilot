@@ -10,6 +10,7 @@ import {
   summarizeMonth,
 } from "@ra/insights";
 import {
+  BrandMark,
   Button,
   font,
   type Palette,
@@ -79,7 +80,7 @@ function DashboardScreenContent() {
           <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
         }
       >
-        <Text style={s.brand}>RA BUDGET</Text>
+        <BrandMark name="Ra Budget" />
         <Text style={s.title}>{t("dashboard.title")}</Text>
 
         <View style={s.switcher}>
@@ -161,7 +162,6 @@ const styles = (c: Palette) =>
       alignSelf: "center",
     },
     gap: { gap: space.sm },
-    brand: { color: c.accent, fontSize: font.tiny, fontWeight: "700", letterSpacing: 1.2 },
     title: { ...textStyles.title, color: c.text, marginTop: -space.md },
     switcher: {
       flexDirection: "row",
@@ -181,7 +181,7 @@ const styles = (c: Palette) =>
     },
     pressed: { backgroundColor: c.background },
     disabled: { opacity: 0.3 },
-    monthLabel: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    monthLabel: { color: c.text, fontSize: font.body, fontWeight: "600" },
     muted: { color: c.textMuted, fontSize: font.small, lineHeight: 20 },
     empty: {
       gap: space.xs,

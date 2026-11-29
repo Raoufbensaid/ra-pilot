@@ -8,6 +8,7 @@ import {
   Notice,
   type Palette,
   radius,
+  shadow,
   space,
   Text,
   TextInput,
@@ -319,7 +320,7 @@ export function ExpenseForm({
                 style={s.benToggle}
               >
                 <View style={[s.box, on && s.boxOn]}>
-                  {on ? <Check size={14} color={c.onAccent} /> : null}
+                  {on ? <Check size={14} color={c.onPrimary} /> : null}
                 </View>
                 <Text style={[s.benName, !on && s.muted]} numberOfLines={1}>
                   {m.displayName}
@@ -425,9 +426,9 @@ const styles = (c: Palette) =>
       borderColor: c.border,
       backgroundColor: c.surface,
     },
-    chipSelected: { backgroundColor: c.accent, borderColor: c.accent },
+    chipSelected: { backgroundColor: c.primary, borderColor: c.primary },
     chipText: { color: c.text, fontSize: font.small },
-    chipTextSelected: { color: c.onAccent, fontWeight: "700" },
+    chipTextSelected: { color: c.onPrimary, fontWeight: "600" },
     segment: {
       flexDirection: "row",
       backgroundColor: c.background,
@@ -443,7 +444,7 @@ const styles = (c: Palette) =>
     },
     segmentActive: { backgroundColor: c.surface },
     segmentText: { color: c.textMuted, fontSize: font.small, fontWeight: "600" },
-    segmentTextActive: { color: c.text, fontWeight: "700" },
+    segmentTextActive: { color: c.text, fontWeight: "600" },
     benRow: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 44 },
     benToggle: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md },
     box: {
@@ -455,7 +456,7 @@ const styles = (c: Palette) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    boxOn: { backgroundColor: c.accent, borderColor: c.accent },
+    boxOn: { backgroundColor: c.primary, borderColor: c.primary },
     benName: { color: c.text, fontSize: font.body, flexShrink: 1 },
     share: { color: c.text, fontSize: font.body, fontWeight: "600", fontVariant: ["tabular-nums"] },
     shareInput: {

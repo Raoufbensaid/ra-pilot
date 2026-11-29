@@ -1,5 +1,5 @@
 import { useSession } from "@ra/auth";
-import { font, type Palette, radius, space, Text, textStyles, useTheme } from "@ra/ui";
+import { BrandMark, font, type Palette, radius, space, Text, textStyles, useTheme } from "@ra/ui";
 import { Redirect, router } from "expo-router";
 import { Undo2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -84,7 +84,7 @@ export default function AddExpenseScreen() {
         <View style={[s.frame, wide && s.frameWide]}>
           <View style={s.header}>
             <View style={s.flex}>
-              <Text style={s.brand}>Ra Budget</Text>
+              <BrandMark name="Ra Budget" />
               <Text style={s.title}>{t("expense.title")}</Text>
               {guest ? (
                 <Pressable onPress={() => router.push("/sign-in")} accessibilityRole="link">
@@ -156,13 +156,6 @@ const styles = (c: Palette) =>
       paddingHorizontal: space.lg,
       paddingTop: space.md,
       gap: space.md,
-    },
-    brand: {
-      color: c.accent,
-      fontSize: font.tiny,
-      fontWeight: "700",
-      letterSpacing: 1.2,
-      textTransform: "uppercase",
     },
     title: { ...textStyles.title, color: c.text },
     undo: {

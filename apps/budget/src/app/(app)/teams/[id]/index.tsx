@@ -352,7 +352,7 @@ const styles = (c: Palette) =>
     tab: { flex: 1, paddingVertical: space.sm, borderRadius: radius.pill, alignItems: "center" },
     tabActive: { backgroundColor: c.surface },
     tabText: { color: c.textMuted, fontSize: font.small, fontWeight: "600" },
-    tabTextActive: { color: c.text, fontWeight: "700" },
+    tabTextActive: { color: c.text, fontWeight: "600" },
     soon: {
       padding: space.lg,
       borderRadius: radius.lg,
@@ -367,8 +367,8 @@ const styles = (c: Palette) =>
       gap: space.md,
       boxShadow: shadow.block,
     },
-    cardTitle: { color: c.text, fontSize: font.body, fontWeight: "700" },
-    subTitle: { color: c.textMuted, fontSize: font.tiny, fontWeight: "700" },
+    cardTitle: { color: c.text, fontSize: font.body, fontWeight: "600" },
+    subTitle: { color: c.textMuted, fontSize: font.tiny, fontWeight: "600" },
     invitations: {
       gap: space.sm,
       paddingTop: space.sm,

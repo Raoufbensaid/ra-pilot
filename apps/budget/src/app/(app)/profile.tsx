@@ -1,5 +1,6 @@
 import { authErrorMessage, useSession } from "@ra/auth";
 import {
+  BrandMark,
   Button,
   Field,
   font,
@@ -71,7 +72,7 @@ function ProfileScreenContent() {
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-        <Text style={s.brand}>RA BUDGET</Text>
+        <BrandMark name="Ra Budget" />
         <Text style={s.title}>{t("profile.title")}</Text>
 
         <View style={s.card}>
@@ -130,7 +131,6 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
     page: { padding: space.lg, gap: space.lg, width: "100%", maxWidth: 560, alignSelf: "center" },
-    brand: { color: c.accent, fontSize: font.tiny, fontWeight: "700", letterSpacing: 1.2 },
     title: { ...textStyles.title, color: c.text, marginTop: -space.md },
     card: {
       backgroundColor: c.surface,

@@ -118,6 +118,6 @@ const styles = (c: Palette) =>
     pressed: { opacity: 0.7 },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.accent },
     text: { color: c.text, fontSize: font.small, lineHeight: 20 },
-    textUnread: { fontWeight: "700" },
+    textUnread: { fontWeight: "600" },
     meta: { color: c.textMuted, fontSize: font.tiny },
   });

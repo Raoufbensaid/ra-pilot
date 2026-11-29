@@ -33,7 +33,7 @@ export function ExpensesSection({ team }: { team: Team }) {
       {team.status === "active" ? (
         <Button
           label={t("teamExpenses.add")}
-          icon={<Plus size={18} color={c.onAccent} />}
+          icon={<Plus size={18} color={c.onPrimary} />}
           onPress={() => router.push(`/teams/${team.id}/expenses/new`)}
         />
       ) : null}
@@ -66,7 +66,7 @@ const styles = (c: Palette) =>
     },
     header: { flexDirection: "row", alignItems: "flex-end" },
     label: { color: c.textMuted, fontSize: font.small, fontWeight: "600" },
-    total: { color: c.text, fontSize: 28, fontWeight: "800", fontVariant: ["tabular-nums"] },
+    total: { color: c.text, fontSize: 28, fontWeight: "600", fontVariant: ["tabular-nums"] },
     meta: { color: c.textMuted, fontSize: font.tiny },
     empty: { color: c.textMuted, fontSize: font.small, lineHeight: 20 },
   });

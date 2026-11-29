@@ -50,7 +50,7 @@ const styles = (c: Palette) =>
       boxShadow: shadow.block,
     },
     header: { flexDirection: "row", alignItems: "center", gap: space.sm },
-    title: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    title: { color: c.text, fontSize: font.body, fontWeight: "600" },
     muted: { color: c.textMuted, fontSize: font.small },
     image: { width: "100%", height: 200, borderRadius: radius.md, backgroundColor: c.background },
     imageLarge: { height: 520 },

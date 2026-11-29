@@ -266,7 +266,7 @@ const styles = (c: Palette) =>
     muted: { color: c.textMuted, fontSize: font.small, lineHeight: 20 },
     hero: { gap: space.xs },
     title: { ...textStyles.title, color: c.text },
-    amount: { color: c.text, fontSize: 34, fontWeight: "800", fontVariant: ["tabular-nums"] },
+    amount: { color: c.text, fontSize: 34, fontWeight: "600", fontVariant: ["tabular-nums"] },
     card: {
       backgroundColor: c.surface,
       borderRadius: radius.lg,
@@ -274,7 +274,7 @@ const styles = (c: Palette) =>
       gap: space.sm,
       boxShadow: shadow.block,
     },
-    cardTitle: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    cardTitle: { color: c.text, fontSize: font.body, fontWeight: "600" },
     infoRow: { flexDirection: "row", justifyContent: "space-between", gap: space.md },
     infoLabel: { color: c.textMuted, fontSize: font.small },
     infoValue: {
@@ -289,7 +289,7 @@ const styles = (c: Palette) =>
     shareAmount: {
       color: c.text,
       fontSize: font.body,
-      fontWeight: "700",
+      fontWeight: "600",
       fontVariant: ["tabular-nums"],
     },
     actions: { flexDirection: "row", gap: space.sm },

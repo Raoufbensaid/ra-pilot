@@ -1,5 +1,6 @@
+import { categoryTone } from "@ra/core";
 import type { CategoryKey, CategoryTotal } from "@ra/insights";
-import { font, type Palette, radius, space, Text, useTheme } from "@ra/ui";
+import { font, type Palette, radius, space, Text, TONES, ToneChip, useTheme } from "@ra/ui";
 import { ChevronDown, ChevronUp } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,9 @@ import {
 import { Card } from "./card";
 
 const MAX_ITEMS = 6;
+
+/** Famille de couleur d'une catégorie (ardoise pour « non classé »). */
+const toneOf = (key: CategoryKey) => (key === "unclassified" ? "slate" : categoryTone(key));
 
 /** Répartition du mois par catégorie : barres horizontales, détail au toucher. */
 export function CategoryCard({ categories }: { categories: CategoryTotal[] }) {
@@ -46,6 +50,7 @@ export function CategoryCard({ categories }: { categories: CategoryTotal[] }) {
               style={({ pressed }) => [s.row, pressed && s.pressed]}
             >
               <View style={s.line}>
+                <ToneChip tone={toneOf(cat.category)} />
                 <Text style={s.name} numberOfLines={1}>
                   {label(cat.category)}
                 </Text>
@@ -62,6 +67,10 @@ export function CategoryCard({ categories }: { categories: CategoryTotal[] }) {
                   style={[
                     s.bar,
                     { width: `${max > 0 ? Math.max((cat.cents / max) * 100, 2) : 0}%` },
+                    {
+                      backgroundColor: TONES[toneOf(cat.category)].face,
+                      borderColor: TONES[toneOf(cat.category)].edge,
+                    },
                   ]}
                 />
               </View>
@@ -106,16 +115,16 @@ const styles = (c: Palette) =>
     row: { gap: space.xs, paddingVertical: space.xs, borderRadius: radius.sm },
     pressed: { opacity: 0.6 },
     line: { flexDirection: "row", alignItems: "center", gap: space.sm },
-    name: { color: c.text, fontSize: font.small, fontWeight: "600", flex: 1 },
+    name: { color: c.text, fontSize: font.small, fontWeight: "500", flex: 1 },
     percent: { color: c.textMuted, fontSize: font.tiny, fontVariant: ["tabular-nums"] },
     amount: {
       color: c.text,
       fontSize: font.small,
-      fontWeight: "700",
+      fontWeight: "500",
       fontVariant: ["tabular-nums"],
     },
     track: { height: 8, borderRadius: radius.pill, backgroundColor: c.background },
-    bar: { height: 8, borderRadius: radius.pill, backgroundColor: c.accent },
+    bar: { height: 8, borderRadius: radius.pill, borderRightWidth: 3 },
     items: {
       gap: space.xs,
       paddingLeft: space.md,

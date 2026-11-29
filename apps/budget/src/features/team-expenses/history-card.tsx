@@ -78,7 +78,7 @@ const styles = (c: Palette) =>
       gap: space.md,
       boxShadow: shadow.block,
     },
-    title: { color: c.text, fontSize: font.body, fontWeight: "700" },
+    title: { color: c.text, fontSize: font.body, fontWeight: "600" },
     row: { flexDirection: "row", gap: space.md },
     dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent, marginTop: 6 },
     text: { color: c.text, fontSize: font.small },

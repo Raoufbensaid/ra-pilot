@@ -57,7 +57,13 @@ export function TrendCard({
                 <View
                   style={[
                     s.bar,
-                    { height, backgroundColor: active ? c.accent : c.accentSoft },
+                    active
+                      ? {
+                          height,
+                          backgroundColor: c.accentSoft,
+                          boxShadow: `inset 0 -4px 0 ${c.accentEdge}`,
+                        }
+                      : { height, backgroundColor: c.edge },
                     m.cents === 0 && { backgroundColor: c.background },
                   ]}
                 />
@@ -88,11 +94,11 @@ const styles = (c: Palette) =>
     value: {
       color: c.text,
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: "600",
       fontVariant: ["tabular-nums"],
     },
     valueMuted: { color: c.textMuted, fontWeight: "500" },
     month: { color: c.textMuted, fontSize: font.tiny },
-    monthActive: { color: c.text, fontWeight: "700" },
+    monthActive: { color: c.text, fontWeight: "600" },
     average: { color: c.textMuted, fontSize: font.tiny },
   });

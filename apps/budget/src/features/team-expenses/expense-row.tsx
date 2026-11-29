@@ -68,7 +68,7 @@ const styles = (c: Palette) =>
     amount: {
       color: c.text,
       fontSize: font.body,
-      fontWeight: "700",
+      fontWeight: "600",
       fontVariant: ["tabular-nums"],
     },
     struck: { textDecorationLine: "line-through", color: c.textMuted },

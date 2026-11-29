@@ -1,5 +1,6 @@
 import { useSession } from "@ra/auth";
 import {
+  BrandMark,
   Button,
   confirm,
   font,
@@ -25,7 +26,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AppHeader } from "@/components/app-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import {
   purchaseTotal,
@@ -199,7 +199,7 @@ function HistoryScreenContent() {
           />
         }
       >
-        <AppHeader />
+        <BrandMark name="Ra Budget" />
         <Text style={s.title}>{t("history.title")}</Text>
 
         <View style={s.summary}>

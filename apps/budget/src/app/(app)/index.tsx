@@ -1,5 +1,5 @@
 import { useSession } from "@ra/auth";
-import { font, type Palette, radius, space, Text, textStyles, useTheme } from "@ra/ui";
+import { BrandMark, font, type Palette, radius, space, Text, textStyles, useTheme } from "@ra/ui";
 import { Redirect, router } from "expo-router";
 import { Undo2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AppHeader } from "@/components/app-header";
 import { CartPanel } from "@/features/expense/cart-panel";
 import { ChatList } from "@/features/expense/chat-list";
 import { Composer } from "@/features/expense/composer";
@@ -85,7 +84,7 @@ export default function AddExpenseScreen() {
         <View style={[s.frame, wide && s.frameWide]}>
           <View style={s.header}>
             <View style={s.flex}>
-              <AppHeader />
+              <BrandMark name="Ra Budget" />
               <Text style={s.title}>{t("expense.title")}</Text>
               {guest ? (
                 <Pressable onPress={() => router.push("/sign-in")} accessibilityRole="link">

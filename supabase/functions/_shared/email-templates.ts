@@ -65,20 +65,27 @@ function layout(p: Parts): RenderedEmail {
   const paragraphs = p.lines
     .map((l) => `<p style="margin: 0 0 12px;">${escapeHtml(l)}</p>`)
     .join("\n  ");
+  // Charte du portfolio : fond porcelaine, carte blanche, bouton ardoise.
+  // Space Grotesk si la messagerie l'a, sinon la police du système.
+  const font = `'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`;
   const button =
     p.url && p.button
-      ? `<p style="margin: 20px 0;"><a href="${escapeHtml(p.url)}" style="display: inline-block; background: #0e7c66; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 10px;">${escapeHtml(p.button)}</a></p>`
+      ? `<p style="margin: 24px 0 20px;"><a href="${escapeHtml(p.url)}" style="display: inline-block; background: #2A2F3D; color: #FFFFFF; text-decoration: none; font-weight: 500; font-size: 15px; line-height: 50px; padding: 0 24px; border-radius: 14px; border-bottom: 5px solid #141822;">${escapeHtml(p.button)}</a></p>`
       : "";
   const link = p.url
-    ? `<p style="color: #6a6e75; font-size: 12px; word-break: break-all;">${escapeHtml(p.url)}</p>`
+    ? `<p style="color: #6E7586; font-size: 12px; word-break: break-all; margin: 16px 0 0;">${escapeHtml(p.url)}</p>`
     : "";
-  const html = `<div style="font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 420px; margin: 0 auto; padding: 24px; color: #15171a;">
-  <p style="color: #0e7c66; font-weight: 700; letter-spacing: 1px; font-size: 12px;">RA BUDGET</p>
-  <h1 style="font-size: 20px; margin: 8px 0 16px;">${escapeHtml(p.title)}</h1>
+  const html = `<div style="background: #EEF0F4; padding: 24px 12px; font-family: ${font};">
+<div style="max-width: 440px; margin: 0 auto; background: #FFFFFF; border-radius: 20px; border-bottom: 6px solid #D9DDE6; padding: 28px 24px; color: #161922;">
+  <p style="margin: 0 0 16px; font-size: 15px; font-weight: 500; color: #161922;"><span style="display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 9px; background: #BDEBDC; color: #0B6B52; font-weight: 600; margin-right: 10px;">&lsaquo; &rsaquo;</span>Ra Budget</p>
+  <h1 style="font-size: 26px; line-height: 1.05; font-weight: 300; letter-spacing: -0.03em; margin: 0 0 16px; color: #161922;">${escapeHtml(p.title)}</h1>
+  <div style="font-size: 15px; line-height: 1.6; color: #4B5263;">
   ${paragraphs}
+  </div>
   ${button}
-  <p style="color: #6a6e75; font-size: 13px;">${escapeHtml(p.footer)}</p>
+  <p style="color: #6E7586; font-size: 13px; margin: 0;">${escapeHtml(p.footer)}</p>
   ${link}
+</div>
 </div>`;
   const action = p.url && p.button ? ["", `${p.button} : ${p.url}`] : [];
   const text = [p.title, "", ...p.lines, ...action, "", p.footer].join("\n");
@@ -211,7 +218,8 @@ export function renderEmail(email: OutboxEmail, siteUrl: string): RenderedEmail 
         .filter((l): l is Record<string, unknown> => typeof l === "object" && l !== null)
         .map((l) => {
           const from = str(l, "from_name", "Un membre");
-          const declared = cents(l, "declared_cents") > 0 ? ` (${from} indique te l'avoir envoyé)` : "";
+          const declared =
+            cents(l, "declared_cents") > 0 ? ` (${from} indique te l'avoir envoyé)` : "";
           return `• ${from} : ${formatEuros(cents(l, "remaining_cents"))}${declared}`;
         });
       return layout({

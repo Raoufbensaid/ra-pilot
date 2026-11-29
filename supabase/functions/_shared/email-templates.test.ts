@@ -196,6 +196,27 @@ describe("renderEmail", () => {
     expect(m.html).not.toContain("B <b>");
   });
 
+  it("suit la charte du portfolio : porcelaine, carte blanche, bouton ardoise", () => {
+    const m = renderEmail(
+      {
+        kind: "confirm_receipts",
+        payload: {
+          token: "g1",
+          team_name: "Coloc",
+          name: "C",
+          total_remaining_cents: 100,
+          lines: [],
+        },
+      },
+      site,
+    );
+    expect(m.html).toContain("#EEF0F4");
+    expect(m.html).toContain("#2A2F3D");
+    expect(m.html).toContain("Space Grotesk");
+    expect(m.html).not.toContain("#0e7c66");
+    expect(m.html).not.toContain("RA BUDGET");
+  });
+
   it("réception pour un invité créancier : reste dû et lien de confirmation", () => {
     const m = renderEmail(
       {

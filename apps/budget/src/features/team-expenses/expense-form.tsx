@@ -8,7 +8,6 @@ import {
   Notice,
   type Palette,
   radius,
-  shadow,
   space,
   Text,
   TextInput,

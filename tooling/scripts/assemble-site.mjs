@@ -13,6 +13,9 @@ import { fileURLToPath } from "node:url";
 export const SITE_APPS = [
   { dir: "apps/pilot", path: "" },
   { dir: "apps/budget", path: "budget" },
+  { dir: "apps/devis", path: "devis" },
+  { dir: "apps/sign", path: "sign" },
+  { dir: "apps/crm", path: "crm" },
 ];
 
 const VALID_PATH = /^[a-z0-9-]*$/;

@@ -13,7 +13,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
+    "@expo-google-fonts/space-grotesk": "*",
     "@react-native-community/datetimepicker": "*",
+    "expo-font": "*",
     "react": "*",
     "react-native": "*"
   }

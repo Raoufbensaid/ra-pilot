@@ -1,6 +1,6 @@
 import "@/i18n";
 import { SessionProvider, useActivateApp, useSession } from "@ra/auth";
-import { ThemeProvider, useTheme } from "@ra/ui";
+import { ThemeProvider, useRaFonts, useTheme } from "@ra/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -19,7 +19,10 @@ const queryClient = new QueryClient({
 /** Navigation : connexion, application (en partie sans compte) et pages des liens. */
 function RootNavigator() {
   const c = useTheme();
-  const { session, loading } = useSession();
+  const { session, loading: sessionLoading } = useSession();
+  // Space Grotesk : l'écran de démarrage reste affiché le temps de la charger.
+  const fontsReady = useRaFonts();
+  const loading = sessionLoading || !fontsReady;
   // Inscrit Ra Budget parmi les apps du compte (sans effet si c'est déjà fait).
   useActivateApp("budget");
 
@@ -50,7 +53,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <SessionProvider client={supabase}>
-            <StatusBar style="auto" />
+            <StatusBar style="dark" />
             <RootNavigator />
           </SessionProvider>
         </QueryClientProvider>

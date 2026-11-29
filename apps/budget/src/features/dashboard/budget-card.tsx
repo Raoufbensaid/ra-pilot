@@ -221,7 +221,7 @@ const styles = (c: Palette) =>
     editText: { color: c.accent, fontSize: font.small, fontWeight: "500" },
     amounts: { gap: 0 },
     spent: { ...textStyles.display, color: c.text, fontVariant: ["tabular-nums"] },
-    of: { ...textStyles.display, color: c.textMuted, fontVariant: ["tabular-nums"] },
+    of: { ...textStyles.display, color: c.textFaint, fontVariant: ["tabular-nums"] },
     track: {
       height: 12,
       borderRadius: radius.pill,

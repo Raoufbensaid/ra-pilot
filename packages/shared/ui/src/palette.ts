@@ -31,7 +31,10 @@ const neutral = {
   edge: "#D9DDE6",
   text: "#161922",
   textSecondary: "#4B5263",
-  textMuted: "#6E7586",
+  // Textes d'aide et descriptions : ink-2 (6,9:1), lisible même petit.
+  textMuted: "#4B5263",
+  // ink-3 (4,0:1) : seconde ligne des grands titres et métadonnées en 500 seulement.
+  textFaint: "#6E7586",
   border: "rgba(22, 25, 34, 0.10)",
   line2: "rgba(22, 25, 34, 0.18)",
   onAccent: "#FFFFFF",

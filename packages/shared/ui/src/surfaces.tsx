@@ -86,7 +86,7 @@ export function BigNumber({ value, rest }: { value: string; rest?: string }) {
       <Text style={[textStyles.display, { color: c.text, fontVariant: ["tabular-nums"] }]}>
         {value}
       </Text>
-      {rest ? <Text style={[textStyles.display, { color: c.textMuted }]}>{rest}</Text> : null}
+      {rest ? <Text style={[textStyles.display, { color: c.textFaint }]}>{rest}</Text> : null}
     </View>
   );
 }

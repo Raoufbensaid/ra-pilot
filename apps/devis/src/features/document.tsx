@@ -119,10 +119,12 @@ export function QuoteDocument({ doc }: { doc: QuoteDoc }) {
       </View>
 
       <View style={s.totals}>
-        <View style={s.totalRow}>
-          <Text style={s.small}>{t("doc.ht")}</Text>
-          <Text style={s.amount}>{money(doc.htCents)}</Text>
-        </View>
+        {doc.vatApplicable ? (
+          <View style={s.totalRow}>
+            <Text style={s.small}>{t("doc.ht")}</Text>
+            <Text style={s.amount}>{money(doc.htCents)}</Text>
+          </View>
+        ) : null}
         {doc.vatByRate.map((v) => (
           <View key={v.rate} style={s.totalRow}>
             <Text style={s.small}>{t("doc.vatLine", { rate: formatRate(v.rate, language) })}</Text>

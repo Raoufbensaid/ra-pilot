@@ -356,10 +356,12 @@ export default function QuoteEditor() {
           multiline
         />
         {!vatApplicable ? <Text style={s.meta}>{t("editor.noVat")}</Text> : null}
-        <View style={s.totalRow}>
-          <Text style={s.fieldLabel}>{t("doc.ht")}</Text>
-          <Text style={s.amount}>{formatCents(totals.htCents, language)}</Text>
-        </View>
+        {vatApplicable ? (
+          <View style={s.totalRow}>
+            <Text style={s.fieldLabel}>{t("doc.ht")}</Text>
+            <Text style={s.amount}>{formatCents(totals.htCents, language)}</Text>
+          </View>
+        ) : null}
         {totals.vatByRate.map((v) => (
           <View key={v.rate} style={s.totalRow}>
             <Text style={s.fieldLabel}>

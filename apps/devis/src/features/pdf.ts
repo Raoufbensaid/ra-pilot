@@ -80,7 +80,7 @@ ${doc.title ? `<p><span class="label">${esc(t("doc.subject"))} · </span>${esc(d
 <table><thead><tr><th>${esc(t("doc.designation"))}</th><th class="n">${esc(t("doc.qty"))}</th>
   <th class="n">${esc(t("doc.unitPrice"))}</th>${vatCol ? `<th class="n">${esc(t("doc.vat"))}</th>` : ""}
   <th class="n">${esc(t("doc.total"))}</th></tr></thead><tbody>${rows}</tbody></table>
-<table class="totals"><tr><td>${esc(t("doc.ht"))}</td><td class="n">${money(doc.htCents)}</td></tr>${vatRows}
+<table class="totals">${vatCol ? `<tr><td>${esc(t("doc.ht"))}</td><td class="n">${money(doc.htCents)}</td></tr>` : ""}${vatRows}
   <tr class="grand"><td>${esc(vatCol ? t("doc.ttc") : t("doc.ht"))}</td><td class="n">${money(doc.ttcCents)}</td></tr></table>
 ${vatCol ? "" : `<div class="muted">${esc(t("doc.franchise"))}</div>`}
 ${doc.company?.payment_terms ? `<div class="muted"><span class="label">${esc(t("doc.payment"))} · </span>${esc(doc.company.payment_terms)}</div>` : ""}
@@ -98,11 +98,29 @@ ${
 </body></html>`;
 }
 
+/** Imprime une page HTML seule (web), via un cadre invisible retiré ensuite. */
+function printHtmlOnWeb(html: string): void {
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  frame.onload = () => {
+    const win = frame.contentWindow;
+    if (!win) return;
+    win.addEventListener("afterprint", () => setTimeout(() => frame.remove(), 0));
+    win.focus();
+    win.print();
+  };
+  frame.srcdoc = html;
+  document.body.appendChild(frame);
+}
+
 /** Imprime ou partage le PDF du devis. */
 export async function exportPdf(doc: QuoteDoc, t: TFunction): Promise<void> {
   const html = quoteHtml(doc, t);
   if (Platform.OS === "web") {
-    await Print.printAsync({ html });
+    // expo-print ignore `html` sur le web et imprime la page entière :
+    // on imprime le document seul, dans un cadre invisible.
+    printHtmlOnWeb(html);
     return;
   }
   const { uri } = await Print.printToFileAsync({ html });

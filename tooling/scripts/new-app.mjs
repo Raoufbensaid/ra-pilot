@@ -230,7 +230,7 @@ import { language } from "@/i18n";
 import { supabase } from "@/lib/supabase";
 
 const app = findApp("${id}");
-const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? "https://ra-budget.pages.dev";
+const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? "https://ra-pilot.pages.dev";
 
 function openPilot() {
   if (Platform.OS === "web") window.location.assign("/");

@@ -9,8 +9,10 @@ import { useMyApps } from "@/features/apps/api";
 import { AppShortcuts, AvailableAppCard, SoonList } from "@/features/apps/app-cards";
 import { useDisplayName } from "@/features/apps/display-name";
 import { useDashboard } from "@/features/dashboard/api";
+import { useDevisDashboard } from "@/features/dashboard/devis";
 import {
   CategoriesCard,
+  DevisKpis,
   InsightCard,
   Kpis,
   TodoCard,
@@ -45,8 +47,11 @@ export default function Home() {
     ? groupApps(RA_APPS, mine.data)
     : { active: [], available: [], soon: [] };
   const hasBudget = groups.active.some((app) => app.id === "budget");
+  const hasDevis = groups.active.some((app) => app.id === "devis");
   const dashboard = useDashboard(hasBudget);
+  const devis = useDevisDashboard(hasDevis);
   const data = dashboard.data;
+  const hasFigures = hasBudget || hasDevis;
 
   return (
     <SafeAreaView style={[s.safe, backdrop]}>
@@ -70,17 +75,23 @@ export default function Home() {
               {name ? t("home.hello", { name }) : t("home.helloAnonymous")}
             </Text>
             <Text style={[s.display, { color: c.textFaint }]}>
-              {hasBudget ? t("dashboard.figures") : t("home.yourApps")}
+              {hasFigures ? t("dashboard.figures") : t("home.yourApps")}
             </Text>
           </View>
 
-          {mine.isPending || dashboard.isLoading ? <ActivityIndicator color={c.accent} /> : null}
+          {mine.isPending || dashboard.isLoading || devis.isLoading ? (
+            <ActivityIndicator color={c.accent} />
+          ) : null}
           {mine.isError ? <Notice tone="error" text={t("home.loadError")} /> : null}
-          {dashboard.isError ? <Notice tone="error" text={t("dashboard.loadError")} /> : null}
+          {dashboard.isError || devis.isError ? (
+            <Notice tone="error" text={t("dashboard.loadError")} />
+          ) : null}
 
+          {(hasBudget ? data : true) && (hasDevis ? devis.data : true) && hasFigures ? (
+            <TodoCard budget={data} devis={devis.data} />
+          ) : null}
           {data ? (
             <>
-              <TodoCard data={data} />
               <Kpis data={data} />
               <View style={s.pair}>
                 <TrendCard digest={data.digest} />
@@ -89,6 +100,7 @@ export default function Home() {
               <InsightCard digest={data.digest} />
             </>
           ) : null}
+          {devis.data ? <DevisKpis data={devis.data} /> : null}
 
           {mine.isSuccess && groups.active.length === 0 ? (
             <Text style={s.hint}>{t("home.noApp")}</Text>

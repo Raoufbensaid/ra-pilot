@@ -8,6 +8,7 @@ describe("RA_APPS", () => {
   it("contient le portail, Ra Budget et les apps à venir", () => {
     expect(RA_APPS.map((a) => a.id)).toEqual(["pilot", "budget", "devis", "sign", "crm"]);
     expect(findApp("budget")?.status).toBe("available");
+    expect(findApp("devis")?.status).toBe("available");
     expect(findApp("crm")?.status).toBe("soon");
   });
 

@@ -1,4 +1,4 @@
-/** Où mène chaque action : la bonne page de Ra Budget, sur le web ou le téléphone. */
+/** Où mène chaque action : la bonne page de l'app, sur le web ou le téléphone. */
 import * as Linking from "expo-linking";
 import { Platform } from "react-native";
 import type { DashboardAction } from "./api";
@@ -14,16 +14,21 @@ export function actionPath(action: DashboardAction): string {
   return `/teams/${action.teamId}`;
 }
 
-/** Ouvre une page de Ra Budget : sur le site, ou dans l'app si elle est installée. */
-export async function openBudgetPath(path: string): Promise<void> {
+/** Ouvre une page d'une app (« budget », « devis »…) : sur le site, ou dans l'app installée. */
+export async function openAppPath(app: "budget" | "devis", path: string): Promise<void> {
   if (Platform.OS === "web") {
-    window.location.assign(`/budget${path}`);
+    window.location.assign(`/${app}${path}`);
     return;
   }
-  const native = `rabudget:/${path}`;
+  const native = `ra${app}:/${path}`;
   if (await Linking.canOpenURL(native).catch(() => false)) {
     await Linking.openURL(native);
     return;
   }
-  await Linking.openURL(`${SITE_URL}/budget${path}`);
+  await Linking.openURL(`${SITE_URL}/${app}${path}`);
+}
+
+/** Ouvre une page de Ra Budget. */
+export function openBudgetPath(path: string): Promise<void> {
+  return openAppPath("budget", path);
 }

@@ -39,8 +39,12 @@ function RootNavigator() {
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       <Stack.Protected guard={session !== null}>
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(app)" />
+        <Stack.Screen name="quote/[id]" />
+        <Stack.Screen name="quote/edit" />
       </Stack.Protected>
+      {/* Page publique : le client répond au devis sans compte. */}
+      <Stack.Screen name="q/[token]" />
     </Stack>
   );
 }

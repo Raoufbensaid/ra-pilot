@@ -6,7 +6,7 @@ import { findApp } from "@ra/apps";
 import * as Linking from "expo-linking";
 import { Platform } from "react-native";
 
-const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? "https://ra-budget.pages.dev";
+const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? "https://ra-pilot.pages.dev";
 
 export async function openPilot(): Promise<void> {
   const pilot = findApp("pilot");

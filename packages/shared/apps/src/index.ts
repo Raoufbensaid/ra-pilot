@@ -51,14 +51,14 @@ export const RA_APPS: readonly RaApp[] = [
     id: "devis",
     name: "Ra Devis",
     tagline: {
-      fr: "Tes devis et factures, sans prise de tête.",
-      en: "Quotes and invoices, hassle-free.",
+      fr: "Tes devis envoyés en un lien, acceptés en un clic.",
+      en: "Quotes sent as a link, accepted in one tap.",
     },
     icon: "file-text",
     accent: { face: "#FFE3A3", edge: "#F2C766", ink: "#7A5200", text: "#7A5200" },
     webPath: "/devis",
     scheme: "radevis",
-    status: "soon",
+    status: "available",
   },
   {
     id: "sign",

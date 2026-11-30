@@ -22,9 +22,11 @@ import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
 import { language } from "@/i18n";
 import { formatCents } from "@/lib/format";
 import type { Dashboard, DashboardAction } from "./api";
-import { actionPath, openBudgetPath } from "./links";
+import type { DevisDashboard } from "./devis";
+import { actionPath, openAppPath, openBudgetPath } from "./links";
 
 const MINT = TONES.mint;
+const HONEY = TONES.honey;
 
 function money(cents: number) {
   return formatCents(cents, language);
@@ -50,53 +52,128 @@ function actionText(t: TFunction, a: DashboardAction): string {
   });
 }
 
-export function TodoCard({ data }: { data: Dashboard }) {
+/** Une ligne « À traiter », quelle que soit l'app d'où elle vient. */
+interface TodoItem {
+  key: string;
+  tone: string;
+  text: string;
+  meta: string;
+  open: () => void;
+}
+
+/** Au plus 10 lignes, toutes apps confondues. */
+const TODO_MAX = 10;
+
+export function TodoCard({
+  budget,
+  devis,
+}: {
+  budget: Dashboard | undefined;
+  devis: DevisDashboard | undefined;
+}) {
   const { t } = useTranslation();
   const c = useTheme();
   const s = styles(c);
-  const more = data.actionCount - data.actions.length;
+  const items: TodoItem[] = [
+    ...(budget?.actions ?? []).map((a, i) => ({
+      key: `b-${a.kind}-${a.teamId}-${a.expenseId ?? i}`,
+      tone: MINT.edge,
+      text: actionText(t, a),
+      meta: `${a.teamName} · Ra Budget`,
+      open: () => void openBudgetPath(actionPath(a)),
+    })),
+    ...(devis?.actions ?? []).map((a) => ({
+      key: `d-${a.quoteId}`,
+      tone: HONEY.edge,
+      text: t("dashboard.actions.quote_to_follow_up", {
+        number: a.number,
+        client: a.clientName,
+        amount: money(a.amountCents),
+      }),
+      meta: `${t("dashboard.validUntil", { date: dayName(a.validUntil) })} · Ra Devis`,
+      open: () => void openAppPath("devis", `/quote/${a.quoteId}`),
+    })),
+  ];
+  const total = (budget?.actionCount ?? 0) + (devis?.actionCount ?? 0);
+  const shown = items.slice(0, TODO_MAX);
+  const more = total - shown.length;
   return (
     <Card>
       <View style={s.between}>
         <Text style={s.cardTitle}>{t("dashboard.todo")}</Text>
-        {data.actionCount > 0 ? (
+        {total > 0 ? (
           <Text style={[s.count, { backgroundColor: TONES.honey.face, color: TONES.honey.ink }]}>
-            {data.actionCount}
+            {total}
           </Text>
         ) : null}
       </View>
-      {data.actions.length === 0 ? (
+      {shown.length === 0 ? (
         <Text style={s.muted}>{t("dashboard.nothingTodo")}</Text>
       ) : (
         <View>
-          {data.actions.map((a, i) => (
+          {shown.map((item, i) => (
             <Pressable
-              key={`${a.kind}-${a.teamId}-${a.expenseId ?? i}`}
+              key={item.key}
               accessibilityRole="link"
-              onPress={() => void openBudgetPath(actionPath(a))}
+              onPress={item.open}
               style={({ pressed }) => [s.action, i > 0 && s.divider, pressed && { opacity: 0.6 }]}
             >
-              <View style={[s.square, { backgroundColor: MINT.edge }]} />
+              <View style={[s.square, { backgroundColor: item.tone }]} />
               <View style={s.flex}>
-                <Text style={s.actionText}>{actionText(t, a)}</Text>
-                <Text style={s.meta}>{a.teamName} · Ra Budget</Text>
+                <Text style={s.actionText}>{item.text}</Text>
+                <Text style={s.meta}>{item.meta}</Text>
               </View>
               <ChevronRight size={18} color={c.textFaint} strokeWidth={1.75} />
             </Pressable>
           ))}
           {more > 0 ? (
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => void openBudgetPath("/teams")}
-              style={[s.action, s.divider]}
-            >
+            <View style={[s.action, s.divider]}>
               <Text style={[s.meta, s.flex]}>{t("dashboard.moreTodo", { count: more })}</Text>
-              <ChevronRight size={18} color={c.textFaint} strokeWidth={1.75} />
-            </Pressable>
+            </View>
           ) : null}
         </View>
       )}
     </Card>
+  );
+}
+
+/** « 2026-12-15 » → « 15 déc. ». */
+function dayName(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString(language, {
+    day: "numeric",
+    month: "short",
+  });
+}
+
+// ── Chiffres de Ra Devis ────────────────────────────────────────────────────
+
+export function DevisKpis({ data }: { data: DevisDashboard }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const s = styles(c);
+  return (
+    <View style={s.section}>
+      <Text style={s.sectionTitle}>Ra Devis</Text>
+      <View style={s.grid}>
+        <Tile label={t("dashboard.devisPending")} value={money(data.pendingCents)} tone="honey">
+          <Text style={[s.meta, { color: HONEY.ink }]}>
+            {t("dashboard.devisCount", { count: data.pendingCount })}
+          </Text>
+        </Tile>
+        <Tile label={t("dashboard.devisAccepted")} value={money(data.acceptedMonthCents)}>
+          <Text style={s.meta}>
+            {t("dashboard.devisCount", { count: data.acceptedMonthCount })}
+          </Text>
+        </Tile>
+        <Tile
+          label={t("dashboard.devisRate")}
+          value={data.acceptanceRate === null ? "—" : `${Math.round(data.acceptanceRate * 100)} %`}
+        >
+          <Text style={s.meta}>{t("dashboard.devisRateHint")}</Text>
+        </Tile>
+      </View>
+    </View>
   );
 }
 
@@ -106,26 +183,28 @@ function Tile({
   label,
   value,
   children,
-  mint = false,
+  tone,
 }: {
   label: string;
   value: string;
   children?: React.ReactNode;
-  mint?: boolean;
+  /** Tuile mise en avant, à la couleur de son app. */
+  tone?: "mint" | "honey";
 }) {
   const c = useTheme();
   const s = styles(c);
+  const colors = tone ? TONES[tone] : null;
   return (
     <View
       style={[
         s.tile,
-        mint
-          ? { backgroundColor: MINT.face, boxShadow: slab(MINT.edge, 3) }
+        colors
+          ? { backgroundColor: colors.face, boxShadow: slab(colors.edge, 3) }
           : { backgroundColor: c.surface, boxShadow: shadow.blockLow },
       ]}
     >
-      <Text style={[s.tileLabel, mint && { color: MINT.ink }]}>{label}</Text>
-      <Text style={[s.tileValue, mint && { color: MINT.ink }]}>{value}</Text>
+      <Text style={[s.tileLabel, colors && { color: colors.ink }]}>{label}</Text>
+      <Text style={[s.tileValue, colors && { color: colors.ink }]}>{value}</Text>
       {children}
     </View>
   );
@@ -193,7 +272,7 @@ export function Kpis({ data }: { data: Dashboard }) {
             : t("dashboard.atPace")}
         </Text>
       </Tile>
-      <Tile label={t("dashboard.teams")} value={money(data.owedCents)} mint>
+      <Tile label={t("dashboard.teams")} value={money(data.owedCents)} tone="mint">
         <Text style={[s.meta, { color: MINT.ink }]}>
           {data.oweCents > 0
             ? t("dashboard.youOwe", { amount: money(data.oweCents) })
@@ -398,6 +477,8 @@ const styles = (c: Palette) =>
     catRow: { gap: 4 },
     catName: { flexDirection: "row", alignItems: "center", gap: space.sm },
     amount: { ...textStyles.body, color: c.text, fontVariant: ["tabular-nums"] },
+    section: { gap: space.sm },
+    sectionTitle: { ...textStyles.kicker, color: c.textSecondary },
     insight: {
       flexDirection: "row",
       gap: space.sm,

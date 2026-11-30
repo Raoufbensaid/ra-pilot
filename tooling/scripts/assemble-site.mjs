@@ -5,18 +5,117 @@
 // Lancer : pnpm build:site            (construit puis assemble)
 //          pnpm build:site --no-build (assemble les dist/ déjà construits)
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Les apps publiées : dossier source et chemin sur le site ("" = racine). */
+// Nom et couleur viennent de la fiche @ra/apps (un test vérifie qu'ils concordent).
 export const SITE_APPS = [
-  { dir: "apps/pilot", path: "" },
-  { dir: "apps/budget", path: "budget" },
-  { dir: "apps/devis", path: "devis" },
-  { dir: "apps/sign", path: "sign" },
-  { dir: "apps/crm", path: "crm" },
+  {
+    id: "pilot",
+    dir: "apps/pilot",
+    path: "",
+    name: "Ra Pilot",
+    face: "#2A2F3D",
+    ink: "#FFFFFF",
+    icon: "compass",
+  },
+  {
+    id: "budget",
+    dir: "apps/budget",
+    path: "budget",
+    name: "Ra Budget",
+    face: "#BDEBDC",
+    ink: "#0B6B52",
+    icon: "wallet",
+  },
+  {
+    id: "devis",
+    dir: "apps/devis",
+    path: "devis",
+    name: "Ra Devis",
+    face: "#FFE3A3",
+    ink: "#7A5200",
+    icon: "file-text",
+  },
+  {
+    id: "sign",
+    dir: "apps/sign",
+    path: "sign",
+    name: "Ra Sign",
+    face: "#B4C3FF",
+    ink: "#2F47C4",
+    icon: "pen-tool",
+  },
+  {
+    id: "crm",
+    dir: "apps/crm",
+    path: "crm",
+    name: "Ra CRM",
+    face: "#FFB59C",
+    ink: "#A63A12",
+    icon: "users",
+  },
 ];
+
+/** Fond des écrans (charte : thème clair). */
+const PAGE_BACKGROUND = "#EEF0F4";
+
+function basePath(app) {
+  return app.path === "" ? "/" : `/${app.path}/`;
+}
+
+/**
+ * Manifeste web : l'app s'installe sur l'écran d'accueil du téléphone et
+ * s'ouvre en plein écran, sur son propre chemin.
+ */
+export function manifestFor(app) {
+  const base = basePath(app);
+  return {
+    name: app.name,
+    short_name: app.name,
+    lang: "fr",
+    start_url: base,
+    scope: base,
+    display: "standalone",
+    background_color: PAGE_BACKGROUND,
+    theme_color: PAGE_BACKGROUND,
+    icons: [
+      { src: `${base}icon-192.png`, sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: `${base}icon-512.png`, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: `${base}icon-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  };
+}
+
+const INSTALL_MARK = "<!-- ra-install -->";
+
+/** Balises d'installation (manifeste, icône iPhone, plein écran) dans <head>. */
+export function addInstallTags(html, app) {
+  if (html.includes(INSTALL_MARK)) return html;
+  const base = basePath(app);
+  const tags = [
+    INSTALL_MARK,
+    `<link rel="manifest" href="${base}manifest.webmanifest">`,
+    `<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">`,
+    `<meta name="theme-color" content="${PAGE_BACKGROUND}">`,
+    '<meta name="mobile-web-app-capable" content="yes">',
+    '<meta name="apple-mobile-web-app-capable" content="yes">',
+    '<meta name="apple-mobile-web-app-status-bar-style" content="default">',
+    `<meta name="apple-mobile-web-app-title" content="${app.name}">`,
+  ].join("\n");
+  if (!html.includes("</head>")) throw new Error("index.html sans </head>");
+  return html.replace("</head>", `${tags}\n</head>`);
+}
 
 const VALID_PATH = /^[a-z0-9-]*$/;
 const VALID_ROUTE = /^[a-z0-9][a-z0-9-]*$/;
@@ -96,7 +195,8 @@ export function assembleSite({ apps = SITE_APPS, root, outDir, build = true }) {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   const withRoutes = [];
-  for (const { dir, path } of apps) {
+  for (const app of apps) {
+    const { dir, path } = app;
     const appDir = join(root, dir);
     if (build) {
       execSync("pnpm exec expo export -p web", { cwd: appDir, stdio: "inherit" });
@@ -105,7 +205,20 @@ export function assembleSite({ apps = SITE_APPS, root, outDir, build = true }) {
     if (!existsSync(join(dist, "index.html"))) {
       throw new Error(`${dir} n'est pas construit (dist/index.html manquant)`);
     }
-    cpSync(dist, join(outDir, path), { recursive: true });
+    const target = join(outDir, path);
+    cpSync(dist, target, { recursive: true });
+    if (app.name) {
+      // Installation sur téléphone : icônes, manifeste et balises dans <head>.
+      const icons = join(appDir, "pwa");
+      if (!existsSync(join(icons, "icon-512.png"))) {
+        throw new Error(`${dir} : icônes manquantes (pnpm make:icons)`);
+      }
+      cpSync(icons, target, { recursive: true });
+      const manifest = `${JSON.stringify(manifestFor(app), null, 2)}\n`;
+      writeFileSync(join(target, "manifest.webmanifest"), manifest);
+      const index = join(target, "index.html");
+      writeFileSync(index, addInstallTags(readFileSync(index, "utf8"), app));
+    }
     withRoutes.push({ path, routes: topLevelRoutes(join(appDir, "src", "app")) });
   }
   writeFileSync(join(outDir, "_redirects"), redirectsFor(withRoutes));

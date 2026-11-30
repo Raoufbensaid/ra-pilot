@@ -2,7 +2,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { redirectsFor, topLevelRoutes } from "./assemble-site.mjs";
+import { RA_APPS } from "../../packages/shared/apps/src/index.ts";
+import {
+  addInstallTags,
+  manifestFor,
+  redirectsFor,
+  SITE_APPS,
+  topLevelRoutes,
+} from "./assemble-site.mjs";
 
 const lines = (text) => text.split("\n").filter(Boolean);
 
@@ -103,5 +110,49 @@ describe("topLevelRoutes", () => {
     dir = mkdtempSync(join(tmpdir(), "routes-"));
     touch("[slug].tsx");
     expect(() => topLevelRoutes(dir)).toThrow();
+  });
+});
+
+describe("installation sur téléphone", () => {
+  const devis = SITE_APPS.find((a) => a.id === "devis");
+  const pilot = SITE_APPS.find((a) => a.id === "pilot");
+
+  it("chaque app du site a le nom et la couleur de sa fiche @ra/apps", () => {
+    for (const site of SITE_APPS) {
+      const app = RA_APPS.find((a) => a.id === site.id);
+      expect(app, site.id).toBeDefined();
+      expect(site.name).toBe(app.name);
+      expect(site.face).toBe(app.accent.face);
+      expect(site.ink).toBe(app.accent.ink);
+      expect(site.icon).toBe(app.icon);
+      expect(site.path === "" ? "/" : `/${site.path}`).toBe(app.webPath);
+    }
+  });
+
+  it("le manifeste ouvre l'app en plein écran, sur son chemin, avec ses icônes", () => {
+    const m = manifestFor(devis);
+    expect(m.name).toBe("Ra Devis");
+    expect(m.short_name).toBe("Ra Devis");
+    expect(m.start_url).toBe("/devis/");
+    expect(m.scope).toBe("/devis/");
+    expect(m.display).toBe("standalone");
+    expect(m.lang).toBe("fr");
+    expect(m.icons.map((i) => `${i.src} ${i.sizes} ${i.purpose}`)).toEqual([
+      "/devis/icon-192.png 192x192 any",
+      "/devis/icon-512.png 512x512 any",
+      "/devis/icon-512.png 512x512 maskable",
+    ]);
+    expect(manifestFor(pilot).start_url).toBe("/");
+  });
+
+  it("ajoute manifeste, icône iPhone et plein écran dans <head>, une seule fois", () => {
+    const html = "<html><head><title>Ra Devis</title></head><body></body></html>";
+    const once = addInstallTags(html, devis);
+    expect(once).toContain('<link rel="manifest" href="/devis/manifest.webmanifest">');
+    expect(once).toContain('<link rel="apple-touch-icon" href="/devis/apple-touch-icon.png">');
+    expect(once).toContain('<meta name="apple-mobile-web-app-capable" content="yes">');
+    expect(once).toContain('<meta name="apple-mobile-web-app-title" content="Ra Devis">');
+    expect(once.indexOf("manifest")).toBeLessThan(once.indexOf("</head>"));
+    expect(addInstallTags(once, devis)).toBe(once);
   });
 });

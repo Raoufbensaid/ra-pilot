@@ -12,6 +12,7 @@
     "format": "biome format --write .",
     "test:emails": "vitest run supabase/functions",
     "test:tooling": "vitest run tooling",
+    "make:icons": "node tooling/scripts/make-icons.mjs",
     "build:site": "node tooling/scripts/assemble-site.mjs"
   },
   "devDependencies": {

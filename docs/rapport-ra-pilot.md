@@ -9,17 +9,17 @@
 
 Ra Budget n'est plus le projet principal : c'est une app de l'écosystème **Ra Pilot**, avec un compte unique, un portail et des fondations partagées.
 
-| Lot   | Contenu                                                                                                          |
-| ----- | ---------------------------------------------------------------------------------------------------------------- |
-| 1-2   | Nouvelle arborescence ; Ra Budget servi sous `/budget` ; assemblage d'un site unique                             |
-| 3-4   | Paquets communs `@ra/ui`, `@ra/auth`, `@ra/i18n`, `@ra/apps`                                                     |
+| Lot   | Contenu                                                                                                                        |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1-2   | Nouvelle arborescence ; Ra Budget servi sous `/budget` ; assemblage d'un site unique                                           |
+| 3-4   | Paquets communs `@ra/ui`, `@ra/auth`, `@ra/i18n`, `@ra/apps`                                                                   |
 | 5-6   | Base : schémas `pilot` et `budget` (données déplacées sans copie), passerelle `budget.pilot_summary()` ; bascule en production |
-| 7     | Ra Budget : confirmation globale de réception pour un invité créancier (un seul lien)                            |
-| 7 bis | Toutes les interfaces et les e-mails redessinés selon la charte du portfolio (thème clair, une couleur par app)  |
-| 8     | Portail Ra Pilot (web et mobile) avec Paramètres « Ra Racine »                                                   |
-| 9     | Coquilles Ra Devis, Ra Sign et Ra CRM, générées par script                                                       |
-| 10    | CI GitHub Actions, publication automatique sur `ra-pilot.pages.dev`, redirection de `ra-budget.pages.dev`         |
-| 11    | Documentation, fusion dans `main`, renommage du dépôt                                                            |
+| 7     | Ra Budget : confirmation globale de réception pour un invité créancier (un seul lien)                                          |
+| 7 bis | Toutes les interfaces et les e-mails redessinés selon la charte du portfolio (thème clair, une couleur par app)                |
+| 8     | Portail Ra Pilot (web et mobile) avec Paramètres « Ra Racine »                                                                 |
+| 9     | Coquilles Ra Devis, Ra Sign et Ra CRM, générées par script                                                                     |
+| 10    | CI GitHub Actions, publication automatique sur `ra-pilot.pages.dev`, redirection de `ra-budget.pages.dev`                      |
+| 11    | Documentation, fusion dans `main`, renommage du dépôt                                                                          |
 
 ## 2. Arborescence avant et après
 
@@ -47,13 +47,13 @@ L'historique Git a été conservé : les fichiers ont été déplacés (`git mv`
 
 ## 3. En ligne
 
-| Service              | Adresse ou nom                                                    |
-| -------------------- | ----------------------------------------------------------------- |
-| Site                 | https://ra-pilot.pages.dev (projet Cloudflare `ra-pilot`)         |
-| Ancien site          | https://ra-budget.pages.dev : redirection 301 vers ra-pilot       |
-| Base                 | Supabase `ekhcgjbleslgkwxkplxu`, schémas `pilot`, `budget`, `crm`, `devis`, `sign` |
-| E-mails              | fonction `send-emails`, `SITE_URL=https://ra-pilot.pages.dev/budget` |
-| Dépôt                | GitHub `Raoufbensaid/ra-pilot` (anciennement `ra-budget`)         |
+| Service     | Adresse ou nom                                                                     |
+| ----------- | ---------------------------------------------------------------------------------- |
+| Site        | https://ra-pilot.pages.dev (projet Cloudflare `ra-pilot`)                          |
+| Ancien site | https://ra-budget.pages.dev : redirection 301 vers ra-pilot                        |
+| Base        | Supabase `ekhcgjbleslgkwxkplxu`, schémas `pilot`, `budget`, `crm`, `devis`, `sign` |
+| E-mails     | fonction `send-emails`, `SITE_URL=https://ra-pilot.pages.dev/budget`               |
+| Dépôt       | GitHub `Raoufbensaid/ra-pilot` (anciennement `ra-budget`)                          |
 
 ## 4. Vérifications
 

@@ -2,13 +2,13 @@
 
 Ra Pilot est un écosystème d'applications avec **un seul compte** : un portail central et des apps séparées qui partagent la connexion, le design et la langue.
 
-| App            | Rôle                                                       | Adresse web                         | État           |
-| -------------- | ---------------------------------------------------------- | ----------------------------------- | -------------- |
-| **Ra Pilot**   | Portail : tes apps, leurs résumés, Paramètres (Ra Racine)  | https://ra-pilot.pages.dev/         | En ligne       |
-| **Ra Budget**  | Dépenses personnelles et partagées (Teams)                 | https://ra-pilot.pages.dev/budget/  | En ligne       |
-| **Ra Devis**   | Devis                                                      | https://ra-pilot.pages.dev/devis/   | Bientôt        |
-| **Ra Sign**    | Signature de documents                                     | https://ra-pilot.pages.dev/sign/    | Bientôt        |
-| **Ra CRM**     | Suivi des clients                                          | https://ra-pilot.pages.dev/crm/     | Bientôt        |
+| App           | Rôle                                                      | Adresse web                        | État     |
+| ------------- | --------------------------------------------------------- | ---------------------------------- | -------- |
+| **Ra Pilot**  | Portail : tes apps, leurs résumés, Paramètres (Ra Racine) | https://ra-pilot.pages.dev/        | En ligne |
+| **Ra Budget** | Dépenses personnelles et partagées (Teams)                | https://ra-pilot.pages.dev/budget/ | En ligne |
+| **Ra Devis**  | Devis                                                     | https://ra-pilot.pages.dev/devis/  | Bientôt  |
+| **Ra Sign**   | Signature de documents                                    | https://ra-pilot.pages.dev/sign/   | Bientôt  |
+| **Ra CRM**    | Suivi des clients                                         | https://ra-pilot.pages.dev/crm/    | Bientôt  |
 
 L'ancienne adresse https://ra-budget.pages.dev redirige vers Ra Pilot, liens des e-mails compris.
 

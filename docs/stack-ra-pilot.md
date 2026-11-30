@@ -73,61 +73,61 @@
 
 ### Langages
 
-| Langage | Usage |
-|---|---|
-| **TypeScript** | Toute l'application, les paquets partagés et les fonctions serveur |
+| Langage                        | Usage                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| **TypeScript**                 | Toute l'application, les paquets partagés et les fonctions serveur                    |
 | **SQL (PostgreSQL, PL/pgSQL)** | Tables, règles de sécurité (RLS), fonctions métier, déclencheurs, migrations et tests |
-| **JavaScript (Node.js)** | Scripts d'outillage : assemblage du site, répétition des migrations |
-| **HTML / CSS** | Modèles d'e-mails, page web de l'OCR |
+| **JavaScript (Node.js)**       | Scripts d'outillage : assemblage du site, répétition des migrations                   |
+| **HTML / CSS**                 | Modèles d'e-mails, page web de l'OCR                                                  |
 
 ### Front-end (web et mobile)
 
-| Outil | Usage |
-|---|---|
-| **React 19** | Interface |
-| **React Native 0.88** et **React Native Web** | Une seule base de code pour le web, iOS et Android |
-| **Expo SDK 58** | Construction et outils mobiles, export web |
-| **Expo Router** | Navigation par fichiers, liens profonds |
-| **TanStack Query (React Query)** | Chargement, cache et synchronisation des données |
-| **i18next / react-i18next** | Traductions français et anglais |
-| **Zod** | Validation des données |
-| **React Native Reanimated, Gesture Handler, Screens, SVG** | Animations, gestes, écrans natifs, graphiques |
-| **Lucide** | Icônes |
-| **Tesseract.js** (open source) | Lecture des tickets de caisse (OCR) sur l'appareil, chargée avec une empreinte de contrôle (SRI) |
+| Outil                                                      | Usage                                                                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **React 19**                                               | Interface                                                                                        |
+| **React Native 0.88** et **React Native Web**              | Une seule base de code pour le web, iOS et Android                                               |
+| **Expo SDK 58**                                            | Construction et outils mobiles, export web                                                       |
+| **Expo Router**                                            | Navigation par fichiers, liens profonds                                                          |
+| **TanStack Query (React Query)**                           | Chargement, cache et synchronisation des données                                                 |
+| **i18next / react-i18next**                                | Traductions français et anglais                                                                  |
+| **Zod**                                                    | Validation des données                                                                           |
+| **React Native Reanimated, Gesture Handler, Screens, SVG** | Animations, gestes, écrans natifs, graphiques                                                    |
+| **Lucide**                                                 | Icônes                                                                                           |
+| **Tesseract.js** (open source)                             | Lecture des tickets de caisse (OCR) sur l'appareil, chargée avec une empreinte de contrôle (SRI) |
 
 ### Back-end et données
 
-| Service ou outil | Usage |
-|---|---|
-| **Supabase** (offre gratuite) | Plateforme back-end |
-| ↳ **PostgreSQL** | Base de données, avec un schéma par application |
-| ↳ **Supabase Auth** | Comptes, connexion, confirmation par e-mail |
-| ↳ **Supabase Realtime** | Messagerie, notifications et dépenses en temps réel |
-| ↳ **Supabase Edge Functions** (Deno) | Fonction d'envoi des e-mails |
-| ↳ **pg_net** | Appel de la fonction e-mail depuis la base |
-| ↳ **Supabase CLI** | Migrations, tests sur la base distante, déploiement des fonctions, configuration |
-| **Brevo** (offre gratuite) | Envoi des e-mails (SMTP et e-mails transactionnels) |
+| Service ou outil                     | Usage                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| **Supabase** (offre gratuite)        | Plateforme back-end                                                              |
+| ↳ **PostgreSQL**                     | Base de données, avec un schéma par application                                  |
+| ↳ **Supabase Auth**                  | Comptes, connexion, confirmation par e-mail                                      |
+| ↳ **Supabase Realtime**              | Messagerie, notifications et dépenses en temps réel                              |
+| ↳ **Supabase Edge Functions** (Deno) | Fonction d'envoi des e-mails                                                     |
+| ↳ **pg_net**                         | Appel de la fonction e-mail depuis la base                                       |
+| ↳ **Supabase CLI**                   | Migrations, tests sur la base distante, déploiement des fonctions, configuration |
+| **Brevo** (offre gratuite)           | Envoi des e-mails (SMTP et e-mails transactionnels)                              |
 
 ### Hébergement et mise en ligne
 
-| Service | Usage |
-|---|---|
+| Service                               | Usage                                                                                                     |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | **Cloudflare Pages** (offre gratuite) | Hébergement du site web, avec redirections et routes par application (`/budget`, puis `/devis`, `/sign`…) |
-| **Wrangler** (CLI Cloudflare) | Publication du site |
-| **GitHub** | Dépôt public, historique, travail par branches |
-| **GitHub Actions** | Prévu au lot 10 : tests automatiques et mise en ligne automatique |
+| **Wrangler** (CLI Cloudflare)         | Publication du site                                                                                       |
+| **GitHub**                            | Dépôt public, historique, travail par branches                                                            |
+| **GitHub Actions**                    | Prévu au lot 10 : tests automatiques et mise en ligne automatique                                         |
 
 ### Qualité, tests et outillage
 
-| Outil | Usage |
-|---|---|
-| **pnpm** (workspaces) | Gestion des paquets du monorepo |
-| **Turborepo** | Lancement des tâches (tests, types, construction) sur tout le monorepo, avec cache |
-| **Vitest** | Tests unitaires : logique métier, modèles d'e-mails, outillage |
-| **Tests SQL** | 11 suites de scénarios exécutées sur la vraie base, chacune dans une transaction annulée : sécurité, Team, bilan, remboursements, liens d'action… |
-| **Biome** | Mise en forme et vérification du code |
-| **TypeScript (tsc)** | Vérification des types |
-| **Git** | Branches dédiées, commits par étape, possibilité de retour en arrière |
+| Outil                 | Usage                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **pnpm** (workspaces) | Gestion des paquets du monorepo                                                                                                                   |
+| **Turborepo**         | Lancement des tâches (tests, types, construction) sur tout le monorepo, avec cache                                                                |
+| **Vitest**            | Tests unitaires : logique métier, modèles d'e-mails, outillage                                                                                    |
+| **Tests SQL**         | 11 suites de scénarios exécutées sur la vraie base, chacune dans une transaction annulée : sécurité, Team, bilan, remboursements, liens d'action… |
+| **Biome**             | Mise en forme et vérification du code                                                                                                             |
+| **TypeScript (tsc)**  | Vérification des types                                                                                                                            |
+| **Git**               | Branches dédiées, commits par étape, possibilité de retour en arrière                                                                             |
 
 ### Méthode de travail
 

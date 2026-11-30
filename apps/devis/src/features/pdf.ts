@@ -33,7 +33,9 @@ export function quoteHtml(doc: QuoteDoc, t: TFunction): string {
   const vatCol = doc.vatApplicable;
   const rows = doc.lines
     .map(
-      (l) => `<tr><td>${esc(l.label)}</td>
+      (
+        l,
+      ) => `<tr><td>${esc(l.label)}${l.date ? `<div class="ldate">${esc(formatDate(l.date, language))}</div>` : ""}</td>
         <td class="n">${esc(String(l.quantity).replace(".", language === "fr" ? "," : "."))}${l.unit ? ` ${esc(l.unit)}` : ""}</td>
         <td class="n">${money(l.unitPriceCents)}</td>
         ${vatCol ? `<td class="n">${esc(formatRate(l.vatRate, language))}</td>` : ""}
@@ -67,6 +69,7 @@ export function quoteHtml(doc: QuoteDoc, t: TFunction): string {
   .totals { margin-left: auto; width: 280px; margin-top: 12px; }
   .totals td { border: none; padding: 3px 4px; }
   .grand td { border-top: 1px solid #D9DDE6; font-size: 15px; font-weight: 500; padding-top: 8px; }
+  .ldate { color: #6E7586; font-size: 11px; margin-top: 2px; }
   .muted { color: #4B5263; margin-top: 14px; line-height: 1.5; }
   .agreed { margin-top: 18px; padding: 10px 12px; background: #DDF5E6; color: #155C33; border-radius: 8px; }
   .sign { margin-top: 28px; border: 1px dashed #D9DDE6; height: 70px; width: 260px; padding: 6px; color: #6E7586; }

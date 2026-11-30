@@ -1,8 +1,10 @@
 /** Éditeur d'un brouillon : client, objet, dates, lignes et totaux en direct. */
 import {
   type DraftError,
+  formatLineDate,
   formatRate,
   lineTotal,
+  parseLineDate,
   type QuoteLine,
   quoteTotals,
   VAT_RATES,
@@ -22,7 +24,7 @@ import {
   useTheme,
 } from "@ra/ui";
 import { router, useLocalSearchParams } from "expo-router";
-import { Plus, Trash2 } from "lucide-react-native";
+import { CalendarDays, Plus, Trash2 } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
@@ -48,11 +50,13 @@ interface LineInput {
   unit: string;
   price: string;
   vatRate: number;
+  /** Date tapée (« 30/11/2026 ») ou choisie au calendrier ; vide : pas de date. */
+  date: string;
 }
 
 let nextKey = 1;
 function emptyLine(vatRate: number): LineInput {
-  return { key: nextKey++, label: "", quantity: "1", unit: "", price: "", vatRate };
+  return { key: nextKey++, label: "", quantity: "1", unit: "", price: "", vatRate, date: "" };
 }
 
 function addDays(iso: string, days: number): string {
@@ -69,6 +73,11 @@ function toLine(l: LineInput): QuoteLine {
     unit: l.unit.trim(),
     unitPriceCents: parseEuros(l.price) ?? -1,
     vatRate: l.vatRate,
+    // Date illisible : marquée invalide, refusée ensuite par validateDraft.
+    date: (() => {
+      const d = parseLineDate(l.date);
+      return d.ok ? d.iso : "invalid";
+    })(),
   };
 }
 
@@ -93,6 +102,7 @@ export default function QuoteEditor() {
   const [lines, setLines] = useState<LineInput[]>(() => [emptyLine(0)]);
   const [addingClient, setAddingClient] = useState(false);
   const [picking, setPicking] = useState<"issued" | "valid" | null>(null);
+  const [pickingLine, setPickingLine] = useState<number | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -118,6 +128,7 @@ export default function QuoteEditor() {
             unit: l.unit,
             price: centsToInput(l.unitPriceCents, language),
             vatRate: l.vatRate,
+            date: l.date ? formatLineDate(l.date) : "",
           }))
         : [emptyLine(defaultRate)],
     );
@@ -301,6 +312,36 @@ export default function QuoteEditor() {
               />
             </View>
           </View>
+          <View style={s.dateRow}>
+            <View style={s.dateField}>
+              <Field
+                label={t("editor.lineDate")}
+                value={l.date}
+                onChangeText={(v) => update(l.key, { date: v })}
+                placeholder={t("editor.lineDatePlaceholder")}
+                keyboardType="numbers-and-punctuation"
+                maxLength={10}
+              />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("editor.openCalendar")}
+              onPress={() => setPickingLine(l.key)}
+              style={s.calendarButton}
+            >
+              <CalendarDays size={20} color={c.text} strokeWidth={1.75} />
+            </Pressable>
+          </View>
+          <DatePicker
+            value={(() => {
+              const d = parseLineDate(l.date);
+              return d.ok && d.iso ? d.iso : issuedOn;
+            })()}
+            open={pickingLine === l.key}
+            onChange={(iso) => update(l.key, { date: formatLineDate(iso) })}
+            onClose={() => setPickingLine(null)}
+            labels={datesLabels}
+          />
           {vatApplicable ? (
             <View style={s.chips}>
               {VAT_RATES.map((rate) => {
@@ -412,6 +453,18 @@ const styles = (c: Palette) =>
     },
     dateValue: { ...textStyles.body, color: c.text },
     small: { flexGrow: 1, flexBasis: 80 },
+    dateRow: { flexDirection: "row", alignItems: "flex-end", gap: space.sm },
+    dateField: { flexGrow: 1, flexShrink: 1 },
+    calendarButton: {
+      width: 50,
+      height: 50,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.surface,
+    },
     medium: { flexGrow: 2, flexBasis: 130 },
     lineHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
     lineTotal: {

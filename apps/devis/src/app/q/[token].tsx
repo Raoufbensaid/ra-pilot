@@ -47,6 +47,7 @@ interface PublicQuote {
     unit: string;
     unit_price_cents: number;
     vat_rate: number;
+    date: string | null;
   }[];
 }
 
@@ -66,6 +67,7 @@ function toDoc(p: PublicQuote): QuoteDoc {
       unit: l.unit,
       unitPriceCents: Number(l.unit_price_cents),
       vatRate: l.vat_rate,
+      date: l.date,
     })),
     htCents: Number(p.ht_cents),
     vatByRate: p.vat_by_rate,

@@ -16,6 +16,8 @@ export interface QuoteLine {
   /** Prix unitaire hors taxes, en centimes. */
   unitPriceCents: number;
   vatRate: number;
+  /** Date facultative de la ligne (« AAAA-MM-JJ »), pour distinguer les lignes. */
+  date?: string | null;
 }
 
 export interface VatPart {
@@ -99,7 +101,8 @@ export type DraftError =
   | "label_missing"
   | "quantity_invalid"
   | "price_invalid"
-  | "vat_invalid";
+  | "vat_invalid"
+  | "date_invalid";
 
 /** Ce qui empêche d'envoyer un devis (liste vide : il peut partir). */
 export function validateDraft(draft: {
@@ -114,6 +117,7 @@ export function validateDraft(draft: {
     if (!(milli(l.quantity) > 0)) errors.add("quantity_invalid");
     if (!Number.isInteger(l.unitPriceCents) || l.unitPriceCents < 0) errors.add("price_invalid");
     if (!(VAT_RATES as readonly number[]).includes(l.vatRate)) errors.add("vat_invalid");
+    if (l.date != null && !isValidIso(l.date)) errors.add("date_invalid");
   }
   return [...errors];
 }
@@ -160,4 +164,38 @@ export const UNITS: readonly Unit[] = [
 export function unitLabel(code: string, lang: "fr" | "en" = "fr"): string {
   const unit = UNITS.find((u) => u.code === code);
   return unit ? unit[lang] : code;
+}
+
+/** Vraie date du calendrier, entre 2000 et 2100, au format « AAAA-MM-JJ ». */
+function isValidIso(iso: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (y < 2000 || y > 2100) return false;
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  return date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
+}
+
+/**
+ * Date de ligne tapée à la main : « 30/11/2026 », « 3-1-26 », « 30.11.2026 »
+ * ou « 2026-11-30 » (calendrier). Vide : pas de date.
+ */
+export function parseLineDate(text: string): { ok: true; iso: string | null } | { ok: false } {
+  const t = text.trim();
+  if (t === "") return { ok: true, iso: null };
+  let iso: string | null = null;
+  const dmy = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(t);
+  if (dmy) {
+    const year = dmy[3]?.length === 2 ? `20${dmy[3]}` : dmy[3];
+    iso = `${year}-${dmy[2]?.padStart(2, "0")}-${dmy[1]?.padStart(2, "0")}`;
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {
+    iso = t;
+  }
+  return iso && isValidIso(iso) ? { ok: true, iso } : { ok: false };
+}
+
+/** « 2026-01-03 » → « 03/01/2026 ». */
+export function formatLineDate(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
 }

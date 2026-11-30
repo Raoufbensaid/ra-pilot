@@ -104,7 +104,10 @@ export function QuoteDocument({ doc }: { doc: QuoteDoc }) {
         {doc.lines.map((l, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: les lignes d'un devis ne bougent pas ; la position est leur identité.
           <View key={i} style={[s.row, s.line]}>
-            <Text style={[s.td, s.cDesc]}>{l.label}</Text>
+            <View style={s.cDesc}>
+              <Text style={s.td}>{l.label}</Text>
+              {l.date ? <Text style={s.lineDate}>{formatDate(l.date, language)}</Text> : null}
+            </View>
             <Text style={[s.td, s.cNum]}>
               {quantityText(l.quantity)}
               {l.unit ? ` ${l.unit}` : ""}
@@ -192,6 +195,7 @@ const styles = (c: Palette) =>
     th: { ...textStyles.meta, color: c.textFaint },
     td: { ...textStyles.body, fontSize: 14, lineHeight: 20, color: c.text },
     cDesc: { flex: 3 },
+    lineDate: { ...textStyles.meta, color: c.textSecondary },
     cNum: { flex: 1.4, textAlign: "right", fontVariant: ["tabular-nums"] },
     cVat: { flex: 0.9, textAlign: "right" },
     totals: { alignSelf: "flex-end", minWidth: 240, gap: 4 },

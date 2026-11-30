@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatLineDate,
   formatQuoteNumber,
   lineTotal,
   needsFollowUp,
+  parseLineDate,
   type QuoteLine,
   quoteState,
   quoteTotals,
@@ -149,5 +151,42 @@ describe("UNITS", () => {
     expect(unitLabel("h", "fr")).toBe("Heure (h)");
     expect(unitLabel("jour", "en")).toBe("Day (jour)");
     expect(unitLabel("caisse", "fr")).toBe("caisse");
+  });
+});
+
+describe("parseLineDate", () => {
+  it("lit une date tapée en jour/mois/année", () => {
+    expect(parseLineDate("30/11/2026")).toEqual({ ok: true, iso: "2026-11-30" });
+    expect(parseLineDate(" 3/1/2026 ")).toEqual({ ok: true, iso: "2026-01-03" });
+    expect(parseLineDate("30-11-2026")).toEqual({ ok: true, iso: "2026-11-30" });
+    expect(parseLineDate("30.11.26")).toEqual({ ok: true, iso: "2026-11-30" });
+  });
+  it("accepte aussi le format du calendrier (AAAA-MM-JJ)", () => {
+    expect(parseLineDate("2026-11-30")).toEqual({ ok: true, iso: "2026-11-30" });
+  });
+  it("une saisie vide veut dire : pas de date", () => {
+    expect(parseLineDate("")).toEqual({ ok: true, iso: null });
+    expect(parseLineDate("   ")).toEqual({ ok: true, iso: null });
+  });
+  it("refuse une date qui n'existe pas ou illisible", () => {
+    expect(parseLineDate("31/02/2026")).toEqual({ ok: false });
+    expect(parseLineDate("13/13/2026")).toEqual({ ok: false });
+    expect(parseLineDate("demain")).toEqual({ ok: false });
+    expect(parseLineDate("1/1/1999")).toEqual({ ok: false });
+  });
+});
+
+describe("formatLineDate", () => {
+  it("affiche la date en jour/mois/année", () => {
+    expect(formatLineDate("2026-01-03")).toBe("03/01/2026");
+  });
+});
+
+describe("validateDraft et dates de ligne", () => {
+  it("refuse une date de ligne invalide", () => {
+    const bad = { ...line(1, 100), date: "2026-02-31" };
+    expect(validateDraft({ clientId: "c", lines: [bad] })).toEqual(["date_invalid"]);
+    const ok = { ...line(1, 100), date: "2026-02-28" };
+    expect(validateDraft({ clientId: "c", lines: [ok] })).toEqual([]);
   });
 });

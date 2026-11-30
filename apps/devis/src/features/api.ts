@@ -198,6 +198,7 @@ interface QuoteRow {
     unit: string;
     unit_price_cents: number;
     vat_rate: number;
+    line_date: string | null;
   }[];
 }
 
@@ -230,6 +231,7 @@ function toQuote(r: QuoteRow): Quote {
         unit: l.unit,
         unitPriceCents: Number(l.unit_price_cents),
         vatRate: l.vat_rate,
+        date: l.line_date,
       })),
   };
 }
@@ -301,6 +303,7 @@ export function useSaveQuote() {
           unit: l.unit,
           unit_price_cents: l.unitPriceCents,
           vat_rate: l.vatRate,
+          date: l.date ?? null,
         })),
       },
     });

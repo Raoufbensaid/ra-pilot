@@ -631,6 +631,8 @@ importers:
 
   packages/budget/team: {}
 
+  packages/devis/core: {}
+
   packages/shared/apps: {}
 
   packages/shared/auth:

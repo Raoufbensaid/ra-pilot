@@ -2,3 +2,4 @@ packages:
   - "apps/*"
   - "packages/shared/*"
   - "packages/budget/*"
+  - "packages/devis/*"

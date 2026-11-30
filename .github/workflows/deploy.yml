@@ -1,7 +1,7 @@
 # Publication du site Ra Pilot sur Cloudflare Pages (projet ra-pilot), après
 # chaque fusion dans main, seulement si la CI a réussi sur ce même commit.
 # Secrets GitHub (créés par Raouf) : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
-# Variables GitHub (valeurs publiques) : SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY.
+# Variables GitHub (valeurs publiques) : EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_KEY.
 name: Deploy
 
 on:
@@ -34,8 +34,8 @@ jobs:
       - name: Construction du site
         run: pnpm build:site
         env:
-          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_KEY }}
           EXPO_PUBLIC_SITE_URL: https://ra-pilot.pages.dev
       - name: Publication sur Cloudflare Pages
         run: pnpm dlx wrangler@3.114.0 pages deploy dist-site --project-name ra-pilot --branch main --commit-hash ${{ github.event.workflow_run.head_sha }}

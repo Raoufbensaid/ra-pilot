@@ -6,6 +6,8 @@ import {
   type QuoteLine,
   quoteState,
   quoteTotals,
+  UNITS,
+  unitLabel,
   validateDraft,
 } from "../src";
 
@@ -126,5 +128,26 @@ describe("validateDraft", () => {
     expect(validateDraft({ ...ok, lines: [{ ...line(1, 100), vatRate: 1900 }] })).toEqual([
       "vat_invalid",
     ]);
+  });
+});
+
+describe("UNITS", () => {
+  it("propose les unités courantes, chacune une seule fois", () => {
+    const codes = UNITS.map((u) => u.code);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const code of ["u", "pce", "forfait", "h", "jour", "m²", "kg", "lot"]) {
+      expect(codes).toContain(code);
+    }
+  });
+  it("donne un libellé en français et en anglais à chaque unité", () => {
+    for (const u of UNITS) {
+      expect(u.fr.length).toBeGreaterThan(0);
+      expect(u.en.length).toBeGreaterThan(0);
+    }
+  });
+  it("unitLabel : libellé connu, ou le texte tel quel pour une ancienne unité libre", () => {
+    expect(unitLabel("h", "fr")).toBe("Heure (h)");
+    expect(unitLabel("jour", "en")).toBe("Day (jour)");
+    expect(unitLabel("caisse", "fr")).toBe("caisse");
   });
 });

@@ -29,6 +29,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useClients, useCompany, useQuote, useSaveQuote } from "@/features/api";
 import { ClientForm } from "@/features/client-form";
 import { Heading, Screen } from "@/features/ui";
+import { UnitSelect } from "@/features/unit-select";
 import { language } from "@/i18n";
 import {
   centsToInput,
@@ -288,12 +289,7 @@ export default function QuoteEditor() {
               />
             </View>
             <View style={s.small}>
-              <Field
-                label={t("editor.unit")}
-                value={l.unit}
-                onChangeText={(v) => update(l.key, { unit: v })}
-                placeholder={t("editor.unitPlaceholder")}
-              />
+              <UnitSelect value={l.unit} onChange={(v) => update(l.key, { unit: v })} />
             </View>
             <View style={s.medium}>
               <Field

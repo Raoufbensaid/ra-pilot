@@ -123,3 +123,41 @@ export function formatRate(rate: number, lang: "fr" | "en" = "fr"): string {
   const value = (rate / 100).toString();
   return lang === "fr" ? `${value.replace(".", ",")} %` : `${value}%`;
 }
+
+/** Unité d'une ligne : le code est imprimé sur le devis (« 2,5 h »). */
+export interface Unit {
+  code: string;
+  fr: string;
+  en: string;
+}
+
+/** Unités proposées dans l'éditeur, des plus courantes aux plus rares. */
+export const UNITS: readonly Unit[] = [
+  { code: "u", fr: "Unité (u)", en: "Unit (u)" },
+  { code: "pce", fr: "Pièce (pce)", en: "Piece (pce)" },
+  { code: "forfait", fr: "Forfait", en: "Flat rate (forfait)" },
+  { code: "h", fr: "Heure (h)", en: "Hour (h)" },
+  { code: "demi-jour", fr: "Demi-journée", en: "Half day (demi-jour)" },
+  { code: "jour", fr: "Jour", en: "Day (jour)" },
+  { code: "sem.", fr: "Semaine (sem.)", en: "Week (sem.)" },
+  { code: "mois", fr: "Mois", en: "Month (mois)" },
+  { code: "an", fr: "An", en: "Year (an)" },
+  { code: "lot", fr: "Lot", en: "Batch (lot)" },
+  { code: "ens.", fr: "Ensemble (ens.)", en: "Set (ens.)" },
+  { code: "m", fr: "Mètre (m)", en: "Metre (m)" },
+  { code: "ml", fr: "Mètre linéaire (ml)", en: "Linear metre (ml)" },
+  { code: "m²", fr: "Mètre carré (m²)", en: "Square metre (m²)" },
+  { code: "m³", fr: "Mètre cube (m³)", en: "Cubic metre (m³)" },
+  { code: "km", fr: "Kilomètre (km)", en: "Kilometre (km)" },
+  { code: "kg", fr: "Kilogramme (kg)", en: "Kilogram (kg)" },
+  { code: "t", fr: "Tonne (t)", en: "Tonne (t)" },
+  { code: "L", fr: "Litre (L)", en: "Litre (L)" },
+  { code: "page", fr: "Page", en: "Page (page)" },
+  { code: "mot", fr: "Mot", en: "Word (mot)" },
+];
+
+/** Libellé d'une unité ; une ancienne unité saisie librement reste telle quelle. */
+export function unitLabel(code: string, lang: "fr" | "en" = "fr"): string {
+  const unit = UNITS.find((u) => u.code === code);
+  return unit ? unit[lang] : code;
+}

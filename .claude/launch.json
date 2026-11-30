@@ -19,8 +19,31 @@
     {
       "name": "site-local",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["dlx", "wrangler@3.114.0", "pages", "dev", "dist-site", "--port", "8788"],
+      "runtimeArgs": [
+        "dlx",
+        "wrangler@3.114.0",
+        "pages",
+        "dev",
+        "dist-site",
+        "--port",
+        "8788"
+      ],
       "port": 8788
+    },
+    {
+      "name": "pilot-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@ra/pilot-app",
+        "exec",
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8082"
+      ],
+      "port": 8082
     }
   ]
 }

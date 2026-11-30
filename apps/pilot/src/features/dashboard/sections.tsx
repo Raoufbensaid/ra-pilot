@@ -1,0 +1,408 @@
+/** Sections du tableau de bord : À traiter, chiffres clés, tendance, catégories, À retenir. */
+import { CATEGORY_LABELS, type CategoryId, categoryTone } from "@ra/core";
+import type { CategoryKey, DashboardDigest } from "@ra/insights";
+import {
+  Card,
+  type Palette,
+  radius,
+  shadow,
+  slab,
+  space,
+  Text,
+  TONES,
+  ToneChip,
+  textStyles,
+  useTheme,
+} from "@ra/ui";
+import type { TFunction } from "i18next";
+import { ChevronRight, Lightbulb } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
+import { Pressable, StyleSheet, View } from "react-native";
+import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
+import { language } from "@/i18n";
+import { formatCents } from "@/lib/format";
+import type { Dashboard, DashboardAction } from "./api";
+import { actionPath, openBudgetPath } from "./links";
+
+const MINT = TONES.mint;
+
+function money(cents: number) {
+  return formatCents(cents, language);
+}
+
+/** « 2026-10 » → « octobre ». */
+export function monthName(month: string, style: "long" | "short" = "long"): string {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(y ?? 2000, (m ?? 1) - 1, 1).toLocaleDateString(language, { month: style });
+}
+
+function categoryName(key: CategoryKey, unclassified: string): string {
+  return key === "unclassified" ? unclassified : CATEGORY_LABELS[key as CategoryId][language];
+}
+
+// ── À traiter ───────────────────────────────────────────────────────────────
+
+function actionText(t: TFunction, a: DashboardAction): string {
+  return t(`dashboard.actions.${a.kind}`, {
+    title: a.title ?? "",
+    amount: a.amountCents !== null ? money(a.amountCents) : "",
+    person: a.person ?? "",
+  });
+}
+
+export function TodoCard({ data }: { data: Dashboard }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const s = styles(c);
+  const more = data.actionCount - data.actions.length;
+  return (
+    <Card>
+      <View style={s.between}>
+        <Text style={s.cardTitle}>{t("dashboard.todo")}</Text>
+        {data.actionCount > 0 ? (
+          <Text style={[s.count, { backgroundColor: TONES.honey.face, color: TONES.honey.ink }]}>
+            {data.actionCount}
+          </Text>
+        ) : null}
+      </View>
+      {data.actions.length === 0 ? (
+        <Text style={s.muted}>{t("dashboard.nothingTodo")}</Text>
+      ) : (
+        <View>
+          {data.actions.map((a, i) => (
+            <Pressable
+              key={`${a.kind}-${a.teamId}-${a.expenseId ?? i}`}
+              accessibilityRole="link"
+              onPress={() => void openBudgetPath(actionPath(a))}
+              style={({ pressed }) => [s.action, i > 0 && s.divider, pressed && { opacity: 0.6 }]}
+            >
+              <View style={[s.square, { backgroundColor: MINT.edge }]} />
+              <View style={s.flex}>
+                <Text style={s.actionText}>{actionText(t, a)}</Text>
+                <Text style={s.meta}>{a.teamName} · Ra Budget</Text>
+              </View>
+              <ChevronRight size={18} color={c.textFaint} strokeWidth={1.75} />
+            </Pressable>
+          ))}
+          {more > 0 ? (
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => void openBudgetPath("/teams")}
+              style={[s.action, s.divider]}
+            >
+              <Text style={[s.meta, s.flex]}>{t("dashboard.moreTodo", { count: more })}</Text>
+              <ChevronRight size={18} color={c.textFaint} strokeWidth={1.75} />
+            </Pressable>
+          ) : null}
+        </View>
+      )}
+    </Card>
+  );
+}
+
+// ── Chiffres clés ───────────────────────────────────────────────────────────
+
+function Tile({
+  label,
+  value,
+  children,
+  mint = false,
+}: {
+  label: string;
+  value: string;
+  children?: React.ReactNode;
+  mint?: boolean;
+}) {
+  const c = useTheme();
+  const s = styles(c);
+  return (
+    <View
+      style={[
+        s.tile,
+        mint
+          ? { backgroundColor: MINT.face, boxShadow: slab(MINT.edge, 3) }
+          : { backgroundColor: c.surface, boxShadow: shadow.blockLow },
+      ]}
+    >
+      <Text style={[s.tileLabel, mint && { color: MINT.ink }]}>{label}</Text>
+      <Text style={[s.tileValue, mint && { color: MINT.ink }]}>{value}</Text>
+      {children}
+    </View>
+  );
+}
+
+export function Kpis({ data }: { data: Dashboard }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const s = styles(c);
+  const d = data.digest;
+  const ratio = d.comparison.ratio;
+  const budget = d.budget;
+  const overForecast = budget ? d.projectionCents > budget.budgetCents : false;
+  return (
+    <View style={s.grid}>
+      <Tile label={t("dashboard.spent")} value={money(d.monthCents)}>
+        {ratio === null ? (
+          <Text style={s.meta}>{t("dashboard.noCompare")}</Text>
+        ) : (
+          <Text style={[s.delta, { color: ratio > 0 ? c.warning : c.okInk }]}>
+            {t("dashboard.vsLast", {
+              sign: ratio > 0 ? "↑" : "↓",
+              percent: Math.round(Math.abs(ratio) * 100),
+              month: monthName(previousMonth(d.month)),
+            })}
+          </Text>
+        )}
+      </Tile>
+      {budget ? (
+        <Tile label={t("dashboard.left")} value={money(budget.remainingCents)}>
+          <View style={s.track}>
+            <View
+              style={[
+                s.fill,
+                {
+                  width: `${Math.min(100, Math.round(budget.used * 100))}%`,
+                  backgroundColor: budget.level === "over" ? c.danger : MINT.edge,
+                },
+              ]}
+            />
+          </View>
+          <Text style={s.meta}>
+            {t("dashboard.leftOf", {
+              percent: Math.round(budget.used * 100),
+              budget: money(budget.budgetCents),
+            })}
+          </Text>
+        </Tile>
+      ) : (
+        <Tile label={t("dashboard.left")} value={t("dashboard.noBudget")}>
+          <Text style={s.meta}>{t("dashboard.noBudgetHint")}</Text>
+        </Tile>
+      )}
+      <Tile label={t("dashboard.projection")} value={money(d.projectionCents)}>
+        <Text
+          style={[
+            s.delta,
+            { color: budget ? (overForecast ? c.warning : c.okInk) : c.textSecondary },
+          ]}
+        >
+          {budget
+            ? overForecast
+              ? t("dashboard.over")
+              : t("dashboard.under")
+            : t("dashboard.atPace")}
+        </Text>
+      </Tile>
+      <Tile label={t("dashboard.teams")} value={money(data.owedCents)} mint>
+        <Text style={[s.meta, { color: MINT.ink }]}>
+          {data.oweCents > 0
+            ? t("dashboard.youOwe", { amount: money(data.oweCents) })
+            : t("dashboard.youOweNothing")}
+        </Text>
+      </Tile>
+    </View>
+  );
+}
+
+/** « 2026-11 » → « 2026-10 ». */
+export function previousMonth(month: string): string {
+  const [y, m] = month.split("-").map(Number);
+  const date = new Date(y ?? 2000, (m ?? 1) - 2, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+// ── Tendance sur 6 mois ─────────────────────────────────────────────────────
+
+export function TrendCard({ digest }: { digest: DashboardDigest }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const s = styles(c);
+  const months = digest.trend.months;
+  const max = Math.max(1, digest.trend.averageCents, ...months.map((m) => m.cents));
+  const W = 300;
+  const H = 130;
+  const base = 104;
+  const top = 12;
+  const slot = W / months.length;
+  const bar = Math.min(28, slot * 0.55);
+  const y = (cents: number) => base - ((base - top) * cents) / max;
+  const avgY = y(digest.trend.averageCents);
+  return (
+    <Card style={s.half}>
+      <View>
+        <Text style={s.cardTitle}>{t("dashboard.trend")}</Text>
+        <Text style={s.meta}>
+          {t("dashboard.average", { amount: money(digest.trend.averageCents) })}
+        </Text>
+      </View>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={t("dashboard.trendA11y", {
+          list: months.map((m) => `${monthName(m.month)} ${money(m.cents)}`).join(", "),
+        })}
+      >
+        <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Line x1={0} y1={base} x2={W} y2={base} stroke={c.edge} strokeWidth={1} />
+          {months.map((m, i) => {
+            const current = i === months.length - 1;
+            const h = Math.max(m.cents > 0 ? 3 : 0, base - y(m.cents));
+            const x = i * slot + (slot - bar) / 2;
+            return (
+              <Rect
+                key={m.month}
+                x={x}
+                y={base - h}
+                width={bar}
+                height={h}
+                rx={4}
+                fill={current ? MINT.edge : c.edge}
+              />
+            );
+          })}
+          <Line
+            x1={0}
+            y1={avgY}
+            x2={W}
+            y2={avgY}
+            stroke={c.textFaint}
+            strokeWidth={1}
+            strokeDasharray="3 3"
+          />
+          {months.map((m, i) => (
+            <SvgText
+              key={`l-${m.month}`}
+              x={i * slot + slot / 2}
+              y={H - 6}
+              fontSize={11}
+              textAnchor="middle"
+              fontFamily="SpaceGrotesk_500Medium"
+              fill={i === months.length - 1 ? MINT.ink : c.textFaint}
+            >
+              {monthName(m.month, "short")}
+            </SvgText>
+          ))}
+        </Svg>
+      </View>
+    </Card>
+  );
+}
+
+// ── Où part ton argent ──────────────────────────────────────────────────────
+
+export function CategoriesCard({ digest }: { digest: DashboardDigest }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const s = styles(c);
+  const list = digest.topCategories;
+  const max = Math.max(1, ...list.map((x) => x.cents));
+  return (
+    <Card style={s.half}>
+      <View>
+        <Text style={s.cardTitle}>{t("dashboard.categories")}</Text>
+        <Text style={s.meta}>
+          {list.length > 0
+            ? t("dashboard.categoriesSub", { month: monthName(digest.month), count: list.length })
+            : monthName(digest.month)}
+        </Text>
+      </View>
+      {list.length === 0 ? (
+        <Text style={s.muted}>{t("dashboard.noCategories")}</Text>
+      ) : (
+        list.map((x) => (
+          <View key={x.category} style={s.catRow}>
+            <View style={s.between}>
+              <View style={s.catName}>
+                <ToneChip
+                  tone={x.category === "unclassified" ? "slate" : categoryTone(x.category)}
+                  size={14}
+                />
+                <Text style={s.body}>{categoryName(x.category, t("dashboard.unclassified"))}</Text>
+              </View>
+              <Text style={s.amount}>{money(x.cents)}</Text>
+            </View>
+            <View style={s.track}>
+              <View
+                style={[
+                  s.fill,
+                  { width: `${Math.round((x.cents / max) * 100)}%`, backgroundColor: c.primary },
+                ]}
+              />
+            </View>
+          </View>
+        ))
+      )}
+    </Card>
+  );
+}
+
+// ── À retenir ───────────────────────────────────────────────────────────────
+
+export function InsightCard({ digest }: { digest: DashboardDigest }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const s = styles(c);
+  const i = digest.insight;
+  if (!i) return null;
+  return (
+    <View style={[s.insight, { backgroundColor: c.surface, boxShadow: shadow.blockLow }]}>
+      <Lightbulb size={20} color={c.focus} strokeWidth={1.75} />
+      <View style={s.flex}>
+        <Text style={s.cardTitle}>{t("dashboard.insightTitle")}</Text>
+        <Text style={s.secondary}>
+          {t("dashboard.insight", {
+            category: categoryName(i.category, t("dashboard.unclassified")),
+            percent: Math.round(i.ratio * 100),
+            average: money(i.averageCents),
+          })}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = (c: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+    cardTitle: { ...textStyles.label, color: c.text },
+    muted: { ...textStyles.body, color: c.textMuted },
+    secondary: { ...textStyles.body, color: c.textSecondary },
+    body: { ...textStyles.body, color: c.text },
+    meta: { ...textStyles.meta, color: c.textFaint },
+    count: {
+      ...textStyles.meta,
+      paddingHorizontal: 10,
+      paddingVertical: 2,
+      borderRadius: radius.pill,
+      overflow: "hidden",
+    },
+    action: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: 10 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.edge },
+    square: { width: 8, height: 8, borderRadius: 2 },
+    actionText: { ...textStyles.body, color: c.text, lineHeight: 22 },
+    grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+    tile: {
+      flexGrow: 1,
+      flexBasis: 150,
+      borderRadius: radius.md,
+      padding: space.md,
+      gap: 4,
+    },
+    tileLabel: { ...textStyles.meta, color: c.textSecondary },
+    tileValue: { ...textStyles.h3, fontSize: 24, color: c.text, fontVariant: ["tabular-nums"] },
+    delta: { ...textStyles.meta },
+    track: { height: 6, borderRadius: 3, backgroundColor: c.background, overflow: "hidden" },
+    fill: { height: 6, borderRadius: 3 },
+    half: { flexGrow: 1, flexBasis: 260 },
+    catRow: { gap: 4 },
+    catName: { flexDirection: "row", alignItems: "center", gap: space.sm },
+    amount: { ...textStyles.body, color: c.text, fontVariant: ["tabular-nums"] },
+    insight: {
+      flexDirection: "row",
+      gap: space.sm,
+      padding: space.md,
+      borderRadius: radius.md,
+      alignItems: "flex-start",
+    },
+  });

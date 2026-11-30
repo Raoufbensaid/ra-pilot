@@ -6,18 +6,47 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useMyApps } from "@/features/apps/api";
-import { ActiveAppCard, AvailableAppCard, SoonList } from "@/features/apps/app-cards";
+import { AppShortcuts, AvailableAppCard, SoonList } from "@/features/apps/app-cards";
 import { useDisplayName } from "@/features/apps/display-name";
+import { useDashboard } from "@/features/dashboard/api";
+import {
+  CategoriesCard,
+  InsightCard,
+  Kpis,
+  TodoCard,
+  TrendCard,
+} from "@/features/dashboard/sections";
+import { language } from "@/i18n";
 import { backdrop } from "@/lib/backdrop";
 
-/** Accueil du portail : tes apps, celles à activer et celles à venir. */
+/** « lundi 30 novembre » → « Lundi 30 novembre ». */
+function today(): string {
+  const text = new Date().toLocaleDateString(language, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Accueil du portail : le tableau de bord. Ce qui t'attend d'abord, puis tes
+ * chiffres, puis tes apps. Chaque app apporte ses actions et ses chiffres ;
+ * aujourd'hui, seule Ra Budget en a.
+ */
 export default function Home() {
   const { t } = useTranslation();
   const c = useTheme();
   const s = styles(c);
   const mine = useMyApps();
   const name = useDisplayName().data;
-  const groups = groupApps(RA_APPS, mine.data ?? []);
+  // Tant que tes apps ne sont pas connues, aucune section d'apps ne s'affiche.
+  const groups = mine.isSuccess
+    ? groupApps(RA_APPS, mine.data)
+    : { active: [], available: [], soon: [] };
+  const hasBudget = groups.active.some((app) => app.id === "budget");
+  const dashboard = useDashboard(hasBudget);
+  const data = dashboard.data;
 
   return (
     <SafeAreaView style={[s.safe, backdrop]}>
@@ -36,21 +65,40 @@ export default function Home() {
           </View>
 
           <View>
-            <Kicker>{t("home.kicker")}</Kicker>
+            <Kicker>{t("dashboard.kicker", { date: today() })}</Kicker>
             <Text style={s.display} accessibilityRole="header">
               {name ? t("home.hello", { name }) : t("home.helloAnonymous")}
             </Text>
-            <Text style={[s.display, { color: c.textFaint }]}>{t("home.yourApps")}</Text>
+            <Text style={[s.display, { color: c.textFaint }]}>
+              {hasBudget ? t("dashboard.figures") : t("home.yourApps")}
+            </Text>
           </View>
 
-          {mine.isPending ? <ActivityIndicator color={c.accent} /> : null}
+          {mine.isPending || dashboard.isLoading ? <ActivityIndicator color={c.accent} /> : null}
           {mine.isError ? <Notice tone="error" text={t("home.loadError")} /> : null}
+          {dashboard.isError ? <Notice tone="error" text={t("dashboard.loadError")} /> : null}
 
-          {groups.active.map((app) => (
-            <ActiveAppCard key={app.id} app={app} />
-          ))}
+          {data ? (
+            <>
+              <TodoCard data={data} />
+              <Kpis data={data} />
+              <View style={s.pair}>
+                <TrendCard digest={data.digest} />
+                <CategoriesCard digest={data.digest} />
+              </View>
+              <InsightCard digest={data.digest} />
+            </>
+          ) : null}
+
           {mine.isSuccess && groups.active.length === 0 ? (
             <Text style={s.hint}>{t("home.noApp")}</Text>
+          ) : null}
+
+          {groups.active.length > 0 ? (
+            <View style={s.section}>
+              <Text style={s.sectionTitle}>{t("dashboard.yourApps")}</Text>
+              <AppShortcuts active={groups.active} soon={groups.soon} />
+            </View>
           ) : null}
 
           {groups.available.length > 0 ? <Kicker>{t("home.available")}</Kicker> : null}
@@ -58,8 +106,12 @@ export default function Home() {
             <AvailableAppCard key={app.id} app={app} />
           ))}
 
-          {groups.soon.length > 0 ? <Kicker>{t("home.soon")}</Kicker> : null}
-          {groups.soon.length > 0 ? <SoonList apps={groups.soon} /> : null}
+          {mine.isSuccess && groups.active.length === 0 && groups.soon.length > 0 ? (
+            <>
+              <Kicker>{t("home.soon")}</Kicker>
+              <SoonList apps={groups.soon} />
+            </>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -70,8 +122,11 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: c.background },
     scroll: { flexGrow: 1, padding: space.lg },
-    column: { width: "100%", maxWidth: 560, alignSelf: "center", gap: space.lg },
+    column: { width: "100%", maxWidth: 720, alignSelf: "center", gap: space.lg },
     top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
     display: { ...textStyles.display, color: c.text, marginTop: space.xs },
     hint: { ...textStyles.body, color: c.textMuted },
+    pair: { flexDirection: "row", flexWrap: "wrap", gap: space.lg },
+    section: { gap: space.sm },
+    sectionTitle: { ...textStyles.kicker, color: c.textSecondary },
   });

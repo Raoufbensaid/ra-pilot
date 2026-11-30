@@ -1,6 +1,6 @@
 /**
- * Cartes d'apps du portail : une app ouverte (avec son résumé pour Ra Budget),
- * une app à activer, ou une ligne « Prévu » pour les apps à venir.
+ * Cartes d'apps du portail : raccourcis vers les apps ouvertes et à venir,
+ * carte d'une app à activer, liste des apps prévues.
  */
 import type { RaApp } from "@ra/apps";
 import {
@@ -8,6 +8,8 @@ import {
   Card,
   type Palette,
   radius,
+  shadow,
+  slab,
   space,
   Text,
   TONES,
@@ -17,10 +19,9 @@ import {
 } from "@ra/ui";
 import { FileText, PenTool, Users, Wallet } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
-import { formatCents } from "@/lib/format";
-import { openApp, useActivateAndOpen, useBudgetSummary } from "./api";
+import { openApp, useActivateAndOpen } from "./api";
 
 /** Famille de couleur de chaque app dans la charte. */
 const APP_TONE: Record<string, Tone> = {
@@ -33,7 +34,16 @@ const APP_TONE: Record<string, Tone> = {
 
 const ICONS = { wallet: Wallet, "file-text": FileText, "pen-tool": PenTool, users: Users };
 
-function AppIcon({ app, size = 36 }: { app: RaApp; size?: number }) {
+function AppIcon({
+  app,
+  size = 36,
+  onTone = false,
+}: {
+  app: RaApp;
+  size?: number;
+  /** Posée sur une surface de sa propre couleur : fond blanc pour rester visible. */
+  onTone?: boolean;
+}) {
   const tone = TONES[APP_TONE[app.id] ?? "slate"];
   const Icon = ICONS[app.icon as keyof typeof ICONS] ?? Wallet;
   return (
@@ -42,7 +52,7 @@ function AppIcon({ app, size = 36 }: { app: RaApp; size?: number }) {
         width: size,
         height: size,
         borderRadius: size > 30 ? radius.sm : radius.xs,
-        backgroundColor: tone.face,
+        backgroundColor: onTone ? "#FFFFFF" : tone.face,
         boxShadow: `0 3px 0 -1px ${tone.edge}`,
         alignItems: "center",
         justifyContent: "center",
@@ -66,46 +76,43 @@ function Header({ app }: { app: RaApp }) {
   );
 }
 
-function BudgetLines() {
+/** Raccourcis vers les apps : celles ouvertes (à leur couleur) puis celles à venir. */
+export function AppShortcuts({ active, soon }: { active: RaApp[]; soon: RaApp[] }) {
   const { t } = useTranslation();
   const c = useTheme();
   const s = styles(c);
-  const summary = useBudgetSummary(true);
-  if (!summary.data) return null;
-  const { monthCents, pendingTeams, actionsWaiting } = summary.data;
-  const todo = [
-    actionsWaiting > 0 ? t("home.budget.notifications", { count: actionsWaiting }) : null,
-    pendingTeams > 0 ? t("home.budget.invitations", { count: pendingTeams }) : null,
-  ].filter(Boolean);
   return (
-    <View>
-      <View style={s.row}>
-        <Text style={s.label}>{t("home.budget.month")}</Text>
-        <Text style={s.value}>{formatCents(monthCents, language)}</Text>
-      </View>
-      <View style={s.row}>
-        <Text style={s.label}>{t("home.budget.todo")}</Text>
-        {todo.length > 0 ? (
-          <Text style={[s.pill, { backgroundColor: TONES.mint.face, color: TONES.mint.ink }]}>
-            {todo.join(" · ")}
-          </Text>
-        ) : (
-          <Text style={s.value}>{t("home.budget.nothing")}</Text>
-        )}
-      </View>
+    <View style={s.shortcuts}>
+      {active.map((app) => {
+        const tone = TONES[APP_TONE[app.id] ?? "slate"];
+        return (
+          <Pressable
+            key={app.id}
+            accessibilityRole="button"
+            accessibilityLabel={t("home.open", { name: app.name })}
+            onPress={() => void openApp(app)}
+            style={({ pressed }) => [
+              s.shortcut,
+              { backgroundColor: tone.face, boxShadow: slab(tone.edge, 3) },
+              pressed && { transform: [{ translateY: 2 }] },
+            ]}
+          >
+            <AppIcon app={app} size={34} onTone />
+            <Text style={[s.name, { color: tone.ink }]}>{app.name.replace(/^Ra /, "")}</Text>
+          </Pressable>
+        );
+      })}
+      {soon.map((app) => (
+        <View
+          key={app.id}
+          style={[s.shortcut, { backgroundColor: c.surface, boxShadow: shadow.blockLow }]}
+        >
+          <AppIcon app={app} size={34} />
+          <Text style={[s.name, { color: c.textSecondary }]}>{app.name.replace(/^Ra /, "")}</Text>
+          <Text style={s.soonTag}>{t("dashboard.soonShort")}</Text>
+        </View>
+      ))}
     </View>
-  );
-}
-
-/** App déjà ouverte : son résumé et le bouton pour l'ouvrir. */
-export function ActiveAppCard({ app }: { app: RaApp }) {
-  const { t } = useTranslation();
-  return (
-    <Card>
-      <Header app={app} />
-      {app.id === "budget" ? <BudgetLines /> : null}
-      <Button label={t("home.open", { name: app.name })} onPress={() => void openApp(app)} />
-    </Card>
   );
 }
 
@@ -174,4 +181,14 @@ const styles = (c: Palette) =>
     planned: { backgroundColor: c.background, color: c.textSecondary },
     list: { paddingVertical: space.xs, gap: 0 },
     soonName: { flexDirection: "row", alignItems: "center", gap: space.sm },
+    shortcuts: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+    shortcut: {
+      flexGrow: 1,
+      flexBasis: 110,
+      alignItems: "center",
+      gap: 6,
+      paddingVertical: space.md,
+      borderRadius: radius.md,
+    },
+    soonTag: { ...textStyles.meta, fontSize: 12, color: c.textFaint },
   });

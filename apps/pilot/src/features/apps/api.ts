@@ -1,6 +1,6 @@
 /**
- * Données du portail : les apps ouvertes par la personne (pilot.my_apps) et le
- * résumé de Ra Budget (budget.pilot_summary : des totaux, jamais le détail).
+ * Données du portail : les apps ouvertes par la personne (pilot.my_apps).
+ * Les chiffres de Ra Budget passent par features/dashboard.
  */
 import type { RaApp } from "@ra/apps";
 import { useSession } from "@ra/auth";
@@ -10,13 +10,7 @@ import { Platform } from "react-native";
 import { supabase } from "@/lib/supabase";
 
 /** Adresse du site quand l'app n'est pas installée sur le téléphone. */
-const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? "https://ra-budget.pages.dev";
-
-export interface BudgetSummary {
-  monthCents: number;
-  pendingTeams: number;
-  actionsWaiting: number;
-}
+const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? "https://ra-pilot.pages.dev";
 
 /** Identifiants des apps déjà ouvertes par la personne connectée. */
 export function useMyApps() {
@@ -28,25 +22,6 @@ export function useMyApps() {
       const { data, error } = await supabase.rpc("my_apps");
       if (error) throw error;
       return ((data ?? []) as { app_id: string }[]).map((r) => r.app_id);
-    },
-  });
-}
-
-/** Totaux du mois de Ra Budget, seulement si l'app est activée. */
-export function useBudgetSummary(enabled: boolean) {
-  const userId = useSession().session?.user.id ?? null;
-  return useQuery({
-    queryKey: ["budget-summary", userId],
-    enabled: enabled && userId !== null,
-    queryFn: async (): Promise<BudgetSummary> => {
-      const { data, error } = await supabase.schema("budget").rpc("pilot_summary");
-      if (error) throw error;
-      const d = (data ?? {}) as Record<string, number>;
-      return {
-        monthCents: d.month_cents ?? 0,
-        pendingTeams: d.pending_teams ?? 0,
-        actionsWaiting: d.actions_waiting ?? 0,
-      };
     },
   });
 }

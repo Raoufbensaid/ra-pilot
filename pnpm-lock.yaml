@@ -395,9 +395,15 @@ importers:
       '@ra/auth':
         specifier: workspace:*
         version: link:../../packages/shared/auth
+      '@ra/core':
+        specifier: workspace:*
+        version: link:../../packages/budget/core
       '@ra/i18n':
         specifier: workspace:*
         version: link:../../packages/shared/i18n
+      '@ra/insights':
+        specifier: workspace:*
+        version: link:../../packages/budget/insights
       '@ra/ui':
         specifier: workspace:*
         version: link:../../packages/shared/ui

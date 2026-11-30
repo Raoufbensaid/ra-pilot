@@ -36,6 +36,13 @@ select pg_temp.expect('authenticated peut appeler dans budget', pg_temp.opened('
     'leave_team', 'mark_notifications_read', 'my_confirmed_email', 'my_team_shares',
     'pilot_dashboard', 'pilot_summary', 'remove_member', 'request_settlement', 'respond_invitation', 'send_message',
     'token_act', 'token_resend', 'token_view', 'update_expense', 'update_guest', 'update_team']);
+select pg_temp.expect('anon peut appeler dans devis', pg_temp.opened('anon', 'devis'),
+  array['token_respond_quote', 'token_view_quote']);
+select pg_temp.expect('authenticated peut appeler dans devis', pg_temp.opened('authenticated', 'devis'),
+  array[
+    'archive_client', 'delete_quote', 'duplicate_quote', 'pilot_dashboard', 'renew_link',
+    'save_client', 'save_company', 'save_quote', 'send_quote', 'set_quote_status',
+    'token_respond_quote', 'token_view_quote']);
 select pg_temp.expect('anon peut appeler dans pilot', pg_temp.opened('anon', 'pilot'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans pilot', pg_temp.opened('authenticated', 'pilot'),
   array['activate_app', 'my_apps', 'set_display_name']);
@@ -43,7 +50,7 @@ do $$
 declare
   s text;
 begin
-  foreach s in array array['public', 'crm', 'devis', 'sign'] loop
+  foreach s in array array['public', 'crm', 'sign'] loop
     perform pg_temp.expect('anon peut appeler dans ' || s, pg_temp.opened('anon', s), array[]::text[]);
     perform pg_temp.expect('authenticated peut appeler dans ' || s,
                            pg_temp.opened('authenticated', s), array[]::text[]);

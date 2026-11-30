@@ -34,7 +34,7 @@ select pg_temp.expect('authenticated peut appeler dans budget', pg_temp.opened('
     'declare_repayment', 'delete_team', 'discard_receipt', 'dispute_expense', 'dispute_settlement',
     'invite_member', 'is_team_active', 'is_team_invitee', 'is_team_member', 'is_team_owner',
     'leave_team', 'mark_notifications_read', 'my_confirmed_email', 'my_team_shares',
-    'pilot_summary', 'remove_member', 'request_settlement', 'respond_invitation', 'send_message',
+    'pilot_dashboard', 'pilot_summary', 'remove_member', 'request_settlement', 'respond_invitation', 'send_message',
     'token_act', 'token_resend', 'token_view', 'update_expense', 'update_guest', 'update_team']);
 select pg_temp.expect('anon peut appeler dans pilot', pg_temp.opened('anon', 'pilot'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans pilot', pg_temp.opened('authenticated', 'pilot'),

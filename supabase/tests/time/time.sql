@@ -133,9 +133,9 @@ reset role;
 select pg_temp.login('a');
 set local role authenticated;
 select timeclock.save_absence(current_setting('t.org')::uuid, '00000000-0000-4000-a000-00000000000b',
-  current_setting('t.week')::date + 1, 'sick', 420, 'Arrêt');
+  current_setting('t.week')::date + 8, 'sick', 420, 'Arrêt');
 select pg_temp.check((select absence_min from timeclock.days(current_setting('t.org')::uuid, '00000000-0000-4000-a000-00000000000b',
-  current_setting('t.week')::date + 1, current_setting('t.week')::date + 1)) = 420, '6 : absence comptée');
+  current_setting('t.week')::date + 8, current_setting('t.week')::date + 8)) = 420, '6 : absence comptée');
 select pg_temp.expect_error(format('select timeclock.save_absence(%L, ''00000000-0000-4000-a000-00000000000c'', current_date, ''sick'', 60, '''')',
   current_setting('t.org')), 'not_found');
 select pg_temp.expect_error(format('select timeclock.save_schedule(%L, ''00000000-0000-4000-a000-00000000000b'', ''[{"weekday":1,"start":"18:00","end":"08:00"}]'')',
@@ -144,6 +144,27 @@ select timeclock.save_schedule(current_setting('t.org')::uuid, '00000000-0000-40
   '[{"weekday":1,"start":"09:00","end":"17:00","break_min":30},{"weekday":2,"start":"09:00","end":"17:00","break_min":30}]');
 select pg_temp.check((select count(*) from timeclock.schedule_of(current_setting('t.org')::uuid, '00000000-0000-4000-a000-00000000000b')) = 2,
   '6 : deux jours d''horaires');
+
+-- Semaine validée : absences verrouillées.
+select pg_temp.expect_error(format('select timeclock.save_absence(%L, ''00000000-0000-4000-a000-00000000000b'', %L, ''other'', 60, '''')',
+  current_setting('t.org'), current_setting('t.week')), 'week_locked');
+reset role;
+-- Absence venue de Ra RH : protégée ; un manager ne corrige pas ses propres heures.
+insert into timeclock.absences (org_id, user_id, day, kind, minutes, source)
+values (current_setting('t.org')::uuid, '00000000-0000-4000-a000-00000000000b', current_date - 1, 'leave', 420, 'rh');
+insert into pilot.memberships (org_id, user_id, role)
+values (current_setting('t.org')::uuid, '00000000-0000-4000-a000-00000000000c', 'manager');
+select pg_temp.login('c');
+set local role authenticated;
+select pg_temp.expect_error(format('select timeclock.save_absence(%L, ''00000000-0000-4000-a000-00000000000b'', %L, ''leave'', 60, '''')',
+  current_setting('t.org'), (current_date - 1)::text), 'managed_by_rh');
+select pg_temp.expect_error(format('select timeclock.add_punch(%L, ''00000000-0000-4000-a000-00000000000c'', ''in'', now() - interval ''3 hours'', ''oubli'')',
+  current_setting('t.org')), 'self_correction');
+select pg_temp.expect_error(format('select timeclock.save_absence(%L, ''00000000-0000-4000-a000-00000000000c'', current_date, ''sick'', 60, '''')',
+  current_setting('t.org')), 'self_correction');
+reset role;
+select pg_temp.login('a');
+set local role authenticated;
 
 -- ── 7. Réglages : admin seulement, valeurs vérifiées ──
 select pg_temp.expect_error(format('select timeclock.save_settings(%L, ''{"timezone":"Mars/Olympus","daily_target_min":420,"weekly_target_min":2100,"ot_tier1_limit_min":2580,"ot_tier1_rate":25,"ot_tier2_rate":50,"late_tolerance_min":5}'')',

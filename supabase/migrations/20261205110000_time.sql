@@ -233,6 +233,38 @@ begin
 end;
 $$;
 
+-- Lève si la semaine de ce jour est déjà validée pour cet utilisateur.
+create function timeclock.require_unlocked(p_org uuid, p_user uuid, p_day date)
+returns void
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if exists (select 1 from timeclock.timesheets t
+              where t.org_id = p_org and t.user_id = p_user and t.status = 'approved'
+                and t.week_start = (date_trunc('week', p_day))::date) then
+    raise exception 'week_locked';
+  end if;
+end;
+$$;
+
+-- Un manager ne corrige pas ses propres heures (un admin le peut).
+create function timeclock.require_other_or_admin(p_org uuid, p_user uuid)
+returns void
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if p_user = (select auth.uid()) and not pilot.has_role(p_org, 'admin') then
+    raise exception 'self_correction';
+  end if;
+end;
+$$;
+
 -- ── 4. Pointer ───────────────────────────────────────────────────────────
 -- État courant de la personne connectée : dernier pointage du jour.
 create function timeclock.my_state(p_org uuid)
@@ -333,6 +365,7 @@ begin
     raise exception 'too_soon';
   end if;
   perform timeclock.check_sequence(p_org, v_user, p_kind, now());
+  perform timeclock.require_unlocked(p_org, v_user, (now() at time zone (timeclock.cfg(p_org)).timezone)::date);
   insert into timeclock.punches (org_id, user_id, kind, at, source, note, created_by)
   values (p_org, v_user, p_kind, now(), 'app', coalesce(p_note, ''), v_user)
   returning id into v_id;
@@ -354,6 +387,7 @@ declare
 begin
   perform pilot.require_role(p_org, 'manager');
   if not pilot.is_member_of(p_org, p_user) then raise exception 'not_found'; end if;
+  perform timeclock.require_other_or_admin(p_org, p_user);
   if p_kind not in ('in', 'out', 'break_start', 'break_end') then raise exception 'invalid_kind'; end if;
   if p_at is null or p_at > now() + interval '5 minutes' or p_at < now() - interval '400 days' then
     raise exception 'invalid_time';
@@ -365,11 +399,7 @@ begin
     raise exception 'duplicate_punch';
   end if;
   perform timeclock.check_sequence(p_org, p_user, p_kind, p_at);
-  if exists (select 1 from timeclock.timesheets t
-              where t.org_id = p_org and t.user_id = p_user and t.status = 'approved'
-                and t.week_start = (date_trunc('week', (p_at at time zone (timeclock.cfg(p_org)).timezone)))::date) then
-    raise exception 'week_locked';
-  end if;
+  perform timeclock.require_unlocked(p_org, p_user, (p_at at time zone (timeclock.cfg(p_org)).timezone)::date);
   insert into timeclock.punches (org_id, user_id, kind, at, source, note, created_by)
   values (p_org, p_user, p_kind, p_at, 'manual', btrim(p_note), (select auth.uid()))
   returning id into v_id;
@@ -396,12 +426,9 @@ begin
   select * into v_p from timeclock.punches where id = p_id;
   if v_p.id is null then raise exception 'not_found'; end if;
   perform pilot.require_role(v_p.org_id, 'manager');
+  perform timeclock.require_other_or_admin(v_p.org_id, v_p.user_id);
   v_cfg := timeclock.cfg(v_p.org_id);
-  if exists (select 1 from timeclock.timesheets t
-              where t.org_id = v_p.org_id and t.user_id = v_p.user_id and t.status = 'approved'
-                and t.week_start = (date_trunc('week', (v_p.at at time zone v_cfg.timezone)))::date) then
-    raise exception 'week_locked';
-  end if;
+  perform timeclock.require_unlocked(v_p.org_id, v_p.user_id, (v_p.at at time zone v_cfg.timezone)::date);
   -- Supprimer ne doit pas laisser une séquence impossible (pause sans reprise…).
   select kind into v_prev from timeclock.punches
    where org_id = v_p.org_id and user_id = v_p.user_id and at < v_p.at
@@ -461,7 +488,8 @@ declare
 begin
   perform pilot.require_role(p_org, 'member');
   if p_week is null or extract(isodow from p_week) <> 1 then raise exception 'invalid_period'; end if;
-  if p_week > (now() at time zone (timeclock.cfg(p_org)).timezone)::date then raise exception 'future_week'; end if;
+  -- Une semaine s'envoie à partir de son vendredi.
+  if p_week + 4 > (now() at time zone (timeclock.cfg(p_org)).timezone)::date then raise exception 'future_week'; end if;
   if exists (select 1 from timeclock.days(p_org, v_user, p_week, p_week + 6) d where d.open) then
     raise exception 'open_day';
   end if;
@@ -599,10 +627,14 @@ begin
   if p_kind not in ('leave', 'sick', 'unpaid', 'training', 'unjustified', 'other') then raise exception 'invalid_kind'; end if;
   if p_minutes is null or p_minutes not between 1 and 1440 then raise exception 'invalid_minutes'; end if;
   if p_day is null or abs(p_day - current_date) > 400 then raise exception 'invalid_day'; end if;
+  perform timeclock.require_other_or_admin(p_org, p_user);
+  perform timeclock.require_unlocked(p_org, p_user, p_day);
   insert into timeclock.absences (org_id, user_id, day, kind, minutes, note)
   values (p_org, p_user, p_day, p_kind, p_minutes, left(coalesce(p_note, ''), 500))
   on conflict (org_id, user_id, day, kind) do update set minutes = excluded.minutes, note = excluded.note
+   where timeclock.absences.source <> 'rh'
   returning id into v_id;
+  if v_id is null then raise exception 'managed_by_rh'; end if;
   perform pilot.audit(p_org, 'time', 'absence.save', 'absence', v_id::text,
                       jsonb_build_object('user_id', p_user, 'day', p_day, 'kind', p_kind, 'minutes', p_minutes));
   return v_id;
@@ -622,6 +654,8 @@ begin
   if v_a.id is null then raise exception 'not_found'; end if;
   perform pilot.require_role(v_a.org_id, 'manager');
   if v_a.source = 'rh' then raise exception 'managed_by_rh'; end if;
+  perform timeclock.require_other_or_admin(v_a.org_id, v_a.user_id);
+  perform timeclock.require_unlocked(v_a.org_id, v_a.user_id, v_a.day);
   delete from timeclock.absences where id = p_id;
   perform pilot.audit(v_a.org_id, 'time', 'absence.delete', 'absence', p_id::text);
 end;

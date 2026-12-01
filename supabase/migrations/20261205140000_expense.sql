@@ -52,6 +52,8 @@ create table expense.items (
   created_at timestamptz not null default now()
 );
 create index items_report on expense.items (report_id, day);
+-- Un justificatif ne sert qu'à une seule dépense (pas de double remboursement).
+create unique index items_receipt on expense.items (receipt_path) where receipt_path is not null;
 
 create policy "reports: les siennes ou manager" on expense.reports
   for select to authenticated using (user_id = (select auth.uid()) and pilot.is_member(org_id)
@@ -88,6 +90,17 @@ as $$
   select case when expense.path_org(p_name) is not null then split_part(p_name, '/', 2)::uuid end;
 $$;
 
+-- Vrai si un justificatif est rattaché à une dépense (sans tenir compte de la RLS).
+create function expense.receipt_in_use(p_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from expense.items i where i.receipt_path = p_name);
+$$;
+
 grant execute on function expense.path_org(text), expense.path_user(text) to authenticated;
 
 create policy "expense-receipts: déposer dans son dossier" on storage.objects
@@ -102,7 +115,7 @@ create policy "expense-receipts: lire les siens ou en manager" on storage.object
 create policy "expense-receipts: retirer un des siens non utilisé" on storage.objects
   for delete to authenticated using (
     bucket_id = 'expense-receipts' and expense.path_user(name) = (select auth.uid())
-    and not exists (select 1 from expense.items i where i.receipt_path = name));
+    and pilot.is_member(expense.path_org(name)) and not expense.receipt_in_use(name));
 
 -- ── 3. Aides ─────────────────────────────────────────────────────────────
 create function expense.cfg(p_org uuid)
@@ -318,6 +331,9 @@ begin
        or not exists (select 1 from storage.objects o where o.bucket_id = 'expense-receipts' and o.name = v_receipt) then
       raise exception 'invalid_receipt';
     end if;
+    if exists (select 1 from expense.items i where i.receipt_path = v_receipt and i.id is distinct from v_id) then
+      raise exception 'receipt_used';
+    end if;
   end if;
   v_cap := (v_cfg.caps ->> v_cat)::bigint;
   begin
@@ -525,7 +541,8 @@ $$;
 
 -- ── 7. Droits ────────────────────────────────────────────────────────────
 revoke execute on all functions in schema expense from public, anon, authenticated;
-grant execute on function expense.path_org(text), expense.path_user(text) to authenticated;
+grant execute on function expense.path_org(text), expense.path_user(text), expense.receipt_in_use(text)
+  to authenticated;
 grant execute on function
   expense.get_settings(uuid), expense.save_settings(uuid, jsonb), expense.reports_list(uuid, text),
   expense.report_get(uuid), expense.save_report(uuid, uuid, text), expense.delete_report(uuid),

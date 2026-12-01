@@ -68,6 +68,13 @@ select expense.save_item(current_setting('t.rep')::uuid,
     where x ->> 'category' = 'meal'),
   jsonb_build_object('day', current_date, 'category', 'meal', 'merchant', 'Brasserie', 'amount_cents', 2500,
                      'receipt_path', current_setting('t.org') || '/00000000-0000-4000-a000-00000000000b/ticket1.jpg'));
+-- Le même justificatif ne sert pas deux fois.
+select pg_temp.expect_error(format('select expense.save_item(%L, null, %L)', current_setting('t.rep'), jsonb_build_object(
+  'day', current_date, 'category', 'meal', 'amount_cents', 2500,
+  'receipt_path', current_setting('t.org') || '/00000000-0000-4000-a000-00000000000b/ticket1.jpg')), 'receipt_used');
+-- Un justificatif utilisé ne se supprime pas.
+select pg_temp.check(expense.receipt_in_use(current_setting('t.org') || '/00000000-0000-4000-a000-00000000000b/ticket1.jpg'),
+  '2 : justificatif marqué utilisé (règle de suppression)');
 select expense.submit_report(current_setting('t.rep')::uuid);
 select pg_temp.expect_error(format('select expense.save_item(%L, null, ''{"day":"2026-01-01","category":"meal","amount_cents":100}'')',
   current_setting('t.rep')), 'locked');

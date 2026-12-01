@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { accountFor, extractReceipt, guessCategory, mileageCents, MILEAGE_RATES, overCap } from "../src";
+import {
+  accountFor,
+  extractReceipt,
+  guessCategory,
+  MILEAGE_RATES,
+  mileageCents,
+  overCap,
+} from "../src";
 
 describe("lecture d'un ticket (texte de l'OCR)", () => {
   it("trouve le total TTC, la date et le commerçant", () => {
@@ -27,7 +34,13 @@ dont TVA 10% 2,77`;
   });
 
   it("renvoie des valeurs vides pour un texte illisible", () => {
-    expect(extractReceipt("@@@ ### ")).toEqual({ amountCents: null, vatCents: null, date: null, merchant: "", category: "other" });
+    expect(extractReceipt("@@@ ### ")).toEqual({
+      amountCents: null,
+      vatCents: null,
+      date: null,
+      merchant: "",
+      category: "other",
+    });
   });
 
   it("devine la catégorie à partir des mots du ticket", () => {

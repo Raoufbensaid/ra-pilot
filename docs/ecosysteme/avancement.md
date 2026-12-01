@@ -46,7 +46,11 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
 - [x] **Ra RH** : `20261205130000_rh.sql`, `supabase/tests/rh/rh.sql`, `@ra/rh-core` (fériés, jours ouvrés),
   app `apps/rh` (tableau de bord, collaborateurs, fiche complète, congés, mon dossier). Congés validés →
   absences dans Ra Time (donc visibles dans Ra Planning).
-- [ ] Restent : Expense, Stock, Achats, Project, Support, Docs, Flow, Ra Analytics dans Ra Pilot.
+- [x] **Ra Expense** : `20261205140000_expense.sql`, `supabase/tests/expense/expense.sql`, `@ra/expense-core`
+  (lecture assistée des tickets, barème km, plafonds, comptes), app `apps/expense` (notes, dépenses + photo +
+  OCR gratuit sur le web, validations, remboursement, tableau de bord, export comptable, politique).
+  Passerelle Ra Budget : `expense.my_reimbursements()`. OCR non branché dans l'app native (saisie manuelle).
+- [ ] Restent : Stock, Achats, Project, Support, Docs, Flow, Ra Analytics dans Ra Pilot.
 
 ## Vérifier un écran sans tables
 

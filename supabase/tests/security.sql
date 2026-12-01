@@ -37,7 +37,7 @@ select pg_temp.expect('anon peut appeler dans expense', pg_temp.opened('anon', '
 select pg_temp.expect('authenticated peut appeler dans expense', pg_temp.opened('authenticated', 'expense'),
   array[
     'accounting', 'decide_report', 'delete_item', 'delete_report', 'get_settings', 'mark_paid',
-    'my_reimbursements', 'report_get', 'reports_list', 'save_item', 'save_report', 'save_settings',
+    'my_reimbursements', 'receipt_in_use', 'report_get', 'reports_list', 'save_item', 'save_report', 'save_settings',
     'stats', 'submit_report']);
 select pg_temp.expect('anon peut appeler dans rh', pg_temp.opened('anon', 'rh'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans rh', pg_temp.opened('authenticated', 'rh'),

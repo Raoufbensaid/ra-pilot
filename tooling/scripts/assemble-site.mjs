@@ -92,6 +92,15 @@ export const SITE_APPS = [
     ink: "#2E3F66",
     icon: "id-card",
   },
+  {
+    id: "expense",
+    dir: "apps/expense",
+    path: "expense",
+    name: "Ra Expense",
+    face: "#D9EDA5",
+    ink: "#3F5708",
+    icon: "receipt",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

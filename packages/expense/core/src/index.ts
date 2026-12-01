@@ -4,11 +4,26 @@
  * La base reste la référence pour les calculs enregistrés.
  */
 
-export const CATEGORIES = ["meal", "hotel", "transport", "fuel", "toll", "parking", "mileage", "other"] as const;
+export const CATEGORIES = [
+  "meal",
+  "hotel",
+  "transport",
+  "fuel",
+  "toll",
+  "parking",
+  "mileage",
+  "other",
+] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** Barème kilométrique simplifié (jusqu'à 5 000 km par an), en euros par km, par puissance fiscale. */
-export const MILEAGE_RATES: Record<string, number> = { "3": 0.529, "4": 0.606, "5": 0.636, "6": 0.665, "7": 0.697 };
+export const MILEAGE_RATES: Record<string, number> = {
+  "3": 0.529,
+  "4": 0.606,
+  "5": 0.636,
+  "6": 0.665,
+  "7": 0.697,
+};
 
 export function mileageCents(km: number, cv: number, rates: Record<string, number>): number {
   if (!(km > 0)) return 0;
@@ -16,7 +31,11 @@ export function mileageCents(km: number, cv: number, rates: Record<string, numbe
   return Math.round(km * (rates[key] ?? 0) * 100);
 }
 
-export function overCap(category: Category, amountCents: number, caps: Partial<Record<Category, number>>): boolean {
+export function overCap(
+  category: Category,
+  amountCents: number,
+  caps: Partial<Record<Category, number>>,
+): boolean {
   const cap = caps[category];
   return typeof cap === "number" && amountCents > cap;
 }
@@ -62,17 +81,23 @@ export interface ReceiptGuess {
 
 /** Montant TTC, TVA, date, commerçant et catégorie, à partir du texte lu sur le ticket. */
 export function extractReceipt(text: string): ReceiptGuess {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
   let amount: number | null = null;
   let vat: number | null = null;
   for (const l of lines) {
     const found = [...l.matchAll(AMOUNT)].map((m) => toCents(m[1] ?? "0"));
     if (found.length === 0) continue;
     if (/tva|vat/i.test(l)) vat = found[found.length - 1] ?? vat;
-    else if (/total|ttc|net [àa] payer|montant/i.test(l)) amount = found[found.length - 1] ?? amount;
+    else if (/total|ttc|net [àa] payer|montant/i.test(l))
+      amount = found[found.length - 1] ?? amount;
   }
   if (amount === null) {
-    const all = lines.filter((l) => !/tva|vat/i.test(l)).flatMap((l) => [...l.matchAll(AMOUNT)].map((m) => toCents(m[1] ?? "0")));
+    const all = lines
+      .filter((l) => !/tva|vat/i.test(l))
+      .flatMap((l) => [...l.matchAll(AMOUNT)].map((m) => toCents(m[1] ?? "0")));
     amount = all.length ? Math.max(...all) : null;
   }
   let date: string | null = null;

@@ -115,8 +115,8 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#D9EDA5", edge: "#B8D66E", ink: "#3F5708", text: "#3F5708" },
     webPath: "/expense",
     scheme: "raexpense",
-    status: "soon",
-    quickAction: null,
+    status: "available",
+    quickAction: { path: "/", label: { fr: "Nouvelle note de frais", en: "New expense report" } },
   },
   {
     id: "stock",

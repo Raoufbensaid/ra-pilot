@@ -32,7 +32,13 @@ create function pg_temp.new_schemas_without_functions() returns text[] language 
                  'planning', 'rh', 'achats', 'docs', 'flow']) x
                where x <> all (string_to_array(current_setting('t.covered', true), ',')));
 $$;
-select set_config('t.covered', 'timeclock,planning,rh,expense', false);
+select set_config('t.covered', 'timeclock,planning,rh,expense,stock', false);
+select pg_temp.expect('anon peut appeler dans stock', pg_temp.opened('anon', 'stock'), array[]::text[]);
+select pg_temp.expect('authenticated peut appeler dans stock', pg_temp.opened('authenticated', 'stock'),
+  array[
+    'archive_product', 'catalog', 'close_inventory', 'consume_quote', 'count_line', 'dashboard', 'find_code',
+    'inventories_list', 'inventory_get', 'move', 'movements_list', 'my_accepted_quotes', 'save_product',
+    'save_warehouse', 'start_inventory', 'warehouses_list']);
 select pg_temp.expect('anon peut appeler dans expense', pg_temp.opened('anon', 'expense'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans expense', pg_temp.opened('authenticated', 'expense'),
   array[

@@ -101,6 +101,8 @@ export const fr = {
     apps: "Tes apps",
     activated: "Activée",
     notActivated: "Pas encore activée",
+    tapToActivate: "Touche pour l'activer",
+    activateError: "Impossible d'activer l'app. Réessaie.",
     language: "Langue",
     email: "E-mail",
     signOut: "Se déconnecter",

@@ -102,6 +102,8 @@ export const en: typeof fr = {
     apps: "Your apps",
     activated: "Activated",
     notActivated: "Not activated yet",
+    tapToActivate: "Tap to activate it",
+    activateError: "We couldn't activate the app. Try again.",
     language: "Language",
     email: "Email",
     signOut: "Sign out",

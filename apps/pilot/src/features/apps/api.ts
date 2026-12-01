@@ -40,6 +40,18 @@ export async function openApp(app: RaApp): Promise<void> {
   await Linking.openURL(`${SITE_URL}${app.webPath}`);
 }
 
+/** Active une app pour la personne, sans l'ouvrir (Réglages). */
+export function useActivate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (app: RaApp) => {
+      const { error } = await supabase.rpc("activate_app", { p_app: app.id });
+      if (error) throw error;
+      await client.invalidateQueries({ queryKey: ["my-apps"] });
+    },
+  });
+}
+
 /** Active une app pour la personne, puis l'ouvre. */
 export function useActivateAndOpen() {
   const client = useQueryClient();

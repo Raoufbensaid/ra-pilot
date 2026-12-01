@@ -498,6 +498,7 @@ declare
 begin
   select * into v_w from planning.swaps where id = p_id for update;
   if v_w.id is null then raise exception 'not_found'; end if;
+  perform pilot.require_role(v_w.org_id, 'member');
   if v_w.requester is distinct from (select auth.uid()) then raise exception 'forbidden'; end if;
   if v_w.status not in ('pending', 'accepted') then raise exception 'invalid_state'; end if;
   update planning.swaps set status = 'cancelled', decided_at = now() where id = p_id;

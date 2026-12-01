@@ -171,8 +171,8 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#FFC8DD", edge: "#F3A0C1", ink: "#93204F", text: "#93204F" },
     webPath: "/planning",
     scheme: "raplanning",
-    status: "soon",
-    quickAction: null,
+    status: "available",
+    quickAction: { path: "/", label: { fr: "Voir le planning", en: "View schedule" } },
   },
   {
     id: "rh",

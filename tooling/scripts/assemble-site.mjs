@@ -74,6 +74,15 @@ export const SITE_APPS = [
     ink: "#0B5579",
     icon: "clock",
   },
+  {
+    id: "planning",
+    dir: "apps/planning",
+    path: "planning",
+    name: "Ra Planning",
+    face: "#FFC8DD",
+    ink: "#93204F",
+    icon: "calendar-range",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

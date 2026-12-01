@@ -40,6 +40,9 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
 - [x] **Ra Time** : `20261205110000_time.sql`, `supabase/tests/time/time.sql`, `@ra/time-core`, app `apps/time`
   (Pointer, Feuille de temps, Validations, Équipe, Rapports, Règles). Vérifié dans le navigateur avec
   réponses simulées (pas de tables en production).
+- [x] **Ra Planning** : `20261205120000_planning.sql`, `supabase/tests/planning/planning.sql`, `@ra/planning-core`,
+  app `apps/planning` (grille semaine / agenda jour-mois, éditeur de créneau, publication, copie de semaine,
+  Mon planning + échanges + indisponibilités, Prévu / réalisé avec Ra Time).
 
 ## Vérifier un écran sans tables
 

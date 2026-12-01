@@ -18,7 +18,7 @@ import { router } from "expo-router";
 import { ChevronRight, Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
-import { APP_TONE } from "@/features/apps/app-cards";
+import { appColors } from "@/features/apps/app-cards";
 import { language } from "@/i18n";
 import { formatCents } from "@/lib/format";
 import type { Dashboard } from "./api";
@@ -33,7 +33,7 @@ function money(cents: number) {
 }
 
 function toneOf(app: RaApp) {
-  return TONES[APP_TONE[app.id] ?? "slate"];
+  return appColors(app);
 }
 
 // ── Actions rapides ─────────────────────────────────────────────────────────

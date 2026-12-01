@@ -3,19 +3,23 @@
  * liste des apps prévues.
  */
 import type { RaApp } from "@ra/apps";
+import { Button, Card, type Palette, radius, space, Text, textStyles, useTheme } from "@ra/ui";
 import {
-  Button,
-  Card,
-  type Palette,
-  radius,
-  space,
-  Text,
-  TONES,
-  type Tone,
-  textStyles,
-  useTheme,
-} from "@ra/ui";
-import { FileText, PenTool, Users, Wallet } from "lucide-react-native";
+  CalendarRange,
+  Clock,
+  FileText,
+  FolderKanban,
+  FolderOpen,
+  IdCard,
+  LifeBuoy,
+  Package,
+  PenTool,
+  Receipt,
+  ShoppingCart,
+  Users,
+  Wallet,
+  Workflow,
+} from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -23,16 +27,27 @@ import { language } from "@/i18n";
 import { ActivateDialog } from "./activate-dialog";
 import { openApp } from "./api";
 
-/** Famille de couleur de chaque app dans la charte. */
-export const APP_TONE: Record<string, Tone> = {
-  budget: "mint",
-  devis: "honey",
-  sign: "peri",
-  crm: "clay",
-  pilot: "slate",
-};
+/** Couleurs d'une app (catalogue @ra/apps) : face, tranche, encre. */
+export function appColors(app: RaApp): { face: string; edge: string; ink: string } {
+  return { face: app.accent.face, edge: app.accent.edge, ink: app.accent.ink };
+}
 
-const ICONS = { wallet: Wallet, "file-text": FileText, "pen-tool": PenTool, users: Users };
+const ICONS = {
+  wallet: Wallet,
+  "file-text": FileText,
+  "pen-tool": PenTool,
+  users: Users,
+  clock: Clock,
+  receipt: Receipt,
+  package: Package,
+  "folder-kanban": FolderKanban,
+  "life-buoy": LifeBuoy,
+  "calendar-range": CalendarRange,
+  "id-card": IdCard,
+  "shopping-cart": ShoppingCart,
+  "folder-open": FolderOpen,
+  workflow: Workflow,
+};
 
 export function AppIcon({
   app,
@@ -44,7 +59,7 @@ export function AppIcon({
   /** Posée sur une surface de sa propre couleur : fond blanc pour rester visible. */
   onTone?: boolean;
 }) {
-  const tone = TONES[APP_TONE[app.id] ?? "slate"];
+  const tone = appColors(app);
   const Icon = ICONS[app.icon as keyof typeof ICONS] ?? Wallet;
   return (
     <View

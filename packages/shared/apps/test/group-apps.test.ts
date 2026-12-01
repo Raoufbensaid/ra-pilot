@@ -8,7 +8,9 @@ describe("groupApps", () => {
     const groups = groupApps(RA_APPS, ["budget"]);
     expect(ids(groups.active)).toEqual(["budget"]);
     expect(ids(groups.available)).toEqual(["devis", "sign", "crm"]);
-    expect(ids(groups.soon)).toEqual([]);
+    expect(ids(groups.soon)).toEqual(
+      RA_APPS.filter((a) => a.status === "soon").map((a) => a.id),
+    );
   });
 
   it("propose d'activer une app disponible pas encore ouverte", () => {
@@ -20,6 +22,6 @@ describe("groupApps", () => {
   it("ignore une app inconnue et garde l'ordre du catalogue", () => {
     const groups = groupApps(RA_APPS, ["inconnue", "budget", "pilot"]);
     expect(ids(groups.active)).toEqual(["budget"]);
-    expect([...groups.active, ...groups.available, ...groups.soon]).toHaveLength(4);
+    expect([...groups.active, ...groups.available, ...groups.soon]).toHaveLength(14);
   });
 });

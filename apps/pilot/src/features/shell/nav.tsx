@@ -3,24 +3,14 @@
  * tiroir sur téléphone. Accueil, une entrée par app ouverte, Réglages.
  */
 import { groupApps, RA_APPS } from "@ra/apps";
-import {
-  BrandMark,
-  type Palette,
-  radius,
-  shadow,
-  space,
-  Text,
-  TONES,
-  textStyles,
-  useTheme,
-} from "@ra/ui";
+import { BrandMark, type Palette, radius, shadow, space, Text, textStyles, useTheme } from "@ra/ui";
 import { router, usePathname } from "expo-router";
 import { Home, Menu, Settings, X } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useMyApps } from "@/features/apps/api";
-import { APP_TONE } from "@/features/apps/app-cards";
+import { appColors } from "@/features/apps/app-cards";
 import { useDisplayName } from "@/features/apps/display-name";
 
 /** Largeur à partir de laquelle le menu reste ouvert à gauche. */
@@ -47,7 +37,7 @@ function useEntries(): { main: Entry[]; apps: Entry[]; settings: Entry } {
     apps: active.map((app) => ({
       href: `/apps/${app.id}`,
       label: app.name,
-      tone: TONES[APP_TONE[app.id] ?? "slate"],
+      tone: appColors(app),
     })),
     settings: { href: "/settings", label: t("nav.settings"), icon: "settings" },
   };

@@ -86,8 +86,13 @@ describe("export CSV", () => {
         ["=SOMME(A1)", 12.5],
       ],
     );
-    expect(csv).toBe(
-      '﻿Nom;Note\r\n"Dupont; Jean";"Il a dit ""oui"""\r\n"\'=SOMME(A1)";12.5\r\n',
-    );
+    expect(csv).toBe('﻿Nom;Note\r\n"Dupont; Jean";"Il a dit ""oui"""\r\n"\'=SOMME(A1)";12.5\r\n');
+  });
+
+  it("neutralise aussi les formules cachées derrière une tabulation, un retour ou un signe pleine largeur", () => {
+    for (const v of ["\t=1+1", "\r=1+1", " =1+1", "＝1+1", "＋1", "－1", "＠SUM(A1)"]) {
+      const line = toCsv(["x"], [[v]]).split("\r\n")[1] ?? "";
+      expect(line.startsWith(`"'`), JSON.stringify(v)).toBe(true);
+    }
   });
 });

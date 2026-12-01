@@ -42,7 +42,8 @@ export function formatMinutes(minutes: number, lang: Language): string {
   const abs = Math.abs(Math.round(minutes));
   const h = Math.floor(abs / 60);
   const m = abs % 60;
-  if (lang === "fr") return m === 0 ? `${sign}${h} h` : `${sign}${h} h ${String(m).padStart(2, "0")}`;
+  if (lang === "fr")
+    return m === 0 ? `${sign}${h} h` : `${sign}${h} h ${String(m).padStart(2, "0")}`;
   return `${sign}${h}h${String(m).padStart(2, "0")}`;
 }
 
@@ -125,7 +126,12 @@ export function toCsv(header: string[], rows: (string | number | null)[][]): str
   const cell = (v: string | number | null) => {
     if (v === null) return "";
     if (typeof v === "number") return String(v);
-    const safe = /^[=+\-@]/.test(v) ? `'${v}` : v;
+    // Formule possible même après des espaces ou caractères de contrôle, ou
+    // avec les signes pleine largeur (＝＋－＠) qu'Excel accepte aussi.
+    let i = 0;
+    while (i < v.length && (v.charCodeAt(i) < 32 || /\s/.test(v.charAt(i)))) i += 1;
+    const risky = i > 0 || /^[=+\-@＝＋－＠]/.test(v.slice(i));
+    const safe = risky ? `'${v}` : v;
     return /[;"\r\n]/.test(safe) || safe !== v ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   const lines = [header, ...rows].map((r) => r.map(cell).join(";"));

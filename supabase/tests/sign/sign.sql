@@ -8,10 +8,13 @@ values
   ('00000000-0000-4000-a000-00000000000b', 'b@test.local', 'authenticated', 'authenticated', now());
 
 -- Deux PDF déposés par A (comme le ferait l'app) et un par B.
-insert into storage.objects (bucket_id, name, owner_id) values
-  ('sign-documents', '00000000-0000-4000-a000-00000000000a/doc1.pdf', '00000000-0000-4000-a000-00000000000a'),
-  ('sign-documents', '00000000-0000-4000-a000-00000000000a/doc2.pdf', '00000000-0000-4000-a000-00000000000a'),
-  ('sign-documents', '00000000-0000-4000-a000-00000000000b/docb.pdf', '00000000-0000-4000-a000-00000000000b');
+insert into storage.objects (bucket_id, name, owner_id, metadata)
+select 'sign-documents', n, split_part(n, '/', 1),
+       '{"size":120000,"mimetype":"application/pdf","eTag":"\"e1t2a3g4\""}'::jsonb
+  from unnest(array['00000000-0000-4000-a000-00000000000a/doc1.pdf',
+                    '00000000-0000-4000-a000-00000000000a/doc2.pdf',
+                    '00000000-0000-4000-a000-00000000000a/doc3.pdf',
+                    '00000000-0000-4000-a000-00000000000b/docb.pdf']) n;
 
 create function pg_temp.expect_error(stmt text, code text) returns void
 language plpgsql as $$
@@ -36,7 +39,7 @@ create function pg_temp.req(p_path text, p_expires date) returns jsonb language 
     'signer_name', 'Paul Martin', 'signer_email', 'paul@test.local',
     'file_path', p_path, 'file_name', 'contrat.pdf', 'file_size', 120000,
     'file_sha256', repeat('ab', 32),
-    'file_url', 'https://x.supabase.co/storage/v1/object/sign/sign-documents/' || p_path || '?token=t',
+    'file_url', 'https://ekhcgjbleslgkwxkplxu.supabase.co/storage/v1/object/sign/sign-documents/' || p_path || '?token=abc.DEF-123_x',
     'expires_on', p_expires)
 $$;
 grant execute on function pg_temp.req(text, date) to authenticated;
@@ -52,6 +55,25 @@ do $$ declare r jsonb := current_setting('t.r1')::jsonb; begin
   if (select status from sign.requests where id = (r ->> 'id')::uuid) <> 'sent' then
     raise exception '1 : demande en attente'; end if;
 end $$;
+-- Taille différente de celle du stockage, fichier déjà lié à une demande : refusés.
+select pg_temp.expect_error(format('select sign.create_request(%L)',
+  pg_temp.req('00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date + 14)
+    || '{"file_size":999}'), 'invalid_request');
+select pg_temp.expect_error(format('select sign.create_request(%L)',
+  pg_temp.req('00000000-0000-4000-a000-00000000000a/doc1.pdf', current_date + 14)), 'invalid_request');
+do $$ begin
+  if (select storage_etag from sign.requests where id = ((current_setting('t.r1')::jsonb) ->> 'id')::uuid)
+     <> 'e1t2a3g4' then raise exception '1 : eTag du stockage enregistré'; end if;
+end $$;
+-- Le PDF lié à une demande ne se supprime pas.
+do $$ begin
+  delete from storage.objects where name = '00000000-0000-4000-a000-00000000000a/doc1.pdf';
+exception when others then null;
+end $$;
+do $$ begin
+  if not exists (select 1 from storage.objects where name = '00000000-0000-4000-a000-00000000000a/doc1.pdf') then
+    raise exception '1 : le PDF lié reste'; end if;
+end $$;
 -- Fichier d'un autre compte, fichier absent, adresse de lecture étrangère, date passée.
 select pg_temp.expect_error(format('select sign.create_request(%L)',
   pg_temp.req('00000000-0000-4000-a000-00000000000b/docb.pdf', current_date + 14)), 'file_not_found');
@@ -60,6 +82,19 @@ select pg_temp.expect_error(format('select sign.create_request(%L)',
 select pg_temp.expect_error(format('select sign.create_request(%L)',
   pg_temp.req('00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date + 14)
     || '{"file_url":"https://evil.test/x.pdf"}'), 'invalid_request');
+-- Même chemin sur un autre projet Supabase, autre fichier, ou texte après le jeton : refusés.
+select pg_temp.expect_error(format('select sign.create_request(%L)',
+  pg_temp.req('00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date + 14)
+    || jsonb_build_object('file_url', 'https://autreprojet.supabase.co/storage/v1/object/sign/sign-documents/'
+       || '00000000-0000-4000-a000-00000000000a/doc2.pdf?token=t')), 'invalid_request');
+select pg_temp.expect_error(format('select sign.create_request(%L)',
+  pg_temp.req('00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date + 14)
+    || jsonb_build_object('file_url', 'https://ekhcgjbleslgkwxkplxu.supabase.co/storage/v1/object/sign/sign-documents/'
+       || '00000000-0000-4000-a000-00000000000a/doc1.pdf?token=t')), 'invalid_request');
+select pg_temp.expect_error(format('select sign.create_request(%L)',
+  pg_temp.req('00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date + 14)
+    || jsonb_build_object('file_url', 'https://ekhcgjbleslgkwxkplxu.supabase.co/storage/v1/object/sign/sign-documents/'
+       || '00000000-0000-4000-a000-00000000000a/doc2.pdf?token=t&redirect=https://evil.test')), 'invalid_request');
 select pg_temp.expect_error(format('select sign.create_request(%L)',
   pg_temp.req('00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date - 1)), 'invalid_request');
 select pg_temp.expect_error(format('select sign.create_request(%L)',
@@ -69,7 +104,8 @@ reset role;
 
 -- ── 2. Page de signature, sans compte ──
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select set_config('request.headers', '{"x-forwarded-for":"203.0.113.7, 10.0.0.1","user-agent":"Navigateur test"}', true);
+select set_config('request.headers',
+  '{"x-forwarded-for":"6.6.6.6, 203.0.113.7","cf-connecting-ip":"203.0.113.7","user-agent":"Navigateur test"}', true);
 set local role anon;
 do $$ declare v jsonb := sign.token_view_request((current_setting('t.r1')::jsonb) ->> 'token'); begin
   if v ->> 'state' <> 'sent' or v ->> 'title' <> 'Contrat de prestation'
@@ -110,7 +146,7 @@ select set_config('t.r2', sign.create_request(pg_temp.req(
   '00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date + 2))::text, true);
 -- Nouveau lien : l'ancien ne marche plus.
 select set_config('t.tok2', sign.renew_link(((current_setting('t.r2')::jsonb) ->> 'id')::uuid,
-  'https://x.supabase.co/storage/v1/object/sign/sign-documents/00000000-0000-4000-a000-00000000000a/doc2.pdf?token=u',
+  'https://ekhcgjbleslgkwxkplxu.supabase.co/storage/v1/object/sign/sign-documents/00000000-0000-4000-a000-00000000000a/doc2.pdf?token=u2',
   current_date + 2), true);
 do $$ begin
   if sign.token_view_request((current_setting('t.r2')::jsonb) ->> 'token') ->> 'state' <> 'invalid' then
@@ -150,7 +186,7 @@ end $$;
 
 -- ── 5. Passerelle Ra Pilot ──
 select set_config('t.r3', sign.create_request(pg_temp.req(
-  '00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date + 1))::text, true);
+  '00000000-0000-4000-a000-00000000000a/doc3.pdf', current_date + 1))::text, true);
 do $$ declare d jsonb := sign.pilot_dashboard(); begin
   if (d ->> 'action_count')::int <> 1 or d -> 'actions' -> 0 ->> 'kind' <> 'signature_to_follow_up'
      or d -> 'actions' -> 0 ->> 'signer_name' <> 'Paul Martin' then
@@ -175,7 +211,7 @@ select pg_temp.login('a');
 set local role authenticated;
 do $$ begin
   if sign.delete_request(((current_setting('t.r3')::jsonb) ->> 'id')::uuid)
-     <> '00000000-0000-4000-a000-00000000000a/doc2.pdf' then
+     <> '00000000-0000-4000-a000-00000000000a/doc3.pdf' then
     raise exception '6 : chemin du fichier rendu'; end if;
 end $$;
 reset role;

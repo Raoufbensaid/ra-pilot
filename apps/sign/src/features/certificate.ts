@@ -12,6 +12,7 @@ export interface CertificateData {
   fileName: string;
   fileSize: number;
   fileSha256: string;
+  storageEtag: string;
   senderName: string;
   sentAt: string;
   signedName: string;
@@ -67,6 +68,7 @@ ${row(t("cert.document"), d.title)}
 ${row(t("cert.file"), d.fileName)}
 ${row(t("cert.size"), formatBytes(d.fileSize, language))}
 ${row(t("cert.hash"), d.fileSha256)}
+${d.storageEtag ? row(t("cert.etag"), d.storageEtag) : ""}
 ${row(t("cert.sender"), d.senderName)}
 ${row(t("cert.sentAt"), dateTime(d.sentAt))}
 ${row(t("cert.signer"), d.signedName)}

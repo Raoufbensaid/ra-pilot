@@ -22,10 +22,6 @@ create policy "sign-documents: dépôt dans son dossier" on storage.objects
 for insert to authenticated
 with check (bucket_id = 'sign-documents' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
-create policy "sign-documents: suppression par le propriétaire" on storage.objects
-for delete to authenticated
-using (bucket_id = 'sign-documents' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
 -- ── 2. Tables ────────────────────────────────────────────────────────────
 create table sign.requests (
   id uuid primary key default gen_random_uuid(),
@@ -35,10 +31,12 @@ create table sign.requests (
   sender_name text not null check (char_length(btrim(sender_name)) between 1 and 200),
   signer_name text not null check (char_length(btrim(signer_name)) between 1 and 200),
   signer_email text not null default '' check (char_length(signer_email) <= 200),
-  file_path text not null check (char_length(file_path) <= 500),
+  file_path text not null unique check (char_length(file_path) <= 500),
   file_name text not null check (char_length(file_name) between 1 and 255),
   file_size integer not null check (file_size between 1 and 10485760),
+  -- SHA-256 calculé par le navigateur de l'expéditeur ; eTag calculé par le stockage.
   file_sha256 text not null check (file_sha256 ~ '^[0-9a-f]{64}$'),
+  storage_etag text not null default '' check (char_length(storage_etag) <= 200),
   file_url text not null check (char_length(file_url) <= 4000),
   status text not null default 'sent' check (status in ('sent', 'signed', 'declined', 'canceled')),
   sent_at timestamptz not null default now(),
@@ -60,6 +58,15 @@ create table sign.request_links (
   token_hash bytea not null unique,
   created_at timestamptz not null default now()
 );
+
+-- Un PDF lié à une demande ne se supprime pas (ni ne se remplace) : le document
+-- lu par la personne qui signe reste celui dont l'empreinte est enregistrée.
+-- Après sign.delete_request, il n'est plus lié et l'app peut le retirer.
+create policy "sign-documents: suppression par le propriétaire" on storage.objects
+for delete to authenticated
+using (bucket_id = 'sign-documents'
+       and (storage.foldername(name))[1] = (select auth.uid())::text
+       and not exists (select 1 from sign.requests r where r.file_path = name));
 
 -- Lecture seule pour les clients de l'API, chacun ses demandes.
 revoke insert, update, delete, truncate on all tables in schema sign from anon, authenticated;
@@ -89,15 +96,24 @@ begin
 end;
 $$;
 
--- Lien de lecture du PDF : seulement une adresse de lecture signée du bucket.
+-- Lien de lecture du PDF : exactement l'adresse de lecture signée de CE fichier,
+-- sur le stockage de CE projet, suivie seulement de son jeton. Un autre hôte ou
+-- un autre fichier ferait lire à la personne un document autre que celui dont
+-- l'empreinte est enregistrée.
 create function sign.valid_file_url(p_url text, p_path text)
 returns boolean
 language sql
 immutable
 set search_path = ''
 as $$
-  select p_url ~ '^https://[a-z0-9.-]+/storage/v1/object/sign/sign-documents/'
-         and position('/sign-documents/' || p_path || '?' in p_url) > 0
+  with expected as (
+    select 'https://ekhcgjbleslgkwxkplxu.supabase.co/storage/v1/object/sign/sign-documents/'
+           || coalesce(p_path, '') || '?token=' as prefix
+  )
+  select coalesce(p_path, '') <> ''
+         and starts_with(coalesce(p_url, ''), prefix)
+         and substr(p_url, char_length(prefix) + 1) ~ '^[A-Za-z0-9._-]+$'
+    from expected
 $$;
 
 create function sign.new_link(p_request uuid)
@@ -140,13 +156,26 @@ declare
   v_path text := coalesce(p ->> 'file_path', '');
   v_url text := coalesce(p ->> 'file_url', '');
   v_expires date;
+  v_meta jsonb;
+  v_size bigint;
   v_id uuid;
 begin
   if v_user is null then raise exception 'forbidden'; end if;
   -- Le PDF doit être déjà déposé, dans le dossier de la personne connectée.
-  if split_part(v_path, '/', 1) <> v_user::text or not exists (
-       select 1 from storage.objects o where o.bucket_id = 'sign-documents' and o.name = v_path) then
+  select o.metadata into v_meta from storage.objects o
+   where o.bucket_id = 'sign-documents' and o.name = v_path;
+  if split_part(v_path, '/', 1) <> v_user::text or not found then
     raise exception 'file_not_found';
+  end if;
+  -- Taille et type tels que le stockage les a reçus.
+  begin
+    v_size := (v_meta ->> 'size')::bigint;
+  exception when others then
+    v_size := null;
+  end;
+  if v_size is null or v_size <> (p ->> 'file_size')::bigint
+     or coalesce(v_meta ->> 'mimetype', '') <> 'application/pdf' then
+    raise exception 'invalid_request';
   end if;
   begin
     v_expires := (p ->> 'expires_on')::date;
@@ -159,14 +188,16 @@ begin
   end if;
   begin
     insert into sign.requests (user_id, title, message, sender_name, signer_name, signer_email,
-                               file_path, file_name, file_size, file_sha256, file_url, expires_on)
+                               file_path, file_name, file_size, file_sha256, storage_etag,
+                               file_url, expires_on)
     values (v_user, btrim(coalesce(p ->> 'title', '')), coalesce(p ->> 'message', ''),
             btrim(coalesce(p ->> 'sender_name', '')), btrim(coalesce(p ->> 'signer_name', '')),
             btrim(coalesce(p ->> 'signer_email', '')), v_path, coalesce(p ->> 'file_name', ''),
-            (p ->> 'file_size')::integer, lower(coalesce(p ->> 'file_sha256', '')), v_url, v_expires)
+            v_size, lower(coalesce(p ->> 'file_sha256', '')),
+            left(btrim(coalesce(v_meta ->> 'eTag', ''), '"'), 200), v_url, v_expires)
     returning id into v_id;
   exception when check_violation or not_null_violation or invalid_text_representation
-                 or numeric_value_out_of_range then
+                 or numeric_value_out_of_range or unique_violation then
     raise exception 'invalid_request';
   end;
   return jsonb_build_object('id', v_id, 'token', sign.new_link(v_id));
@@ -243,7 +274,7 @@ begin
   return jsonb_build_object(
     'state', v_state, 'title', v.title, 'message', v.message, 'sender_name', v.sender_name,
     'signer_name', v.signer_name, 'file_name', v.file_name, 'file_size', v.file_size,
-    'file_sha256', v.file_sha256,
+    'file_sha256', v.file_sha256, 'storage_etag', v.storage_etag,
     'file_url', case when v_state in ('sent', 'signed') then v.file_url end,
     'sent_at', v.sent_at, 'expires_on', v.expires_on,
     'signed_at', v.signed_at, 'signed_name', v.signed_name, 'signature_path', v.signature_path,
@@ -252,6 +283,9 @@ end;
 $$;
 
 -- Adresse IP et navigateur de la personne qui répond (en-têtes de la requête).
+-- L'adresse vient d'abord de cf-connecting-ip (posé par Cloudflare, devant
+-- l'API), puis x-real-ip ; x-forwarded-for, que le navigateur peut remplir,
+-- ne sert qu'en dernier recours. Le navigateur (user-agent) est déclaratif.
 create function sign.request_trace()
 returns jsonb
 language plpgsql
@@ -267,7 +301,10 @@ begin
     v_headers := null;
   end;
   return jsonb_build_object(
-    'ip', left(btrim(split_part(coalesce(v_headers ->> 'x-forwarded-for', ''), ',', 1)), 100),
+    'ip', left(btrim(coalesce(
+            nullif(v_headers ->> 'cf-connecting-ip', ''),
+            nullif(v_headers ->> 'x-real-ip', ''),
+            split_part(coalesce(v_headers ->> 'x-forwarded-for', ''), ',', 1))), 100),
     'agent', left(coalesce(v_headers ->> 'user-agent', ''), 500));
 end;
 $$;

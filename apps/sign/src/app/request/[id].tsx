@@ -68,6 +68,7 @@ export default function RequestScreen() {
         fileName: x.fileName,
         fileSize: x.fileSize,
         fileSha256: x.fileSha256,
+        storageEtag: x.storageEtag,
         senderName: x.senderName,
         sentAt: x.sentAt,
         signedName: x.signedName,

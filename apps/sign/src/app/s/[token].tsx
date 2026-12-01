@@ -28,6 +28,7 @@ interface PublicRequest {
   file_name: string;
   file_size: number;
   file_sha256: string;
+  storage_etag: string;
   file_url: string | null;
   sent_at: string;
   expires_on: string;
@@ -174,6 +175,7 @@ export default function SignPage() {
                   fileName: req.file_name,
                   fileSize: req.file_size,
                   fileSha256: req.file_sha256,
+                  storageEtag: req.storage_etag,
                   senderName: req.sender_name,
                   sentAt: req.sent_at,
                   signedName: req.signed_name ?? "",

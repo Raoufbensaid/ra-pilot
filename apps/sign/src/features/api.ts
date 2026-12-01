@@ -29,6 +29,7 @@ export interface SignRequest {
   fileName: string;
   fileSize: number;
   fileSha256: string;
+  storageEtag: string;
   status: RequestStatus;
   sentAt: string;
   expiresOn: string;
@@ -53,6 +54,7 @@ interface Row {
   file_name: string;
   file_size: number;
   file_sha256: string;
+  storage_etag: string;
   status: RequestStatus;
   sent_at: string;
   expires_on: string;
@@ -78,6 +80,7 @@ function toRequest(r: Row): SignRequest {
     fileName: r.file_name,
     fileSize: r.file_size,
     fileSha256: r.file_sha256,
+    storageEtag: r.storage_etag,
     status: r.status,
     sentAt: r.sent_at,
     expiresOn: r.expires_on,

@@ -24,6 +24,8 @@ export interface RaApp {
   /** Schéma des liens de l'app mobile. */
   scheme: string;
   status: "available" | "soon";
+  /** Action rapide proposée par le portail : page de l'app (sans son préfixe) et libellé. */
+  quickAction: { path: string; label: { fr: string; en: string } } | null;
 }
 
 export const RA_APPS: readonly RaApp[] = [
@@ -35,6 +37,7 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#2A2F3D", edge: "#141822", ink: "#FFFFFF", text: "#2A2F3D" },
     webPath: "/",
     scheme: "rapilot",
+    quickAction: null,
     status: "available",
   },
   {
@@ -45,6 +48,7 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#BDEBDC", edge: "#86D3BA", ink: "#0B6B52", text: "#0B6B52" },
     webPath: "/budget",
     scheme: "rabudget",
+    quickAction: { path: "/", label: { fr: "Ajouter une dépense", en: "Add an expense" } },
     status: "available",
   },
   {
@@ -58,6 +62,7 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#FFE3A3", edge: "#F2C766", ink: "#7A5200", text: "#7A5200" },
     webPath: "/devis",
     scheme: "radevis",
+    quickAction: { path: "/quote/edit", label: { fr: "Nouveau devis", en: "New quote" } },
     status: "available",
   },
   {
@@ -68,6 +73,7 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#B4C3FF", edge: "#8EA2F0", ink: "#2F47C4", text: "#2F47C4" },
     webPath: "/sign",
     scheme: "rasign",
+    quickAction: { path: "/request/new", label: { fr: "Faire signer", en: "Get it signed" } },
     status: "available",
   },
   {
@@ -81,6 +87,7 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#FFB59C", edge: "#EE9478", ink: "#A63A12", text: "#A63A12" },
     webPath: "/crm",
     scheme: "racrm",
+    quickAction: { path: "/contact/edit", label: { fr: "Nouveau contact", en: "New contact" } },
     status: "available",
   },
 ];
@@ -109,4 +116,9 @@ export function groupApps(apps: readonly RaApp[], activated: readonly string[]):
     else groups.available.push(app);
   }
   return groups;
+}
+
+/** Apps qui proposent une action rapide, dans l'ordre donné. */
+export function quickActions(apps: readonly RaApp[]): RaApp[] {
+  return apps.filter((app) => app.quickAction !== null);
 }

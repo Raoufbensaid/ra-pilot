@@ -50,6 +50,9 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
   (lecture assistée des tickets, barème km, plafonds, comptes), app `apps/expense` (notes, dépenses + photo +
   OCR gratuit sur le web, validations, remboursement, tableau de bord, export comptable, politique).
   Passerelle Ra Budget : `expense.my_reimbursements()`. OCR non branché dans l'app native (saisie manuelle).
+- [x] **Ra Stock** : `20261205150000_stock.sql` (+ `achats.suppliers`), `supabase/tests/stock/stock.sql`, app `apps/stock`
+  (tableau de bord, produits + scan douchette / appareil photo, mouvements, inventaires, sortie depuis un devis
+  accepté de Ra Devis).
 - [ ] Restent : Stock, Achats, Project, Support, Docs, Flow, Ra Analytics dans Ra Pilot.
 
 ## Vérifier un écran sans tables

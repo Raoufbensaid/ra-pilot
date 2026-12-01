@@ -129,8 +129,8 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#EAD9C0", edge: "#D2B993", ink: "#5E3F14", text: "#5E3F14" },
     webPath: "/stock",
     scheme: "rastock",
-    status: "soon",
-    quickAction: null,
+    status: "available",
+    quickAction: { path: "/movements", label: { fr: "Nouveau mouvement", en: "New movement" } },
   },
   {
     id: "project",

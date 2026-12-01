@@ -101,6 +101,15 @@ export const SITE_APPS = [
     ink: "#3F5708",
     icon: "receipt",
   },
+  {
+    id: "stock",
+    dir: "apps/stock",
+    path: "stock",
+    name: "Ra Stock",
+    face: "#EAD9C0",
+    ink: "#5E3F14",
+    icon: "package",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

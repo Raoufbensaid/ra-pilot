@@ -96,6 +96,17 @@ begin
 end;
 $$;
 
+-- Chemin d'un PDF : « <id du compte>/<nom>.pdf », sans caractère qui ait un sens
+-- dans une adresse web (ni « ? », ni « & », ni « % », ni « / » en plus).
+create function sign.valid_file_path(p_path text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(p_path, '') ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{1,100}\.pdf$'
+$$;
+
 -- Lien de lecture du PDF : exactement l'adresse de lecture signée de CE fichier,
 -- sur le stockage de CE projet, suivie seulement de son jeton. Un autre hôte ou
 -- un autre fichier ferait lire à la personne un document autre que celui dont
@@ -110,7 +121,7 @@ as $$
     select 'https://ekhcgjbleslgkwxkplxu.supabase.co/storage/v1/object/sign/sign-documents/'
            || coalesce(p_path, '') || '?token=' as prefix
   )
-  select coalesce(p_path, '') <> ''
+  select sign.valid_file_path(p_path)
          and starts_with(coalesce(p_url, ''), prefix)
          and substr(p_url, char_length(prefix) + 1) ~ '^[A-Za-z0-9._-]+$'
     from expected
@@ -162,8 +173,12 @@ declare
 begin
   if v_user is null then raise exception 'forbidden'; end if;
   -- Le PDF doit être déjà déposé, dans le dossier de la personne connectée.
+  -- Verrou partagé : une suppression lancée en même temps attend la fin de la
+  -- création, puis voit la demande et se trouve refusée.
+  if not sign.valid_file_path(v_path) then raise exception 'file_not_found'; end if;
   select o.metadata into v_meta from storage.objects o
-   where o.bucket_id = 'sign-documents' and o.name = v_path;
+   where o.bucket_id = 'sign-documents' and o.name = v_path
+   for share;
   if split_part(v_path, '/', 1) <> v_user::text or not found then
     raise exception 'file_not_found';
   end if;

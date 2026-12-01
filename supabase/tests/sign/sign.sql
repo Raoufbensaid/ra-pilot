@@ -55,6 +55,14 @@ do $$ declare r jsonb := current_setting('t.r1')::jsonb; begin
   if (select status from sign.requests where id = (r ->> 'id')::uuid) <> 'sent' then
     raise exception '1 : demande en attente'; end if;
 end $$;
+-- Chemin avec des caractères d'adresse web : refusé.
+reset role;
+insert into storage.objects (bucket_id, name, owner_id, metadata)
+values ('sign-documents', '00000000-0000-4000-a000-00000000000a/x.pdf?token=a&b', '00000000-0000-4000-a000-00000000000a',
+        '{"size":120000,"mimetype":"application/pdf"}');
+set local role authenticated;
+select pg_temp.expect_error(format('select sign.create_request(%L)',
+  pg_temp.req('00000000-0000-4000-a000-00000000000a/x.pdf?token=a&b', current_date + 14)), 'file_not_found');
 -- Taille différente de celle du stockage, fichier déjà lié à une demande : refusés.
 select pg_temp.expect_error(format('select sign.create_request(%L)',
   pg_temp.req('00000000-0000-4000-a000-00000000000a/doc2.pdf', current_date + 14)

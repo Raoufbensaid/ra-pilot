@@ -6,7 +6,14 @@
 
 export const LEAVE_KINDS = ["paid", "rtt", "sick", "unpaid", "family", "other"] as const;
 export type LeaveKind = (typeof LEAVE_KINDS)[number];
-export const CONTRACT_KINDS = ["cdi", "cdd", "interim", "apprentice", "intern", "freelance"] as const;
+export const CONTRACT_KINDS = [
+  "cdi",
+  "cdd",
+  "interim",
+  "apprentice",
+  "intern",
+  "freelance",
+] as const;
 export type ContractKind = (typeof CONTRACT_KINDS)[number];
 export const EMPLOYEE_STATUSES = ["onboarding", "active", "leaving", "left"] as const;
 export type EmployeeStatus = (typeof EMPLOYEE_STATUSES)[number];

@@ -83,6 +83,15 @@ export const SITE_APPS = [
     ink: "#93204F",
     icon: "calendar-range",
   },
+  {
+    id: "rh",
+    dir: "apps/rh",
+    path: "rh",
+    name: "Ra RH",
+    face: "#C9D3E6",
+    ink: "#2E3F66",
+    icon: "id-card",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

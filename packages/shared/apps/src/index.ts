@@ -185,8 +185,8 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#C9D3E6", edge: "#A2B1CF", ink: "#2E3F66", text: "#2E3F66" },
     webPath: "/rh",
     scheme: "rarh",
-    status: "soon",
-    quickAction: null,
+    status: "available",
+    quickAction: { path: "/leave", label: { fr: "Demander un congé", en: "Request leave" } },
   },
   {
     id: "achats",

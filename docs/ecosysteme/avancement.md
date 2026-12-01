@@ -43,8 +43,9 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
 - [x] **Ra Planning** : `20261205120000_planning.sql`, `supabase/tests/planning/planning.sql`, `@ra/planning-core`,
   app `apps/planning` (grille semaine / agenda jour-mois, éditeur de créneau, publication, copie de semaine,
   Mon planning + échanges + indisponibilités, Prévu / réalisé avec Ra Time).
-- [ ] **Ra RH** (en cours) : `@ra/rh-core` testé (6 tests) ; migration `20261205130000_rh.sql` écrite mais
-  **pas encore testée** (écrire `supabase/tests/rh/rh.sql`, ajouter rh à security.sql, répéter), puis l'app.
+- [x] **Ra RH** : `20261205130000_rh.sql`, `supabase/tests/rh/rh.sql`, `@ra/rh-core` (fériés, jours ouvrés),
+  app `apps/rh` (tableau de bord, collaborateurs, fiche complète, congés, mon dossier). Congés validés →
+  absences dans Ra Time (donc visibles dans Ra Planning).
 - [ ] Restent : Expense, Stock, Achats, Project, Support, Docs, Flow, Ra Analytics dans Ra Pilot.
 
 ## Vérifier un écran sans tables

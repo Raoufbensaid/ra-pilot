@@ -183,6 +183,9 @@ importers:
       '@ra/auth':
         specifier: workspace:*
         version: link:../../packages/shared/auth
+      '@ra/crm-core':
+        specifier: workspace:*
+        version: link:../../packages/crm/core
       '@ra/i18n':
         specifier: workspace:*
         version: link:../../packages/shared/i18n
@@ -522,6 +525,9 @@ importers:
       '@ra/i18n':
         specifier: workspace:*
         version: link:../../packages/shared/i18n
+      '@ra/sign-core':
+        specifier: workspace:*
+        version: link:../../packages/sign/core
       '@ra/ui':
         specifier: workspace:*
         version: link:../../packages/shared/ui
@@ -643,6 +649,8 @@ importers:
 
   packages/budget/team: {}
 
+  packages/crm/core: {}
+
   packages/devis/core: {}
 
   packages/shared/apps: {}
@@ -709,6 +717,8 @@ importers:
       react-native:
         specifier: '*'
         version: 0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0)
+
+  packages/sign/core: {}
 
 packages:
 

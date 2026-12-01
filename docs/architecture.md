@@ -13,7 +13,7 @@ Conception complète : [superpowers/specs/2026-11-28-ra-pilot-design.md](superpo
       +------------+---- @ra/ui, @ra/auth, @ra/i18n, @ra/apps ---+
                                    |
                     Supabase (un projet, un compte par personne)
-        schéma pilot  |  schéma budget  |  crm, devis, sign (vides)
+        schéma pilot  |  budget  |  devis  |  sign  |  crm
                                    |
                     fonction send-emails  ->  API Brevo
 ```
@@ -24,16 +24,19 @@ Conception complète : [superpowers/specs/2026-11-28-ra-pilot-design.md](superpo
 
 ## 2. Code
 
-| Dossier                     | Contenu                                                                                                                 |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `apps/pilot`                | Portail : accueil (apps activées avec résumé, apps à activer, apps à venir), Paramètres « Ra Racine »                   |
-| `apps/budget`               | Ra Budget : Ajouter, Bilan, Teams, Historique, Profil ; pages publiques `/t/<jeton>` et `/invite/<jeton>`               |
-| `apps/devis`, `sign`, `crm` | Coquilles générées par `tooling/scripts/new-app.mjs` : connexion, page « bientôt », activation, retour au portail       |
-| `packages/shared/ui`        | Charte : palette claire, une couleur par app, Space Grotesk, ombres « touche », composants (`Button`, `Card`, `Field`…) |
-| `packages/shared/auth`      | Client Supabase par schéma, `SessionProvider`, écran de connexion commun, `useActivateApp`                              |
-| `packages/shared/i18n`      | i18next, textes communs en français et en anglais                                                                       |
-| `packages/shared/apps`      | Catalogue des apps (nom, couleur, chemin web, schéma mobile, « disponible » ou « bientôt »), `groupApps`                |
-| `packages/budget/*`         | Logique pure de Ra Budget, sans réseau, testée : `core`, `parser`, `assistant`, `insights`, `team`                      |
+| Dossier                | Contenu                                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `apps/pilot`           | Portail : accueil (apps activées avec résumé, apps à activer, apps à venir), Paramètres « Ra Racine »                   |
+| `apps/budget`          | Ra Budget : Ajouter, Bilan, Teams, Historique, Profil ; pages publiques `/t/<jeton>` et `/invite/<jeton>`               |
+| `apps/devis`           | Ra Devis : devis, clients, entreprise ; page publique `/q/<jeton>`                                                      |
+| `apps/sign`            | Ra Sign : demandes de signature d'un PDF ; page publique de signature `/s/<jeton>`                                      |
+| `apps/crm`             | Ra CRM : Aujourd'hui (tâches), contacts avec journal, affaires (pipeline)                                               |
+| `packages/shared/ui`   | Charte : palette claire, une couleur par app, Space Grotesk, ombres « touche », composants (`Button`, `Card`, `Field`…) |
+| `packages/shared/auth` | Client Supabase par schéma, `SessionProvider`, écran de connexion commun, `useActivateApp`                              |
+| `packages/shared/i18n` | i18next, textes communs en français et en anglais                                                                       |
+| `packages/shared/apps` | Catalogue des apps (nom, couleur, chemin web, schéma mobile, « disponible » ou « bientôt »), `groupApps`                |
+| `packages/budget/*`    | Logique pure de Ra Budget, sans réseau, testée : `core`, `parser`, `assistant`, `insights`, `team`                      |
+| `packages/<app>/core`  | Logique pure de Ra Devis, Ra Sign et Ra CRM, testée                                                                     |
 
 Règle : les paquets `shared` ne connaissent aucune app en particulier ; une app ne dépend jamais du code d'une autre app.
 
@@ -43,13 +46,15 @@ Un seul projet Supabase (offre gratuite), avec **un schéma par app** :
 
 - **`pilot`** : `profiles` (pseudo, langue), `apps` (catalogue), `user_apps` (activation par compte) ; fonctions `my_apps()`, `activate_app(app)`, `set_display_name`.
 - **`budget`** : toutes les tables et fonctions de Ra Budget (dépenses, Teams, tickets, liens e-mail, file `email_outbox`, `audit_logs`…).
-- **`crm`, `devis`, `sign`** : créés vides.
+- **`devis`** : entreprise, clients, devis et leurs lignes, liens publics de réponse.
+- **`sign`** : demandes de signature et liens publics ; les PDF sont dans le bucket privé `sign-documents` (un dossier par compte).
+- **`crm`** : contacts, journal, tâches, affaires.
 
 Règles de sécurité :
 
 - RLS sur toutes les tables ; les clients ne font que lire.
 - Toutes les écritures passent par des fonctions `security definer` avec `search_path = ''`, qui vérifient les droits.
-- **Une app ne lit jamais directement les tables d'une autre.** Elle passe par une passerelle nommée et autorisée une à une. Seule passerelle actuelle : `budget.pilot_summary()`, lue par le portail (dépenses du mois, invitations de Team en attente, notifications non lues).
+- **Une app ne lit jamais directement les tables d'une autre.** Elle passe par une passerelle nommée et autorisée une à une. Passerelles actuelles, toutes lues par le portail : `budget.pilot_summary()`, `budget.pilot_dashboard()`, `devis.pilot_dashboard()`, `sign.pilot_dashboard()` et `crm.pilot_dashboard()` ; chacune ne rend que les données de la personne connectée.
 - `supabase/tests/security.sql` fige la liste exacte des fonctions ouvertes, schéma par schéma : toute nouvelle ouverture doit y être ajoutée volontairement.
 - Une migration déjà envoyée ne se modifie jamais : on en ajoute une nouvelle.
 

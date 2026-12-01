@@ -19,9 +19,10 @@ Vue d'ensemble : [README.md](README.md). Architecture : [docs/architecture.md](d
 
 Monorepo pnpm + Turborepo, dépôt GitHub `Raoufbensaid/ra-pilot` (anciennement `ra-budget`), branche `main` ; une branche par chantier.
 
-- **Apps** (`apps/*`, Expo SDK 58, Expo Router, React Native Web) : `pilot` (portail), `budget`, puis les coquilles `devis`, `sign`, `crm`.
+- **Apps** (`apps/*`, Expo SDK 58, Expo Router, React Native Web) : `pilot` (portail), `budget`, `devis`, `sign`, `crm`.
 - **Paquets communs** (`packages/shared/*`) : `@ra/ui`, `@ra/auth`, `@ra/i18n`, `@ra/apps`.
 - **Logique de Ra Budget** (`packages/budget/*`) : `@ra/core`, `@ra/parser`, `@ra/assistant`, `@ra/insights`, `@ra/team`. Ces noms ne changent pas.
+- **Logique des autres apps** : `@ra/devis-core`, `@ra/sign-core`, `@ra/crm-core` (`packages/<app>/core`).
 - **Montants** : toujours en centimes entiers ; calculs financiers déterministes, sans IA.
 - **Textes** : `fr.ts` et `en.ts` avec les mêmes clés.
 - **Design** : charte du portfolio (thème clair seul, Space Grotesk, ombres « touche », bouton principal ardoise, une couleur par app : Pilot ardoise, Budget menthe, Devis miel, Sign pervenche, CRM argile). Les pastilles des catégories restent multicolores. Voir `docs/superpowers/specs/2026-11-29-charte-portfolio-design.md`. Utiliser `Text` et `TextInput` de `@ra/ui`, jamais ceux de React Native directement.
@@ -31,7 +32,7 @@ Monorepo pnpm + Turborepo, dépôt GitHub `Raoufbensaid/ra-pilot` (anciennement 
 
 - **Projet** `ekhcgjbleslgkwxkplxu` (eu-west-1), un schéma par app : `pilot`, `budget`, `crm`, `devis`, `sign`.
 - **Écritures** uniquement par des fonctions `security definer` (`search_path = ''`) avec erreurs codées ; tables en lecture seule protégées par la RLS ; `audit_logs` en ajout seul.
-- **Passerelles entre apps** : seulement `budget.pilot_summary()` pour l'instant.
+- **Passerelles entre apps** : `budget.pilot_summary()` et les `<app>.pilot_dashboard()` de budget, devis, sign et crm, toutes lues par le portail.
 - **Migrations** dans `supabase/migrations` : ne jamais modifier une migration déjà envoyée. Répéter d'abord avec `tooling/scripts/rehearse-migration.mjs`.
 - **Commandes** (toujours `--remote`) :
 
@@ -43,9 +44,9 @@ Monorepo pnpm + Turborepo, dépôt GitHub `Raoufbensaid/ra-pilot` (anciennement 
   pnpm exec supabase db query --remote --yes -f supabase/tests/security.sql
   ```
 
-- **Tests SQL** : `supabase/tests/security.sql`, `supabase/tests/pilot/*.sql`, `supabase/tests/budget/*.sql`. Transaction annulée, faux utilisateurs `@test.local`, variables de session avec un point (`s.t1`). `security.sql` fige la liste exacte des fonctions ouvertes : toute ouverture nouvelle s'y ajoute volontairement.
+- **Tests SQL** : `supabase/tests/security.sql` et `supabase/tests/<schéma>/*.sql` (pilot, budget, devis, sign, crm). Transaction annulée, faux utilisateurs `@test.local`, variables de session avec un point (`s.t1`). `security.sql` fige la liste exacte des fonctions ouvertes : toute ouverture nouvelle s'y ajoute volontairement.
 - **`config push`** touche aussi l'authentification et le stockage : lancer `supabase config diff` avant et garder les valeurs distantes.
-- **Stockage** : bucket privé `receipts`, un dossier par Team.
+- **Stockage** : buckets privés `receipts` (un dossier par Team) et `sign-documents` (PDF de Ra Sign, un dossier par compte).
 
 ## 4. E-mails
 

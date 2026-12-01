@@ -39,7 +39,11 @@ function RootNavigator() {
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       <Stack.Protected guard={session !== null}>
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(app)" />
+        <Stack.Screen name="contact/[id]" />
+        <Stack.Screen name="contact/edit" />
+        <Stack.Screen name="deal/edit" />
+        <Stack.Screen name="task/edit" />
       </Stack.Protected>
     </Stack>
   );

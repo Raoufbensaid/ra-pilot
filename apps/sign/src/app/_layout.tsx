@@ -40,7 +40,11 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={session !== null}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="request/new" />
+        <Stack.Screen name="request/[id]" />
       </Stack.Protected>
+      {/* Page publique : la personne signe sans compte. */}
+      <Stack.Screen name="s/[token]" />
     </Stack>
   );
 }

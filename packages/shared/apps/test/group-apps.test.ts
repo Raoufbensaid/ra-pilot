@@ -7,14 +7,14 @@ describe("groupApps", () => {
   it("range les apps : activées, à activer, bientôt (sans le portail)", () => {
     const groups = groupApps(RA_APPS, ["budget"]);
     expect(ids(groups.active)).toEqual(["budget"]);
-    expect(ids(groups.available)).toEqual(["devis"]);
-    expect(ids(groups.soon)).toEqual(["sign", "crm"]);
+    expect(ids(groups.available)).toEqual(["devis", "sign", "crm"]);
+    expect(ids(groups.soon)).toEqual([]);
   });
 
   it("propose d'activer une app disponible pas encore ouverte", () => {
     const groups = groupApps(RA_APPS, []);
     expect(ids(groups.active)).toEqual([]);
-    expect(ids(groups.available)).toEqual(["budget", "devis"]);
+    expect(ids(groups.available)).toEqual(["budget", "devis", "sign", "crm"]);
   });
 
   it("ignore une app inconnue et garde l'ordre du catalogue", () => {

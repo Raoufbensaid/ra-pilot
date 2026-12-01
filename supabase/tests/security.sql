@@ -43,6 +43,17 @@ select pg_temp.expect('authenticated peut appeler dans devis', pg_temp.opened('a
     'archive_client', 'delete_quote', 'duplicate_quote', 'pilot_dashboard', 'renew_link',
     'save_client', 'save_company', 'save_quote', 'send_quote', 'set_quote_status',
     'token_respond_quote', 'token_view_quote']);
+select pg_temp.expect('anon peut appeler dans crm', pg_temp.opened('anon', 'crm'), array[]::text[]);
+select pg_temp.expect('authenticated peut appeler dans crm', pg_temp.opened('authenticated', 'crm'),
+  array[
+    'add_activity', 'archive_contact', 'delete_activity', 'delete_deal', 'delete_task',
+    'pilot_dashboard', 'save_contact', 'save_deal', 'save_task', 'set_task_done']);
+select pg_temp.expect('anon peut appeler dans sign', pg_temp.opened('anon', 'sign'),
+  array['token_decline_request', 'token_sign_request', 'token_view_request']);
+select pg_temp.expect('authenticated peut appeler dans sign', pg_temp.opened('authenticated', 'sign'),
+  array[
+    'cancel_request', 'create_request', 'delete_request', 'pilot_dashboard', 'renew_link',
+    'token_decline_request', 'token_sign_request', 'token_view_request']);
 select pg_temp.expect('anon peut appeler dans pilot', pg_temp.opened('anon', 'pilot'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans pilot', pg_temp.opened('authenticated', 'pilot'),
   array['activate_app', 'my_apps', 'set_display_name']);
@@ -50,7 +61,7 @@ do $$
 declare
   s text;
 begin
-  foreach s in array array['public', 'crm', 'sign'] loop
+  foreach s in array array['public'] loop
     perform pg_temp.expect('anon peut appeler dans ' || s, pg_temp.opened('anon', s), array[]::text[]);
     perform pg_temp.expect('authenticated peut appeler dans ' || s,
                            pg_temp.opened('authenticated', s), array[]::text[]);

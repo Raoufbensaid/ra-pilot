@@ -9,15 +9,19 @@ import { useMyApps } from "@/features/apps/api";
 import { AppShortcuts, AvailableAppCard, SoonList } from "@/features/apps/app-cards";
 import { useDisplayName } from "@/features/apps/display-name";
 import { useDashboard } from "@/features/dashboard/api";
+import { useCrmDashboard } from "@/features/dashboard/crm";
 import { useDevisDashboard } from "@/features/dashboard/devis";
 import {
   CategoriesCard,
+  CrmKpis,
   DevisKpis,
   InsightCard,
   Kpis,
+  SignKpis,
   TodoCard,
   TrendCard,
 } from "@/features/dashboard/sections";
+import { useSignDashboard } from "@/features/dashboard/sign";
 import { language } from "@/i18n";
 import { backdrop } from "@/lib/backdrop";
 
@@ -49,9 +53,23 @@ export default function Home() {
   const hasBudget = groups.active.some((app) => app.id === "budget");
   const hasDevis = groups.active.some((app) => app.id === "devis");
   const dashboard = useDashboard(hasBudget);
+  const hasCrm = groups.active.some((app) => app.id === "crm");
+  const hasSign = groups.active.some((app) => app.id === "sign");
   const devis = useDevisDashboard(hasDevis);
+  const crm = useCrmDashboard(hasCrm);
+  const sign = useSignDashboard(hasSign);
   const data = dashboard.data;
-  const hasFigures = hasBudget || hasDevis;
+  const hasFigures = hasBudget || hasDevis || hasCrm || hasSign;
+  // « À traiter » attend la réponse de chaque app active, pour ne pas changer
+  // d'ordre en cours de route ; une app en panne n'empêche pas les autres.
+  const settled = (on: boolean, q: { data?: unknown; isError: boolean }) =>
+    !on || q.data !== undefined || q.isError;
+  const todoReady =
+    hasFigures &&
+    settled(hasBudget, dashboard) &&
+    settled(hasDevis, devis) &&
+    settled(hasCrm, crm) &&
+    settled(hasSign, sign);
 
   return (
     <SafeAreaView style={[s.safe, backdrop]}>
@@ -79,16 +97,20 @@ export default function Home() {
             </Text>
           </View>
 
-          {mine.isPending || dashboard.isLoading || devis.isLoading ? (
+          {mine.isPending ||
+          dashboard.isLoading ||
+          devis.isLoading ||
+          crm.isLoading ||
+          sign.isLoading ? (
             <ActivityIndicator color={c.accent} />
           ) : null}
           {mine.isError ? <Notice tone="error" text={t("home.loadError")} /> : null}
-          {dashboard.isError || devis.isError ? (
+          {dashboard.isError || devis.isError || crm.isError || sign.isError ? (
             <Notice tone="error" text={t("dashboard.loadError")} />
           ) : null}
 
-          {(hasBudget ? data : true) && (hasDevis ? devis.data : true) && hasFigures ? (
-            <TodoCard budget={data} devis={devis.data} />
+          {todoReady ? (
+            <TodoCard budget={data} devis={devis.data} crm={crm.data} sign={sign.data} />
           ) : null}
           {data ? (
             <>
@@ -101,6 +123,8 @@ export default function Home() {
             </>
           ) : null}
           {devis.data ? <DevisKpis data={devis.data} /> : null}
+          {crm.data ? <CrmKpis data={crm.data} /> : null}
+          {sign.data ? <SignKpis data={sign.data} /> : null}
 
           {mine.isSuccess && groups.active.length === 0 ? (
             <Text style={s.hint}>{t("home.noApp")}</Text>

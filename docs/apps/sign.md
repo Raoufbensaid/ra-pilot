@@ -1,21 +1,21 @@
 # Ra Sign
 
-- **Code** : `apps/sign` (`@ra/sign-app`), générée par `tooling/scripts/new-app.mjs`.
-- **Web** : https://ra-pilot.pages.dev/sign/
+- **Code** : `apps/sign` (`@ra/sign-app`), logique pure dans `packages/sign/core` (`@ra/sign-core`).
+- **Web** : https://ra-pilot.pages.dev/sign/ ; page de signature publique `/sign/s/<jeton>`.
 - **Couleur** : pervenche (#B4C3FF).
-- **Données** : schéma `sign`, créé vide.
-- **État** : coquille. L'app sert à faire signer des documents ; elle aura son propre cahier des charges.
+- **Données** : schéma `sign` (`requests`, `request_links`) et bucket privé `sign-documents` (PDF, 10 Mo, un dossier par compte), migration `20261203110000_sign.sql`, test `supabase/tests/sign/sign.sql`.
+- **Conception** : [../superpowers/specs/2026-12-01-ra-sign-crm-design.md](../superpowers/specs/2026-12-01-ra-sign-crm-design.md).
 
-## Ce que fait la coquille
+## Ce que fait l'app
 
-- connexion avec le compte Ra Pilot ;
-- activation de l'app pour le compte à l'ouverture ;
-- page « arrive bientôt » avec la description de l'app ;
-- bouton « Retour à Ra Pilot » et déconnexion.
+- **Nouvelle demande** : un PDF (envoyé depuis le navigateur), un titre, l'expéditeur, la personne qui signe, un message, une date limite. La demande part tout de suite avec un lien à transmettre.
+- **Page de signature** (sans compte) : lecture du PDF, case « J'ai lu le document et je l'accepte », nom écrit, signature dessinée ; ou refus avec un motif.
+- **Preuve** : nom, dessin, date et heure, adresse IP et navigateur, empreinte SHA-256 du PDF calculée à l'envoi ; **certificat de signature** imprimable.
+- **Suivi** : en attente, signé, refusé, annulé, expiré ; copier ou partager le lien, nouveau lien, annulation, suppression (avec le PDF).
+- **Ra Pilot** : `sign.pilot_dashboard()` donne les demandes à relancer et les chiffres de la section Ra Sign.
 
-## Pour la développer
+## Règles
 
-1. Écrire son cahier des charges et sa conception.
-2. Créer ses tables et fonctions dans le schéma `sign` par une nouvelle migration, avec RLS et fonctions `security definer`, et les ajouter à `supabase/tests/security.sql`.
-3. Passer son statut à `"available"` dans `@ra/apps`.
-4. Si le portail doit afficher un résumé, créer une passerelle `sign.pilot_summary()`.
+- Le lien de signature ne s'affiche qu'à sa création ; seule son empreinte est gardée en base.
+- La personne qui signe lit le PDF par un lien de lecture temporaire créé à l'envoi (valable jusqu'à 30 jours après la date limite).
+- Signature électronique simple : pas de certificat qualifié.

@@ -68,7 +68,7 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#B4C3FF", edge: "#8EA2F0", ink: "#2F47C4", text: "#2F47C4" },
     webPath: "/sign",
     scheme: "rasign",
-    status: "soon",
+    status: "available",
   },
   {
     id: "crm",
@@ -81,7 +81,7 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#FFB59C", edge: "#EE9478", ink: "#A63A12", text: "#A63A12" },
     webPath: "/crm",
     scheme: "racrm",
-    status: "soon",
+    status: "available",
   },
 ];
 

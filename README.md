@@ -6,9 +6,9 @@ Ra Pilot est un écosystème d'applications avec **un seul compte** : un portail
 | ------------- | --------------------------------------------------------- | ---------------------------------- | -------- |
 | **Ra Pilot**  | Portail : tes apps, leurs résumés, Paramètres (Ra Racine) | https://ra-pilot.pages.dev/        | En ligne |
 | **Ra Budget** | Dépenses personnelles et partagées (Teams)                | https://ra-pilot.pages.dev/budget/ | En ligne |
-| **Ra Devis**  | Devis                                                     | https://ra-pilot.pages.dev/devis/  | Bientôt  |
-| **Ra Sign**   | Signature de documents                                    | https://ra-pilot.pages.dev/sign/   | Bientôt  |
-| **Ra CRM**    | Suivi des clients                                         | https://ra-pilot.pages.dev/crm/    | Bientôt  |
+| **Ra Devis**  | Devis envoyés par lien, acceptés en ligne                 | https://ra-pilot.pages.dev/devis/  | En ligne |
+| **Ra Sign**   | Signature de documents PDF en ligne                       | https://ra-pilot.pages.dev/sign/   | En ligne |
+| **Ra CRM**    | Contacts, journal, tâches et affaires                     | https://ra-pilot.pages.dev/crm/    | En ligne |
 
 L'ancienne adresse https://ra-budget.pages.dev redirige vers Ra Pilot, liens des e-mails compris.
 

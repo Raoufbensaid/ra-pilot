@@ -5,11 +5,12 @@ const HEX = /^#[0-9A-F]{6}$/;
 const unique = (values: string[]) => new Set(values).size === values.length;
 
 describe("RA_APPS", () => {
-  it("contient le portail, Ra Budget et les apps à venir", () => {
+  it("contient le portail et ses quatre apps, toutes disponibles", () => {
     expect(RA_APPS.map((a) => a.id)).toEqual(["pilot", "budget", "devis", "sign", "crm"]);
     expect(findApp("budget")?.status).toBe("available");
     expect(findApp("devis")?.status).toBe("available");
-    expect(findApp("crm")?.status).toBe("soon");
+    expect(findApp("sign")?.status).toBe("available");
+    expect(findApp("crm")?.status).toBe("available");
   });
 
   it("donne à chaque app un identifiant, une adresse et un schéma uniques", () => {

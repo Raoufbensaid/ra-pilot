@@ -3,3 +3,5 @@ packages:
   - "packages/shared/*"
   - "packages/budget/*"
   - "packages/devis/*"
+  - "packages/crm/*"
+  - "packages/sign/*"

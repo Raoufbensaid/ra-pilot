@@ -16,7 +16,19 @@ export const en: typeof fr = {
     noApp: "You haven't opened any app yet. Activate one below.",
     loadError: "We couldn't load your apps. Check your connection.",
   },
+  nav: {
+    home: "Home",
+    myApps: "My apps",
+    settings: "Settings",
+    menu: "Open the menu",
+    close: "Close the menu",
+  },
   dashboard: {
+    seeDetail: "See details",
+    quickActions: "Quick actions",
+    budgetHero: "Ra Budget · spent this month",
+    noBudgetData: "No expenses yet.",
+    appLoading: "Loading…",
     kicker: "{{date}} · Overview",
     figures: "here are your numbers",
     loadError: "We couldn't load your numbers. Check your connection.",
@@ -77,7 +89,6 @@ export const en: typeof fr = {
     insight: "{{category}} +{{percent}}% compared with your 3-month average ({{average}}).",
     unclassified: "Unclassified",
     yourApps: "Your apps",
-    soonShort: "soon",
   },
   settings: {
     kicker: "02 · Ra Racine",

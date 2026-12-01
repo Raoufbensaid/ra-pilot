@@ -24,19 +24,19 @@ Conception complète : [superpowers/specs/2026-11-28-ra-pilot-design.md](superpo
 
 ## 2. Code
 
-| Dossier                | Contenu                                                                                                                 |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `apps/pilot`           | Portail : accueil (apps activées avec résumé, apps à activer, apps à venir), Paramètres « Ra Racine »                   |
-| `apps/budget`          | Ra Budget : Ajouter, Bilan, Teams, Historique, Profil ; pages publiques `/t/<jeton>` et `/invite/<jeton>`               |
-| `apps/devis`           | Ra Devis : devis, clients, entreprise ; page publique `/q/<jeton>`                                                      |
-| `apps/sign`            | Ra Sign : demandes de signature d'un PDF ; page publique de signature `/s/<jeton>`                                      |
-| `apps/crm`             | Ra CRM : Aujourd'hui (tâches), contacts avec journal, affaires (pipeline)                                               |
-| `packages/shared/ui`   | Charte : palette claire, une couleur par app, Space Grotesk, ombres « touche », composants (`Button`, `Card`, `Field`…) |
-| `packages/shared/auth` | Client Supabase par schéma, `SessionProvider`, écran de connexion commun, `useActivateApp`                              |
-| `packages/shared/i18n` | i18next, textes communs en français et en anglais                                                                       |
-| `packages/shared/apps` | Catalogue des apps (nom, couleur, chemin web, schéma mobile, « disponible » ou « bientôt »), `groupApps`                |
-| `packages/budget/*`    | Logique pure de Ra Budget, sans réseau, testée : `core`, `parser`, `assistant`, `insights`, `team`                      |
-| `packages/<app>/core`  | Logique pure de Ra Devis, Ra Sign et Ra CRM, testée                                                                     |
+| Dossier                | Contenu                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `apps/pilot`           | Portail : menu à gauche, accueil (actions rapides, Budget, À traiter, tuiles), une page par app, Paramètres « Ra Racine » |
+| `apps/budget`          | Ra Budget : Ajouter, Bilan, Teams, Historique, Profil ; pages publiques `/t/<jeton>` et `/invite/<jeton>`                 |
+| `apps/devis`           | Ra Devis : devis, clients, entreprise ; page publique `/q/<jeton>`                                                        |
+| `apps/sign`            | Ra Sign : demandes de signature d'un PDF ; page publique de signature `/s/<jeton>`                                        |
+| `apps/crm`             | Ra CRM : Aujourd'hui (tâches), contacts avec journal, affaires (pipeline)                                                 |
+| `packages/shared/ui`   | Charte : palette claire, une couleur par app, Space Grotesk, ombres « touche », composants (`Button`, `Card`, `Field`…)   |
+| `packages/shared/auth` | Client Supabase par schéma, `SessionProvider`, écran de connexion commun, `useActivateApp`                                |
+| `packages/shared/i18n` | i18next, textes communs en français et en anglais                                                                         |
+| `packages/shared/apps` | Catalogue des apps (nom, couleur, chemin web, schéma mobile, « disponible » ou « bientôt »), `groupApps`                  |
+| `packages/budget/*`    | Logique pure de Ra Budget, sans réseau, testée : `core`, `parser`, `assistant`, `insights`, `team`                        |
+| `packages/<app>/core`  | Logique pure de Ra Devis, Ra Sign et Ra CRM, testée                                                                       |
 
 Règle : les paquets `shared` ne connaissent aucune app en particulier ; une app ne dépend jamais du code d'une autre app.
 

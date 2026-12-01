@@ -17,7 +17,7 @@ import {
 import type { TFunction } from "i18next";
 import { ChevronRight, Lightbulb } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
 import { language } from "@/i18n";
 import { formatCents } from "@/lib/format";
@@ -73,7 +73,9 @@ export function TodoCard({
   devis,
   crm,
   sign,
+  style,
 }: {
+  style?: StyleProp<ViewStyle>;
   budget: Dashboard | undefined;
   devis: DevisDashboard | undefined;
   crm: CrmDashboard | undefined;
@@ -127,7 +129,7 @@ export function TodoCard({
   const shown = items.slice(0, TODO_MAX);
   const more = total - shown.length;
   return (
-    <Card>
+    <Card style={style}>
       <View style={s.between}>
         <Text style={s.cardTitle}>{t("dashboard.todo")}</Text>
         {total > 0 ? (
@@ -551,7 +553,7 @@ const styles = (c: Palette) =>
     delta: { ...textStyles.meta },
     track: { height: 6, borderRadius: 3, backgroundColor: c.background, overflow: "hidden" },
     fill: { height: 6, borderRadius: 3 },
-    half: { flexGrow: 1, flexBasis: 260 },
+    half: { flexGrow: 1, flexShrink: 1, flexBasis: 260, minWidth: 0 },
     catRow: { gap: 4 },
     catName: { flexDirection: "row", alignItems: "center", gap: space.sm },
     amount: { ...textStyles.body, color: c.text, fontVariant: ["tabular-nums"] },

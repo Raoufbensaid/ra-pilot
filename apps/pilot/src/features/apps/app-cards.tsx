@@ -1,6 +1,6 @@
 /**
- * Cartes d'apps du portail : raccourcis vers les apps ouvertes et à venir,
- * carte d'une app à activer, liste des apps prévues.
+ * Cartes d'apps du portail : icône d'une app, carte d'une app à activer,
+ * liste des apps prévues.
  */
 import type { RaApp } from "@ra/apps";
 import {
@@ -8,8 +8,6 @@ import {
   Card,
   type Palette,
   radius,
-  shadow,
-  slab,
   space,
   Text,
   TONES,
@@ -19,12 +17,12 @@ import {
 } from "@ra/ui";
 import { FileText, PenTool, Users, Wallet } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
-import { openApp, useActivateAndOpen } from "./api";
+import { useActivateAndOpen } from "./api";
 
 /** Famille de couleur de chaque app dans la charte. */
-const APP_TONE: Record<string, Tone> = {
+export const APP_TONE: Record<string, Tone> = {
   budget: "mint",
   devis: "honey",
   sign: "peri",
@@ -34,7 +32,7 @@ const APP_TONE: Record<string, Tone> = {
 
 const ICONS = { wallet: Wallet, "file-text": FileText, "pen-tool": PenTool, users: Users };
 
-function AppIcon({
+export function AppIcon({
   app,
   size = 36,
   onTone = false,
@@ -72,46 +70,6 @@ function Header({ app }: { app: RaApp }) {
         <Text style={s.name}>{app.name}</Text>
         <Text style={s.tagline}>{app.tagline[language]}</Text>
       </View>
-    </View>
-  );
-}
-
-/** Raccourcis vers les apps : celles ouvertes (à leur couleur) puis celles à venir. */
-export function AppShortcuts({ active, soon }: { active: RaApp[]; soon: RaApp[] }) {
-  const { t } = useTranslation();
-  const c = useTheme();
-  const s = styles(c);
-  return (
-    <View style={s.shortcuts}>
-      {active.map((app) => {
-        const tone = TONES[APP_TONE[app.id] ?? "slate"];
-        return (
-          <Pressable
-            key={app.id}
-            accessibilityRole="button"
-            accessibilityLabel={t("home.open", { name: app.name })}
-            onPress={() => void openApp(app)}
-            style={({ pressed }) => [
-              s.shortcut,
-              { backgroundColor: tone.face, boxShadow: slab(tone.edge, 3) },
-              pressed && { transform: [{ translateY: 2 }] },
-            ]}
-          >
-            <AppIcon app={app} size={34} onTone />
-            <Text style={[s.name, { color: tone.ink }]}>{app.name.replace(/^Ra /, "")}</Text>
-          </Pressable>
-        );
-      })}
-      {soon.map((app) => (
-        <View
-          key={app.id}
-          style={[s.shortcut, { backgroundColor: c.surface, boxShadow: shadow.blockLow }]}
-        >
-          <AppIcon app={app} size={34} />
-          <Text style={[s.name, { color: c.textSecondary }]}>{app.name.replace(/^Ra /, "")}</Text>
-          <Text style={s.soonTag}>{t("dashboard.soonShort")}</Text>
-        </View>
-      ))}
     </View>
   );
 }
@@ -181,14 +139,4 @@ const styles = (c: Palette) =>
     planned: { backgroundColor: c.background, color: c.textSecondary },
     list: { paddingVertical: space.xs, gap: 0 },
     soonName: { flexDirection: "row", alignItems: "center", gap: space.sm },
-    shortcuts: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-    shortcut: {
-      flexGrow: 1,
-      flexBasis: 110,
-      alignItems: "center",
-      gap: 6,
-      paddingVertical: space.md,
-      borderRadius: radius.md,
-    },
-    soonTag: { ...textStyles.meta, fontSize: 12, color: c.textFaint },
   });

@@ -1,17 +1,8 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { findApp, quickActions, RA_APPS } from "../src";
 
-const ROOT = join(import.meta.dirname, "../../../..");
-
-/** Fichier de la page visée par un chemin, groupes « (app) » compris. */
-function routeExists(appId: string, path: string): boolean {
-  const dir = join(ROOT, "apps", appId, "src/app");
-  const rel = path === "/" ? "index" : path.slice(1);
-  return [dir, join(dir, "(app)")].some((base) => existsSync(join(base, `${rel}.tsx`)));
-}
-
+// Que chaque action mène à une page existante : vérifié dans
+// tooling/scripts/assemble-site.test.mjs, qui lit les fichiers des apps.
 describe("actions rapides", () => {
   it("donne une action à chaque app, pas au portail", () => {
     expect(findApp("pilot")?.quickAction).toBeNull();
@@ -21,11 +12,11 @@ describe("actions rapides", () => {
     expect(findApp("crm")?.quickAction?.label.fr).toBe("Nouveau contact");
   });
 
-  it("mène chaque action vers une page qui existe dans son app", () => {
+  it("donne un chemin absolu et un libellé dans les deux langues", () => {
     for (const app of RA_APPS) {
       if (!app.quickAction) continue;
       expect(app.quickAction.path.startsWith("/"), app.id).toBe(true);
-      expect(routeExists(app.id, app.quickAction.path), app.id).toBe(true);
+      expect(app.quickAction.label.en.length, app.id).toBeGreaterThan(0);
     }
   });
 

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -123,6 +123,16 @@ describe("pages des apps publiées", () => {
         routes.filter((r) => r.startsWith(app.path)),
         app.id,
       ).toEqual([]);
+    }
+  });
+
+  it("chaque action rapide du portail mène à une page qui existe dans son app", () => {
+    for (const app of RA_APPS) {
+      if (!app.quickAction) continue;
+      const dir = join(import.meta.dirname, "../../apps", app.id, "src/app");
+      const rel = app.quickAction.path === "/" ? "index" : app.quickAction.path.slice(1);
+      const found = [dir, join(dir, "(app)")].some((base) => existsSync(join(base, `${rel}.tsx`)));
+      expect(found, `${app.id} ${app.quickAction.path}`).toBe(true);
     }
   });
 });

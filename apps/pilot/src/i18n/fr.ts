@@ -14,7 +14,19 @@ export const fr = {
     noApp: "Tu n'as encore ouvert aucune app. Active-en une ci-dessous.",
     loadError: "Impossible de charger tes apps. Vérifie ta connexion.",
   },
+  nav: {
+    home: "Accueil",
+    myApps: "Mes apps",
+    settings: "Réglages",
+    menu: "Ouvrir le menu",
+    close: "Fermer le menu",
+  },
   dashboard: {
+    seeDetail: "Voir le détail",
+    quickActions: "Actions rapides",
+    budgetHero: "Ra Budget · dépensé ce mois",
+    noBudgetData: "Aucune dépense pour l'instant.",
+    appLoading: "Chargement…",
     kicker: "{{date}} · Vue d'ensemble",
     figures: "voici tes chiffres",
     loadError: "Impossible de charger tes chiffres. Vérifie ta connexion.",
@@ -76,7 +88,6 @@ export const fr = {
       "{{category}} +{{percent}} % par rapport à ta moyenne des 3 derniers mois ({{average}}).",
     unclassified: "Non classé",
     yourApps: "Tes apps",
-    soonShort: "bientôt",
   },
   settings: {
     kicker: "02 · Ra Racine",

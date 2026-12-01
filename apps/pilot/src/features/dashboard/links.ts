@@ -15,10 +15,7 @@ export function actionPath(action: DashboardAction): string {
 }
 
 /** Ouvre une page d'une app (« budget », « devis »…) : sur le site, ou dans l'app installée. */
-export async function openAppPath(
-  app: "budget" | "devis" | "crm" | "sign",
-  path: string,
-): Promise<void> {
+export async function openAppPath(app: string, path: string): Promise<void> {
   if (Platform.OS === "web") {
     window.location.assign(`/${app}${path}`);
     return;

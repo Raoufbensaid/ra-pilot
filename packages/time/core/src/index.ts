@@ -13,7 +13,14 @@ export interface Punch {
 }
 
 export const PUNCH_KINDS: PunchKind[] = ["in", "break_start", "break_end", "out"];
-export const ABSENCE_KINDS = ["leave", "sick", "unpaid", "training", "unjustified", "other"] as const;
+export const ABSENCE_KINDS = [
+  "leave",
+  "sick",
+  "unpaid",
+  "training",
+  "unjustified",
+  "other",
+] as const;
 export type AbsenceKind = (typeof ABSENCE_KINDS)[number];
 
 export function stateAfter(last: PunchKind | undefined): ClockState {

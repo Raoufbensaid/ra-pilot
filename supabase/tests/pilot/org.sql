@@ -149,7 +149,16 @@ select pg_temp.check((select count(*) from pilot.my_orgs()) = 0, '9 : B n''est p
 select pg_temp.check((select count(*) from pilot.teams) = 0, '9 : B ne voit plus les équipes');
 reset role;
 
--- ── 10. Sans compte : rien ──
+-- ── 10. Pas d'oracle d'appartenance : la version interne reste fermée ──
+select pg_temp.login('c');
+set local role authenticated;
+select pg_temp.expect_error(
+  format('select pilot.is_member_of(%L, ''00000000-0000-4000-a000-00000000000a'')', current_setting('t.org')),
+  '42501');
+select pg_temp.check(not pilot.is_member(current_setting('t.org')::uuid), '10 : C pas membre');
+reset role;
+
+-- ── 11. Sans compte : rien ──
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 select pg_temp.expect_error('select * from pilot.my_orgs()', '42501');

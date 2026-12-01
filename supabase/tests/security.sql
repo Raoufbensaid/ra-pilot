@@ -67,7 +67,7 @@ select pg_temp.expect('anon peut appeler dans pilot', pg_temp.opened('anon', 'pi
 select pg_temp.expect('authenticated peut appeler dans pilot', pg_temp.opened('authenticated', 'pilot'),
   array[
     'accept_org_invitation', 'activate_app', 'create_org', 'delete_team', 'ensure_personal_org',
-    'has_role', 'invite_to_org', 'is_member_of', 'my_apps', 'my_notifications', 'my_orgs',
+    'has_role', 'invite_to_org', 'is_member', 'my_apps', 'my_notifications', 'my_orgs',
     'org_audit', 'org_invitations_list', 'org_members', 'org_teams', 'read_notifications',
     'remove_member', 'rename_org', 'revoke_invitation', 'save_team', 'set_display_name', 'set_member']);
 do $$

@@ -192,7 +192,19 @@ begin
 end;
 $$;
 
--- Vrai si l'utilisateur est membre de l'organisation.
+-- Vrai si la personne connectée est membre de l'organisation (pour la RLS).
+create function pilot.is_member(p_org uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from pilot.memberships
+                  where org_id = p_org and user_id = (select auth.uid()));
+$$;
+
+-- Vrai si un utilisateur donné est membre (interne : jamais ouvert).
 create function pilot.is_member_of(p_org uuid, p_user uuid)
 returns boolean
 language sql
@@ -280,14 +292,14 @@ $$;
 
 -- ── 5. Lecture : chacun ne voit que ses organisations ────────────────────
 create policy "organizations: membres" on pilot.organizations
-  for select to authenticated using (pilot.is_member_of(id, (select auth.uid())));
+  for select to authenticated using (pilot.is_member(id));
 create policy "memberships: membres de la même organisation" on pilot.memberships
-  for select to authenticated using (pilot.is_member_of(org_id, (select auth.uid())));
+  for select to authenticated using (pilot.is_member(org_id));
 create policy "teams: membres" on pilot.teams
-  for select to authenticated using (pilot.is_member_of(org_id, (select auth.uid())));
+  for select to authenticated using (pilot.is_member(org_id));
 create policy "team_members: membres" on pilot.team_members
   for select to authenticated using (exists (
-    select 1 from pilot.teams t where t.id = team_id and pilot.is_member_of(t.org_id, (select auth.uid()))));
+    select 1 from pilot.teams t where t.id = team_id and pilot.is_member(t.org_id)));
 create policy "org_invitations: admins" on pilot.org_invitations
   for select to authenticated using (pilot.has_role(org_id, 'admin'));
 create policy "audit_log: admins" on pilot.audit_log
@@ -707,7 +719,7 @@ $$;
 -- ── 10. Droits ───────────────────────────────────────────────────────────
 revoke execute on function
   pilot.role_rank(text), pilot.org_role(uuid), pilot.has_role(uuid, text),
-  pilot.require_role(uuid, text), pilot.is_member_of(uuid, uuid),
+  pilot.require_role(uuid, text), pilot.is_member(uuid), pilot.is_member_of(uuid, uuid),
   pilot.audit(uuid, text, text, text, text, jsonb),
   pilot.notify(uuid, uuid, text, text, text, text, text),
   pilot.notify_role(uuid, text, text, text, text, text, text),
@@ -721,9 +733,10 @@ revoke execute on function
   pilot.org_audit(uuid, text, bigint, int)
 from public, anon, authenticated;
 
--- has_role et is_member_of servent aux règles d'accès des apps.
+-- has_role et is_member (la personne connectée seulement) servent aux règles
+-- d'accès des apps.
 grant execute on function
-  pilot.has_role(uuid, text), pilot.is_member_of(uuid, uuid),
+  pilot.has_role(uuid, text), pilot.is_member(uuid),
   pilot.ensure_personal_org(), pilot.create_org(text), pilot.rename_org(uuid, text), pilot.my_orgs(),
   pilot.org_members(uuid), pilot.set_member(uuid, uuid, text, text), pilot.remove_member(uuid, uuid),
   pilot.invite_to_org(uuid, text, text), pilot.revoke_invitation(uuid),

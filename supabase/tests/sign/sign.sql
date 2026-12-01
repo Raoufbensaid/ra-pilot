@@ -73,6 +73,15 @@ do $$ begin
   if (select storage_etag from sign.requests where id = ((current_setting('t.r1')::jsonb) ->> 'id')::uuid)
      <> 'e1t2a3g4' then raise exception '1 : eTag du stockage enregistré'; end if;
 end $$;
+-- Le PDF lié à une demande ne se remplace pas, même en SQL ; une mise à jour
+-- sans effet sur le contenu reste permise.
+reset role;
+select pg_temp.expect_error($q$update storage.objects set metadata = '{"size":1}'
+  where name = '00000000-0000-4000-a000-00000000000a/doc1.pdf'$q$, 'file_in_use');
+update storage.objects set last_accessed_at = now()
+ where name = '00000000-0000-4000-a000-00000000000a/doc1.pdf';
+select pg_temp.login('a');
+set local role authenticated;
 -- Le PDF lié à une demande ne se supprime pas.
 do $$ begin
   delete from storage.objects where name = '00000000-0000-4000-a000-00000000000a/doc1.pdf';

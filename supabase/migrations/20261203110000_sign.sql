@@ -68,6 +68,39 @@ using (bucket_id = 'sign-documents'
        and (storage.foldername(name))[1] = (select auth.uid())::text
        and not exists (select 1 from sign.requests r where r.file_path = name));
 
+-- Garde du stockage : tant qu'une demande utilise un PDF, ni suppression ni
+-- remplacement, quel que soit le chemin (API de stockage ou SQL). Le verrou par
+-- fichier, pris aussi par create_request, empêche les deux de se croiser ; la
+-- vérification qui suit le verrou voit les demandes validées entre-temps.
+-- Les mises à jour sans effet sur le contenu (date d'accès…) restent permises.
+create function sign.guard_document()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.bucket_id <> 'sign-documents' then
+    return case when tg_op = 'DELETE' then old else new end;
+  end if;
+  if tg_op = 'UPDATE' and new.bucket_id = old.bucket_id and new.name = old.name
+     and new.version is not distinct from old.version
+     and new.metadata is not distinct from old.metadata then
+    return new;
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('sign-documents/' || old.name, 0));
+  if exists (select 1 from sign.requests r where r.file_path = old.name) then
+    raise exception 'file_in_use';
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end;
+$$;
+
+create trigger sign_guard_document
+before delete or update on storage.objects
+for each row execute function sign.guard_document();
+
 -- Lecture seule pour les clients de l'API, chacun ses demandes.
 revoke insert, update, delete, truncate on all tables in schema sign from anon, authenticated;
 revoke all on sign.request_links from anon, authenticated;
@@ -173,9 +206,11 @@ declare
 begin
   if v_user is null then raise exception 'forbidden'; end if;
   -- Le PDF doit être déjà déposé, dans le dossier de la personne connectée.
-  -- Verrou partagé : une suppression lancée en même temps attend la fin de la
-  -- création, puis voit la demande et se trouve refusée.
+  -- Verrou par fichier (le même que sign.guard_document) : une suppression
+  -- lancée en même temps attend la fin de la création, puis voit la demande.
   if not sign.valid_file_path(v_path) then raise exception 'file_not_found'; end if;
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('sign-documents/' || v_path, 0));
   select o.metadata into v_meta from storage.objects o
    where o.bucket_id = 'sign-documents' and o.name = v_path
    for share;

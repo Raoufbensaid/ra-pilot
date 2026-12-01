@@ -4,7 +4,7 @@
  */
 import type { RaApp } from "@ra/apps";
 import { useSession } from "@ra/auth";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 import { Platform } from "react-native";
 import { supabase } from "@/lib/supabase";
@@ -40,27 +40,16 @@ export async function openApp(app: RaApp): Promise<void> {
   await Linking.openURL(`${SITE_URL}${app.webPath}`);
 }
 
-/** Active une app pour la personne, sans l'ouvrir (Réglages). */
-export function useActivate() {
+/**
+ * Active une app après vérification d'identité. Vrai si c'est fait ; faux si
+ * la base demande encore une authentification récente.
+ */
+export function useActivateVerified() {
   const client = useQueryClient();
-  return useMutation({
-    mutationFn: async (app: RaApp) => {
-      const { error } = await supabase.rpc("activate_app", { p_app: app.id });
-      if (error) throw error;
-      await client.invalidateQueries({ queryKey: ["my-apps"] });
-    },
-  });
-}
-
-/** Active une app pour la personne, puis l'ouvre. */
-export function useActivateAndOpen() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: async (app: RaApp) => {
-      const { error } = await supabase.rpc("activate_app", { p_app: app.id });
-      if (error) throw error;
-      await client.invalidateQueries({ queryKey: ["my-apps"] });
-      await openApp(app);
-    },
-  });
+  return async (app: RaApp): Promise<boolean> => {
+    const { error } = await supabase.rpc("activate_app", { p_app: app.id });
+    if (error) return false;
+    await client.invalidateQueries({ queryKey: ["my-apps"] });
+    return true;
+  };
 }

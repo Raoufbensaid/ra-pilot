@@ -16,10 +16,12 @@ import {
   useTheme,
 } from "@ra/ui";
 import { FileText, PenTool, Users, Wallet } from "lucide-react-native";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
-import { useActivateAndOpen } from "./api";
+import { ActivateDialog } from "./activate-dialog";
+import { openApp } from "./api";
 
 /** Famille de couleur de chaque app dans la charte. */
 export const APP_TONE: Record<string, Tone> = {
@@ -74,18 +76,22 @@ function Header({ app }: { app: RaApp }) {
   );
 }
 
-/** App disponible pas encore ouverte : l'activer l'ouvre aussitôt. */
+/** App disponible pas encore ouverte : on l'active après vérification, puis elle s'ouvre. */
 export function AvailableAppCard({ app }: { app: RaApp }) {
   const { t } = useTranslation();
-  const activate = useActivateAndOpen();
+  const [asking, setAsking] = useState(false);
   return (
     <Card>
       <Header app={app} />
       <Button
         variant="secondary"
         label={t("home.activate", { name: app.name })}
-        loading={activate.isPending}
-        onPress={() => activate.mutate(app)}
+        onPress={() => setAsking(true)}
+      />
+      <ActivateDialog
+        app={asking ? app : null}
+        onClose={() => setAsking(false)}
+        onActivated={(a) => void openApp(a)}
       />
     </Card>
   );

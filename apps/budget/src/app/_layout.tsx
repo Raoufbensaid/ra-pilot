@@ -1,8 +1,8 @@
 import "@/i18n";
-import { SessionProvider, useActivateApp, useSession } from "@ra/auth";
+import { ActivationGate, SessionProvider, useSession } from "@ra/auth";
 import { ThemeProvider, useRaFonts, useTheme } from "@ra/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -23,8 +23,9 @@ function RootNavigator() {
   // Space Grotesk : l'écran de démarrage reste affiché le temps de la charger.
   const fontsReady = useRaFonts();
   const loading = sessionLoading || !fontsReady;
-  // Inscrit Ra Budget parmi les apps du compte (sans effet si c'est déjà fait).
-  useActivateApp("budget");
+  // Pages publiques (liens reçus) : jamais bloquées par l'activation.
+  const path = usePathname();
+  const isPublic = path.startsWith("/t/") || path.startsWith("/invite/");
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
@@ -33,17 +34,21 @@ function RootNavigator() {
   if (loading) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
-      {/* Sans compte, on arrive sur la connexion ; « Continuer sans compte »
+    <ActivationGate appId="budget" appName="Ra Budget" bypass={isPublic}>
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}
+      >
+        {/* Sans compte, on arrive sur la connexion ; « Continuer sans compte »
           ouvre l'app, où seuls l'ajout et son résumé marchent sans connexion. */}
-      <Stack.Protected guard={session === null}>
-        <Stack.Screen name="sign-in" />
-      </Stack.Protected>
-      <Stack.Screen name="(app)" />
-      {/* Pages des liens reçus par e-mail : ouvertes avec ou sans connexion. */}
-      <Stack.Screen name="t/[token]" />
-      <Stack.Screen name="invite/[token]" />
-    </Stack>
+        <Stack.Protected guard={session === null}>
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+        <Stack.Screen name="(app)" />
+        {/* Pages des liens reçus par e-mail : ouvertes avec ou sans connexion. */}
+        <Stack.Screen name="t/[token]" />
+        <Stack.Screen name="invite/[token]" />
+      </Stack>
+    </ActivationGate>
   );
 }
 

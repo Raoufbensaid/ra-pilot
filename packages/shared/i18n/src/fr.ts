@@ -23,6 +23,17 @@ export const fr = {
     confirmSignUp: "Pour confirmer ton compte, saisis le code envoyé à {{email}}.",
     notConfigured:
       "Supabase n'est pas encore configuré : remplis le fichier .env de l'app puis relance Expo.",
+    activation: {
+      title: "Active {{app}}",
+      body: "Pour la sécurité de ton compte, confirme que c'est bien toi avant d'activer {{app}}.",
+      sendCodeTo: "Recevoir un code à {{email}}",
+      confirm: "Confirmer et activer",
+      cancel: "Annuler",
+      failed: "Activation impossible. Réessaie.",
+      checking: "Vérification de ton accès…",
+      unreachable: "Impossible de vérifier ton accès. Vérifie ta connexion.",
+      retry: "Réessayer",
+    },
     errors: {
       invalidCredentials: "E-mail ou mot de passe incorrect.",
       userExists: "Un compte existe déjà avec cet e-mail. Connecte-toi plutôt.",

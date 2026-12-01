@@ -23,6 +23,17 @@ export const en: CommonMessages = {
     forgotHelp: "Sign in with an email code, then choose a new password in your profile.",
     confirmSignUp: "To confirm your account, enter the code sent to {{email}}.",
     notConfigured: "Supabase isn't configured yet: fill in the app's .env file and restart Expo.",
+    activation: {
+      title: "Activate {{app}}",
+      body: "For your account's security, confirm it's really you before activating {{app}}.",
+      sendCodeTo: "Get a code at {{email}}",
+      confirm: "Confirm and activate",
+      cancel: "Cancel",
+      failed: "We couldn't activate the app. Try again.",
+      checking: "Checking your access…",
+      unreachable: "We couldn't check your access. Check your connection.",
+      retry: "Try again",
+    },
     errors: {
       invalidCredentials: "Wrong email or password.",
       userExists: "An account already exists with this email. Sign in instead.",

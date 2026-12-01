@@ -12,6 +12,7 @@ import {
   Notice,
   type Palette,
   StatusPill,
+  shadow,
   space,
   Text,
   textStyles,
@@ -20,8 +21,9 @@ import {
 import { LogOut } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
-import { useActivate, useMyApps } from "@/features/apps/api";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ActivateDialog } from "@/features/apps/activate-dialog";
+import { useMyApps } from "@/features/apps/api";
 import { useDisplayName, useSetDisplayName } from "@/features/apps/display-name";
 import { Page } from "@/features/shell/page";
 import { chooseLanguage, currentLanguage } from "@/lib/language";
@@ -73,34 +75,48 @@ function DisplayName() {
   );
 }
 
-/** « Pas encore activée » : un clic active l'app, sans quitter les Réglages. */
+/**
+ * « Pas encore activée » : au survol, « Activer l'app ? » ; au clic, une
+ * vérification d'identité (code ou mot de passe) avant d'activer l'app.
+ */
 function ActivatePill({ app }: { app: RaApp }) {
   const { t } = useTranslation();
   const c = useTheme();
-  const activate = useActivate();
+  const [asking, setAsking] = useState(false);
   return (
-    <View style={{ alignItems: "flex-end", gap: 4 }}>
+    <>
       <Pressable
-        onPress={() => activate.mutate(app)}
-        disabled={activate.isPending}
+        onPress={() => setAsking(true)}
         accessibilityRole="button"
         accessibilityLabel={t("home.activate", { name: app.name })}
         accessibilityHint={t("settings.tapToActivate")}
-        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
-          opacity: pressed ? 0.6 : 1,
-          transform: hovered ? [{ translateY: -1 }] : [],
-        })}
       >
-        {activate.isPending ? (
-          <ActivityIndicator color={c.accent} />
-        ) : (
-          <StatusPill label={t("settings.notActivated")} tone="neutral" />
-        )}
+        {({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) =>
+          hovered || pressed ? (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+                borderRadius: 999,
+                backgroundColor: c.primary,
+                boxShadow: shadow.blockPrimary,
+                transform: [{ translateY: pressed ? 1 : 0 }],
+              }}
+            >
+              <Text style={{ ...textStyles.meta, fontSize: 12, color: c.onPrimary }}>
+                {t("settings.activateHover")}
+              </Text>
+            </View>
+          ) : (
+            <StatusPill label={t("settings.notActivated")} tone="neutral" />
+          )
+        }
       </Pressable>
-      {activate.isError ? (
-        <Text style={{ ...textStyles.meta, color: c.danger }}>{t("settings.activateError")}</Text>
-      ) : null}
-    </View>
+      <ActivateDialog app={asking ? app : null} onClose={() => setAsking(false)} />
+    </>
   );
 }
 

@@ -25,6 +25,15 @@ begin
   end if;
 end $$;
 
+-- Espaces des nouvelles apps : chaque app ajoute sa ligne ci-dessous quand
+-- elle ouvre des fonctions ; les autres doivent rester fermés.
+create function pg_temp.new_schemas_without_functions() returns text[] language sql as $$
+  select array(select x from unnest(array['timeclock', 'expense', 'stock', 'project', 'support',
+                 'planning', 'rh', 'achats', 'docs', 'flow']) x
+               where x <> all (string_to_array(current_setting('t.covered', true), ',')));
+$$;
+select set_config('t.covered', '', false);
+
 select pg_temp.expect('anon peut appeler dans budget', pg_temp.opened('anon', 'budget'),
   array['token_act', 'token_resend', 'token_view']);
 select pg_temp.expect('authenticated peut appeler dans budget', pg_temp.opened('authenticated', 'budget'),
@@ -56,12 +65,16 @@ select pg_temp.expect('authenticated peut appeler dans sign', pg_temp.opened('au
     'token_decline_request', 'token_sign_request', 'token_view_request']);
 select pg_temp.expect('anon peut appeler dans pilot', pg_temp.opened('anon', 'pilot'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans pilot', pg_temp.opened('authenticated', 'pilot'),
-  array['activate_app', 'my_apps', 'set_display_name']);
+  array[
+    'accept_org_invitation', 'activate_app', 'create_org', 'delete_team', 'ensure_personal_org',
+    'has_role', 'invite_to_org', 'is_member_of', 'my_apps', 'my_notifications', 'my_orgs',
+    'org_audit', 'org_invitations_list', 'org_members', 'org_teams', 'read_notifications',
+    'remove_member', 'rename_org', 'revoke_invitation', 'save_team', 'set_display_name', 'set_member']);
 do $$
 declare
   s text;
 begin
-  foreach s in array array['public'] loop
+  foreach s in array array['public'] || pg_temp.new_schemas_without_functions() loop
     perform pg_temp.expect('anon peut appeler dans ' || s, pg_temp.opened('anon', s), array[]::text[]);
     perform pg_temp.expect('authenticated peut appeler dans ' || s,
                            pg_temp.opened('authenticated', s), array[]::text[]);
@@ -87,7 +100,8 @@ declare
 begin
   select string_agg(n.nspname || '.' || c.relname, ',') into v
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
-   where n.nspname in ('public', 'pilot', 'budget', 'crm', 'devis', 'sign')
+   where n.nspname in ('public', 'pilot', 'budget', 'crm', 'devis', 'sign', 'timeclock', 'expense',
+                       'stock', 'project', 'support', 'planning', 'rh', 'achats', 'docs', 'flow')
      and c.relkind = 'r' and not c.relrowsecurity;
   if v is not null then
     raise exception 'tables sans RLS : %', v;

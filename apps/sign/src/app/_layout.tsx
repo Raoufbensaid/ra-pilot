@@ -36,7 +36,7 @@ function RootNavigator() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
       <Stack.Protected guard={session === null}>
-        <Stack.Screen name="sign-in" />
+        <Stack.Screen name="login" />
       </Stack.Protected>
       <Stack.Protected guard={session !== null}>
         <Stack.Screen name="index" />

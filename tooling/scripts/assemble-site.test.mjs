@@ -113,6 +113,20 @@ describe("topLevelRoutes", () => {
   });
 });
 
+describe("pages des apps publiées", () => {
+  // Le routeur retire l'adresse de base au début du chemin : sous « /sign »,
+  // une page « sign-in » deviendrait « /sign/-in », introuvable.
+  it("aucune page ne commence comme l'adresse de son app", () => {
+    for (const app of SITE_APPS.filter((a) => a.path !== "")) {
+      const routes = topLevelRoutes(join(import.meta.dirname, "../..", app.dir, "src/app"));
+      expect(
+        routes.filter((r) => r.startsWith(app.path)),
+        app.id,
+      ).toEqual([]);
+    }
+  });
+});
+
 describe("installation sur téléphone", () => {
   const devis = SITE_APPS.find((a) => a.id === "devis");
   const pilot = SITE_APPS.find((a) => a.id === "pilot");

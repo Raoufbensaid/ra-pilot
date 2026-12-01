@@ -65,6 +65,15 @@ export const SITE_APPS = [
     ink: "#A63A12",
     icon: "users",
   },
+  {
+    id: "time",
+    dir: "apps/time",
+    path: "time",
+    name: "Ra Time",
+    face: "#A8DCF5",
+    ink: "#0B5579",
+    icon: "clock",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

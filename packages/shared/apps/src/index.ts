@@ -101,8 +101,8 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#A8DCF5", edge: "#74C0E6", ink: "#0B5579", text: "#0B5579" },
     webPath: "/time",
     scheme: "ratime",
-    status: "soon",
-    quickAction: null,
+    status: "available",
+    quickAction: { path: "/", label: { fr: "Pointer", en: "Clock in" } },
   },
   {
     id: "expense",

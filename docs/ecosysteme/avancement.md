@@ -35,3 +35,19 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
 ## Étapes
 
 - [x] Socle `20261205100000_org_core.sql` + `supabase/tests/pilot/org.sql`
+- [x] `@ra/kit` (organisation, coquille, listes, champs, CSV) + générateur `tooling/scripts/new-business-app.mjs <id>`
+- [x] Catalogue : 10 apps ajoutées (« bientôt » tant qu'elles ne sont pas livrées)
+- [x] **Ra Time** : `20261205110000_time.sql`, `supabase/tests/time/time.sql`, `@ra/time-core`, app `apps/time`
+  (Pointer, Feuille de temps, Validations, Équipe, Rapports, Règles). Vérifié dans le navigateur avec
+  réponses simulées (pas de tables en production).
+
+## Vérifier un écran sans tables
+
+Construire le site (`EXPO_PUBLIC_SITE_URL=http://localhost:8788 pnpm build:site`), **redémarrer**
+le serveur `site-local` (il lit `_redirects` au démarrage), ouvrir `/<app>/`, remplacer
+`window.fetch` pour répondre aux appels `/rest/v1/rpc/<fonction>` avec des données d'exemple,
+puis cliquer « Réessayer » sur l'écran d'accès.
+
+## Limites connues
+
+- Ra Time : un pointage de nuit qui passe minuit compte sur deux jours.

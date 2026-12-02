@@ -70,7 +70,10 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
 - [x] **Ra Flow** : `20261205200000_flow.sql`, `supabase/tests/flow/flow.sql`, app `apps/flow` (éditeur par étapes,
   18 déclencheurs, conditions, notifications, validations, attentes, tâches Ra Project, demandes Ra Support, modèles,
   historique détaillé ; idempotent, sans boucle, jamais bloquant pour l'app d'origine).
-- [ ] Reste : Ra Analytics dans Ra Pilot.
+- [x] **Ra Analytics** (dans Ra Pilot, menu « Analytics ») : `20261205210000_analytics.sql` (passerelle
+  `pilot.analytics`, managers seulement), `supabase/tests/pilot/analytics.sql`, paquet `@ra/analytics`
+  (comparaison de périodes, points à retenir et questions-réponses par règles, export CSV), remboursements
+  Ra Expense de la personne, reprise des attentes Ra Flow à l'ouverture.
 
 ## Vérifier un écran sans tables
 

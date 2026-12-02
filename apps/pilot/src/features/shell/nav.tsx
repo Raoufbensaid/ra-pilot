@@ -5,7 +5,7 @@
 import { groupApps, RA_APPS } from "@ra/apps";
 import { BrandMark, type Palette, radius, shadow, space, Text, textStyles, useTheme } from "@ra/ui";
 import { router, usePathname } from "expo-router";
-import { Home, Menu, Settings, X } from "lucide-react-native";
+import { BarChart3, Home, Menu, Settings, X } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -25,7 +25,7 @@ interface Entry {
   label: string;
   /** Couleur de l'app (pastille) ; sinon une icône. */
   tone?: { face: string; edge: string };
-  icon?: "home" | "settings";
+  icon?: "home" | "settings" | "analytics";
 }
 
 function useEntries(): { main: Entry[]; apps: Entry[]; settings: Entry } {
@@ -33,7 +33,10 @@ function useEntries(): { main: Entry[]; apps: Entry[]; settings: Entry } {
   const mine = useMyApps();
   const active = mine.isSuccess ? groupApps(RA_APPS, mine.data).active : [];
   return {
-    main: [{ href: "/", label: t("nav.home"), icon: "home" }],
+    main: [
+      { href: "/", label: t("nav.home"), icon: "home" },
+      { href: "/analytics", label: t("analytics.nav"), icon: "analytics" },
+    ],
     apps: active.map((app) => ({
       href: `/apps/${app.id}`,
       label: app.name,
@@ -49,7 +52,7 @@ function NavItem({ entry, onDone }: { entry: Entry; onDone?: () => void }) {
   const path = usePathname();
   const on = entry.href === "/" ? path === "/" : path.startsWith(entry.href);
   const color = on ? c.onPrimary : c.textSecondary;
-  const Icon = entry.icon === "settings" ? Settings : Home;
+  const Icon = entry.icon === "settings" ? Settings : entry.icon === "analytics" ? BarChart3 : Home;
   return (
     <Pressable
       accessibilityRole="link"

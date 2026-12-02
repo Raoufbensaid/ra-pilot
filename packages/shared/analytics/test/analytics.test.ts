@@ -52,7 +52,11 @@ describe("périodes", () => {
 describe("indicateurs", () => {
   it("ne garde que les chiffres réellement présents", () => {
     const m = metrics(data);
-    expect(m.find((x) => x.key === "tickets_created")).toMatchObject({ cur: 40, prev: 20, change: 100 });
+    expect(m.find((x) => x.key === "tickets_created")).toMatchObject({
+      cur: 40,
+      prev: 20,
+      change: 100,
+    });
     expect(m.find((x) => x.key === "worked")).toMatchObject({ unit: "minutes", cur: 9600 });
     expect(m.find((x) => x.key === "leaves_approved")).toBeUndefined();
   });
@@ -72,7 +76,10 @@ describe("points à retenir (règles, sans IA)", () => {
 
 describe("questions sur les données", () => {
   it("répond avec le chiffre réel", () => {
-    expect(answer("Combien de demandes clients ce mois ?", data)).toMatchObject({ metric: "tickets_created", cur: 40 });
+    expect(answer("Combien de demandes clients ce mois ?", data)).toMatchObject({
+      metric: "tickets_created",
+      cur: 40,
+    });
     expect(answer("how many hours worked?", data)).toMatchObject({ metric: "worked", cur: 9600 });
     expect(answer("Montant des notes de frais", data)).toMatchObject({ metric: "expenses_cents" });
   });

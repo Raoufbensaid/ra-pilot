@@ -41,11 +41,16 @@ function shift(iso: string, days: number): string {
 }
 
 function span(from: string, to: string): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000) + 1;
+  return (
+    Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000) + 1
+  );
 }
 
 /** Période choisie et période précédente de même durée. */
-export function periodOf(preset: Preset, today: string): { from: string; to: string; prevFrom: string; prevTo: string } {
+export function periodOf(
+  preset: Preset,
+  today: string,
+): { from: string; to: string; prevFrom: string; prevTo: string } {
   if (preset === "month") {
     const from = `${today.slice(0, 7)}-01`;
     const prevFrom = shift(from, -1).slice(0, 7).concat("-01");
@@ -65,19 +70,68 @@ export function change(cur: number, prev: number): number | null {
   return Math.round(((cur - prev) / prev) * 100);
 }
 
-const DEFS: { key: string; app: string; unit: Unit; event?: string; sum?: string; upIsGood: boolean | null }[] = [
-  { key: "tickets_created", app: "support", unit: "count", event: "support.ticket_created", upIsGood: false },
-  { key: "tickets_solved", app: "support", unit: "count", event: "support.ticket_solved", upIsGood: true },
+const DEFS: {
+  key: string;
+  app: string;
+  unit: Unit;
+  event?: string;
+  sum?: string;
+  upIsGood: boolean | null;
+}[] = [
+  {
+    key: "tickets_created",
+    app: "support",
+    unit: "count",
+    event: "support.ticket_created",
+    upIsGood: false,
+  },
+  {
+    key: "tickets_solved",
+    app: "support",
+    unit: "count",
+    event: "support.ticket_solved",
+    upIsGood: true,
+  },
   { key: "ratings", app: "support", unit: "count", event: "support.rated", upIsGood: null },
-  { key: "projects_created", app: "project", unit: "count", event: "project.created", upIsGood: null },
+  {
+    key: "projects_created",
+    app: "project",
+    unit: "count",
+    event: "project.created",
+    upIsGood: null,
+  },
   { key: "tasks_done", app: "project", unit: "count", event: "project.task_done", upIsGood: true },
   { key: "orders_sent", app: "achats", unit: "count", event: "achats.order_sent", upIsGood: null },
   { key: "orders_cents", app: "achats", unit: "cents", sum: "orders_cents", upIsGood: false },
-  { key: "invoices_paid_cents", app: "achats", unit: "cents", sum: "invoices_paid_cents", upIsGood: null },
-  { key: "expenses_approved", app: "expense", unit: "count", event: "expense.approved", upIsGood: null },
-  { key: "expenses_cents", app: "expense", unit: "cents", sum: "expense_approved_cents", upIsGood: false },
+  {
+    key: "invoices_paid_cents",
+    app: "achats",
+    unit: "cents",
+    sum: "invoices_paid_cents",
+    upIsGood: null,
+  },
+  {
+    key: "expenses_approved",
+    app: "expense",
+    unit: "count",
+    event: "expense.approved",
+    upIsGood: null,
+  },
+  {
+    key: "expenses_cents",
+    app: "expense",
+    unit: "cents",
+    sum: "expense_approved_cents",
+    upIsGood: false,
+  },
   { key: "leaves_approved", app: "rh", unit: "count", event: "rh.leave_approved", upIsGood: null },
-  { key: "weeks_approved", app: "time", unit: "count", event: "time.week_approved", upIsGood: null },
+  {
+    key: "weeks_approved",
+    app: "time",
+    unit: "count",
+    event: "time.week_approved",
+    upIsGood: null,
+  },
   { key: "clock_ins", app: "time", unit: "count", event: "time.in", upIsGood: null },
   { key: "plannings", app: "planning", unit: "count", event: "planning.published", upIsGood: null },
   { key: "stock_alerts", app: "stock", unit: "count", event: "stock.low", upIsGood: false },
@@ -89,11 +143,27 @@ export function metrics(data: AnalyticsData): Metric[] {
   for (const d of DEFS) {
     const pair = d.event ? data.events[d.event] : d.sum ? data.sums[d.sum] : undefined;
     if (!pair || (pair.cur === 0 && pair.prev === 0)) continue;
-    out.push({ key: d.key, app: d.app, unit: d.unit, cur: pair.cur, prev: pair.prev, change: change(pair.cur, pair.prev), upIsGood: d.upIsGood });
+    out.push({
+      key: d.key,
+      app: d.app,
+      unit: d.unit,
+      cur: pair.cur,
+      prev: pair.prev,
+      change: change(pair.cur, pair.prev),
+      upIsGood: d.upIsGood,
+    });
   }
   if (data.worked_min && (data.worked_min.cur || data.worked_min.prev)) {
     const w = data.worked_min;
-    out.push({ key: "worked", app: "time", unit: "minutes", cur: w.cur, prev: w.prev, change: change(w.cur, w.prev), upIsGood: null });
+    out.push({
+      key: "worked",
+      app: "time",
+      unit: "minutes",
+      cur: w.cur,
+      prev: w.prev,
+      change: change(w.cur, w.prev),
+      upIsGood: null,
+    });
   }
   return out;
 }
@@ -119,7 +189,11 @@ export function insights(data: AnalyticsData): Insight[] {
     if (m.unit === "count" && Math.max(m.cur, m.prev) < 5) continue;
     const up = m.change > 0;
     const tone = m.upIsGood === null ? "info" : up === m.upIsGood ? "good" : "bad";
-    out.push({ tone, key: up ? "rise" : "fall", params: { metric: m.key, change: Math.abs(m.change) } });
+    out.push({
+      tone,
+      key: up ? "rise" : "fall",
+      params: { metric: m.key, change: Math.abs(m.change) },
+    });
   }
   const s = data.snapshots;
   const alerts: [string, number][] = [
@@ -133,7 +207,8 @@ export function insights(data: AnalyticsData): Insight[] {
     ["alert_leave_pending", num(s.rh ?? null, "pending_leave")],
     ["alert_flow_failed", num(s.flow ?? null, "failed_30d")],
   ];
-  for (const [key, count] of alerts) if (count > 0) out.push({ tone: "bad", key, params: { count } });
+  for (const [key, count] of alerts)
+    if (count > 0) out.push({ tone: "bad", key, params: { count } });
   return out;
 }
 
@@ -152,9 +227,17 @@ const TOPICS: { words: string[]; count?: string; cents?: string }[] = [
   { words: ["demande", "ticket", "support", "request"], count: "tickets_created" },
   { words: ["tache", "task"], count: "tasks_done" },
   { words: ["projet", "project"], count: "projects_created" },
-  { words: ["note de frais", "notes de frais", "frais", "expense"], count: "expenses_approved", cents: "expenses_cents" },
+  {
+    words: ["note de frais", "notes de frais", "frais", "expense"],
+    count: "expenses_approved",
+    cents: "expenses_cents",
+  },
   { words: ["facture", "invoice"], cents: "invoices_paid_cents" },
-  { words: ["commande", "achat", "order", "purchase"], count: "orders_sent", cents: "orders_cents" },
+  {
+    words: ["commande", "achat", "order", "purchase"],
+    count: "orders_sent",
+    cents: "orders_cents",
+  },
   { words: ["conge", "leave", "absence", "vacances"], count: "leaves_approved" },
   { words: ["heure", "hour", "travaill", "worked", "temps de travail"], count: "worked" },
   { words: ["pointage", "clock"], count: "clock_ins" },
@@ -162,10 +245,24 @@ const TOPICS: { words: string[]; count?: string; cents?: string }[] = [
   { words: ["planning", "shift", "horaire"], count: "plannings" },
   { words: ["stock", "rupture", "inventory"], count: "stock_alerts" },
 ];
-const MONEY = ["montant", "euro", "€", "amount", "cost", "cout", "depense", "spend", "total", "combien d argent"];
+const MONEY = [
+  "montant",
+  "euro",
+  "€",
+  "amount",
+  "cost",
+  "cout",
+  "depense",
+  "spend",
+  "total",
+  "combien d argent",
+];
 
 /** Réponse à une question libre, avec le chiffre réel ; null si on ne sait pas. */
-export function answer(question: string, data: AnalyticsData): { metric: string; unit: Unit; cur: number; prev: number; change: number | null } | null {
+export function answer(
+  question: string,
+  data: AnalyticsData,
+): { metric: string; unit: Unit; cur: number; prev: number; change: number | null } | null {
   const q = normalize(question);
   const has = (w: string) => q.includes(` ${w}`);
   const topic = TOPICS.find((t) => t.words.some(has));
@@ -178,7 +275,10 @@ export function answer(question: string, data: AnalyticsData): { metric: string;
 }
 
 /** Lignes du fichier CSV (indicateur, période, précédente, évolution). */
-export function csvRows(data: AnalyticsData, label: (key: string) => string): (string | number | null)[][] {
+export function csvRows(
+  data: AnalyticsData,
+  label: (key: string) => string,
+): (string | number | null)[][] {
   return metrics(data).map((m) => [label(m.key), m.unit, m.cur, m.prev, m.change]);
 }
 

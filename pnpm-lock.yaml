@@ -846,6 +846,9 @@ importers:
       '@expo-google-fonts/space-grotesk':
         specifier: 0.4.1
         version: 0.4.1
+      '@ra/analytics':
+        specifier: workspace:*
+        version: link:../../packages/shared/analytics
       '@ra/apps':
         specifier: workspace:*
         version: link:../../packages/shared/apps
@@ -861,6 +864,9 @@ importers:
       '@ra/insights':
         specifier: workspace:*
         version: link:../../packages/budget/insights
+      '@ra/kit':
+        specifier: workspace:*
+        version: link:../../packages/shared/kit
       '@ra/ui':
         specifier: workspace:*
         version: link:../../packages/shared/ui

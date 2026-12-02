@@ -6,6 +6,8 @@ import { RA_APPS } from "../../packages/shared/apps/src/index.ts";
 import {
   addInstallTags,
   manifestFor,
+  nestedRoutes,
+  pageCopies,
   redirectsFor,
   SITE_APPS,
   topLevelRoutes,
@@ -21,7 +23,9 @@ describe("redirectsFor", () => {
         { path: "crm", routes: ["clients"] },
       ]),
     );
-    expect(out).toContain("/budget/t  /budget/  200");
+    // Les pages elles-mêmes sont des fichiers (copies de la page d'accueil) :
+    // seules leurs sous-adresses ont besoin d'une règle.
+    expect(out).not.toContain("/budget/t  /budget/  200");
     expect(out).toContain("/budget/t/*  /budget/  200");
     expect(out).toContain("/budget/teams/*  /budget/  200");
     expect(out).toContain("/crm/clients/*  /crm/  200");
@@ -69,13 +73,36 @@ describe("redirectsFor", () => {
     expect(out.some((l) => l.startsWith("/sign-in  /budget"))).toBe(false);
     // Les anciennes adresses passent avant les pages du portail.
     expect(out.indexOf("/t/*  /budget/t/:splat  302")).toBeLessThan(
-      out.indexOf("/settings  /  200"),
+      out.indexOf("/settings/*  /  200"),
     );
+  });
+
+  it("ne met d'étoile que sur les pages qui ont des sous-pages", () => {
+    const out = lines(redirectsFor([{ path: "time", routes: ["p", "sheet"], nested: ["p"] }]));
+    expect(out.some((l) => l.startsWith("/time/sheet"))).toBe(false);
+    expect(out).toContain("/time/p/*  /time/  200");
+  });
+
+  it("le site réel reste sous la limite de 100 règles appliquées par Cloudflare", () => {
+    const root = join(import.meta.dirname, "../..");
+    const apps = SITE_APPS.map((a) => {
+      const dir = join(root, a.dir, "src/app");
+      return { path: a.path, routes: topLevelRoutes(dir), nested: nestedRoutes(dir) };
+    });
+    const out = lines(redirectsFor(apps));
+    expect(out.length).toBeLessThanOrEqual(100);
   });
 
   it("refuse un chemin ou une route invalide", () => {
     expect(() => redirectsFor([{ path: "../x", routes: [] }])).toThrow();
     expect(() => redirectsFor([{ path: "budget", routes: ["_expo"] }])).toThrow();
+  });
+});
+
+describe("pageCopies", () => {
+  it("place une copie de la page d'accueil à l'adresse de chaque page", () => {
+    expect(pageCopies("time", ["sheet", "team"])).toEqual(["time/sheet/index.html", "time/team/index.html"]);
+    expect(pageCopies("", ["settings"])).toEqual(["settings/index.html"]);
   });
 });
 
@@ -104,6 +131,7 @@ describe("topLevelRoutes", () => {
       touch(f);
     }
     expect(topLevelRoutes(dir)).toEqual(["history", "picker", "sign-in", "t", "teams"]);
+    expect(nestedRoutes(dir)).toEqual(["t", "teams"]);
   });
 
   it("refuse une route dynamique au premier niveau, qui capturerait les fichiers", () => {

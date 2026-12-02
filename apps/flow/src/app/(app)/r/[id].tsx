@@ -62,7 +62,7 @@ export default function RunPage() {
           ))}
         </Card>
       </Section>
-      <Section title="Données">
+      <Section title={t("runs.payload")}>
         <Card>
           <Text
             selectable

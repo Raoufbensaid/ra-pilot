@@ -128,6 +128,7 @@ const fr = {
     step: "Étape {{step}}/{{steps}}",
     resume: "Reprise prévue {{date}}",
     logs: "Journal",
+    payload: "Données de l'événement",
     back: "Historique",
   },
   errors: {
@@ -267,6 +268,7 @@ const en: typeof fr = {
     step: "Step {{step}}/{{steps}}",
     resume: "Resumes {{date}}",
     logs: "Log",
+    payload: "Event data",
     back: "History",
   },
   errors: {

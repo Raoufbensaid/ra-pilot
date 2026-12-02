@@ -477,7 +477,7 @@ export default function ProjectPage() {
             {p.can_manage ? (
               <Button
                 variant="secondary"
-                label={t("project.edit")}
+                label={t("task.edit")}
                 onPress={() => setEditing(editing === "task" ? null : "task")}
               />
             ) : null}

@@ -19,7 +19,7 @@ exception when others then
     raise exception 'attendu : erreur %, obtenu : % (%)', code, sqlerrm, stmt;
   end if;
 end $$;
-grant execute on function pg_temp.expect_error(text, text) to authenticated, anon;
+grant execute on function pg_temp.expect_error(text, text) to authenticated, anon, service_role;
 create function pg_temp.login(p_letter text) returns void language sql as $$
   select set_config('request.jwt.claims',
     format('{"sub":"00000000-0000-4000-a000-00000000000%s","role":"authenticated"}', p_letter), true);
@@ -28,7 +28,7 @@ create function pg_temp.check(ok boolean, label text) returns void language plpg
 begin
   if not coalesce(ok, false) then raise exception 'échec : %', label; end if;
 end $$;
-grant execute on function pg_temp.check(boolean, text) to authenticated, anon;
+grant execute on function pg_temp.check(boolean, text) to authenticated, anon, service_role;
 
 select pg_temp.login('a');
 set local role authenticated;
@@ -92,17 +92,30 @@ reset role;
 select pg_temp.login('a');
 set local role authenticated;
 select pg_temp.expect_error(format('select docs.delete_document(%L)', current_setting('t.doc')), 'retention');
-select pg_temp.expect_error(format('select docs.create_share(%L, ''https://evil.example/x'', now() + interval ''1 day'', 2)', current_setting('t.doc')), 'invalid_url');
-select set_config('t.token', docs.create_share(current_setting('t.doc')::uuid,
-  'https://ekhcgjbleslgkwxkplxu.supabase.co/storage/v1/object/sign/docs-files/' || current_setting('t.org') || '/' || current_setting('t.doc') || '/v1.pdf?token=abc.def',
-  now() + interval '1 day', 1), true);
+-- Un non-admin ne vide pas la date de conservation.
+reset role;
+insert into pilot.memberships (org_id, user_id, role)
+values (current_setting('t.org')::uuid, '00000000-0000-4000-a000-00000000000d', 'manager');
+select pg_temp.login('d');
+set local role authenticated;
+select docs.save_document(current_setting('t.org')::uuid, current_setting('t.doc')::uuid, '{"title":"Contrat de bail","retention_until":""}');
+select pg_temp.check((docs.document_get(current_setting('t.doc')::uuid) ->> 'retention_until') is not null, '4 : conservation gardée');
+reset role;
+delete from pilot.memberships where user_id = '00000000-0000-4000-a000-00000000000d';
+select pg_temp.login('a');
+set local role authenticated;
+select pg_temp.expect_error(format('select docs.create_share(%L, now() + interval ''40 days'', 2)', current_setting('t.doc')), 'invalid_expiry');
+select set_config('t.token', docs.create_share(current_setting('t.doc')::uuid, now() + interval '1 day', 1), true);
+-- Personne d'autre que la clé serveur n'ouvre un lien directement.
+select pg_temp.expect_error(format('select docs.share_claim(%L)', current_setting('t.token')), '42501');
+reset role;
+set local role service_role;
+select pg_temp.check((docs.share_claim(current_setting('t.token')) ->> 'path') like current_setting('t.org') || '/%', '4 : chemin délivré');
+select pg_temp.expect_error(format('select docs.share_claim(%L)', current_setting('t.token')), 'invalid_link');
 reset role;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
-select pg_temp.check((docs.token_open(current_setting('t.token')) ->> 'file_name') = 'bail.pdf', '4 : lien ouvert');
-select pg_temp.expect_error(format('select docs.token_open(%L)', current_setting('t.token')), 'invalid_link');
-select pg_temp.expect_error('select docs.token_open(''faux'')', 'invalid_link');
-select pg_temp.expect_error('select docs.search(gen_random_uuid(), ''{}'')', '42501');
+select pg_temp.expect_error('select docs.share_claim(''faux'')', '42501');
 reset role;
 
 -- ── 5. Isolation ──

@@ -9,7 +9,9 @@
 --   (auteur et admins) ; un salarié lit toujours les documents de son dossier RH ;
 -- - modification : l'auteur ou un manager ; suppression : l'auteur ou un admin,
 --   jamais avant la date de conservation ;
--- - un lien de partage expire, se révoque et peut limiter les téléchargements.
+-- - un lien de partage expire, se révoque et peut limiter les téléchargements ;
+--   chaque ouverture passe par la fonction docs-share, qui délivre une adresse
+--   de lecture valable 60 secondes (aucune adresse longue n'est stockée).
 
 -- ── 1. Tables ────────────────────────────────────────────────────────────
 create table docs.folders (
@@ -61,7 +63,6 @@ create table docs.shares (
   id uuid primary key default gen_random_uuid(),
   document_id uuid not null references docs.documents (id) on delete cascade,
   token_hash bytea not null unique,
-  file_url text not null check (char_length(file_url) <= 4000),
   expires_at timestamptz not null,
   max_downloads int check (max_downloads is null or max_downloads between 1 and 1000),
   downloads int not null default 0,
@@ -280,8 +281,10 @@ begin
       update docs.documents set folder_id = v_folder, title = btrim(p ->> 'title'), description = coalesce(p ->> 'description', ''),
              tags = v_tags, visibility = coalesce(nullif(p ->> 'visibility', ''), visibility),
              entity_kind = nullif(p ->> 'entity_kind', ''), entity_id = nullif(p ->> 'entity_id', ''),
-             retention_until = case when retention_until is not null and nullif(p ->> 'retention_until', '')::date < retention_until
-                                         and not pilot.has_role(p_org, 'admin') then retention_until
+             retention_until = case when retention_until is not null and not pilot.has_role(p_org, 'admin')
+                                         and (nullif(p ->> 'retention_until', '')::date is null
+                                              or nullif(p ->> 'retention_until', '')::date < retention_until)
+                                    then retention_until
                                     else nullif(p ->> 'retention_until', '')::date end,
              updated_at = now()
        where id = v_id;
@@ -434,22 +437,7 @@ end;
 $$;
 
 -- ── 5. Partage par lien ──────────────────────────────────────────────────
--- Lien de lecture signé de la version courante, fourni par l'application.
-create function docs.valid_file_url(p_url text, p_path text)
-returns boolean
-language sql
-immutable
-set search_path = ''
-as $$
-  with expected as (
-    select 'https://ekhcgjbleslgkwxkplxu.supabase.co/storage/v1/object/sign/docs-files/' || coalesce(p_path, '') || '?token=' as prefix
-  )
-  select docs.path_document(p_path) is not null and starts_with(coalesce(p_url, ''), prefix)
-         and substr(p_url, char_length(prefix) + 1) ~ '^[A-Za-z0-9._-]+$'
-    from expected;
-$$;
-
-create function docs.create_share(p_doc uuid, p_url text, p_expires timestamptz, p_max int)
+create function docs.create_share(p_doc uuid, p_expires timestamptz, p_max int)
 returns text
 language plpgsql
 security definer
@@ -457,16 +445,15 @@ set search_path = ''
 as $$
 declare
   v_d docs.documents := docs.load(p_doc, true);
-  v_path text;
   v_token text := translate(encode(extensions.gen_random_bytes(32), 'base64'), '+/=', '-_');
 begin
   if v_d.visibility = 'private' and not pilot.has_role(v_d.org_id, 'admin') then raise exception 'forbidden'; end if;
   if v_d.archived_at is not null then raise exception 'archived'; end if;
-  select storage_path into v_path from docs.versions where document_id = p_doc and version = v_d.current_version;
-  if v_path is null or not docs.valid_file_url(p_url, v_path) then raise exception 'invalid_url'; end if;
+  if v_d.current_version = 0 then raise exception 'invalid_file'; end if;
   if p_expires is null or p_expires <= now() or p_expires > now() + interval '30 days' then raise exception 'invalid_expiry'; end if;
-  insert into docs.shares (document_id, token_hash, file_url, expires_at, max_downloads, created_by)
-  values (p_doc, extensions.digest(v_token, 'sha256'), p_url, p_expires, p_max, (select auth.uid()));
+  if p_max is not null and p_max not between 1 and 1000 then raise exception 'invalid_max'; end if;
+  insert into docs.shares (document_id, token_hash, expires_at, max_downloads, created_by)
+  values (p_doc, extensions.digest(v_token, 'sha256'), p_expires, p_max, (select auth.uid()));
   perform pilot.audit(v_d.org_id, 'docs', 'share.create', 'document', p_doc::text,
                       jsonb_build_object('expires_at', p_expires, 'max_downloads', p_max));
   return v_token;
@@ -491,8 +478,9 @@ begin
 end;
 $$;
 
--- Ouverture publique d'un lien : compte le téléchargement, renvoie l'adresse du fichier.
-create function docs.token_open(p_token text)
+-- Ouverture d'un lien (appelée par la fonction docs-share avec la clé serveur
+-- uniquement) : vérifie, compte le téléchargement, renvoie le chemin du fichier.
+create function docs.share_claim(p_token text)
 returns jsonb
 language plpgsql
 security definer
@@ -511,9 +499,10 @@ begin
   select * into v_d from docs.documents where id = v_s.document_id;
   if v_d.archived_at is not null then raise exception 'invalid_link'; end if;
   select * into v_v from docs.versions where document_id = v_d.id and version = v_d.current_version;
+  if v_v.document_id is null then raise exception 'invalid_link'; end if;
   update docs.shares set downloads = downloads + 1 where id = v_s.id;
-  return jsonb_build_object('title', v_d.title, 'file_name', v_v.file_name, 'mime', v_v.mime, 'size_bytes', v_v.size_bytes,
-                            'url', v_s.file_url, 'expires_at', v_s.expires_at);
+  return jsonb_build_object('path', v_v.storage_path, 'title', v_d.title, 'file_name', v_v.file_name, 'mime', v_v.mime,
+                            'size_bytes', v_v.size_bytes, 'expires_at', v_s.expires_at);
 end;
 $$;
 
@@ -575,11 +564,11 @@ $$;
 revoke execute on all functions in schema docs from public, anon, authenticated;
 grant execute on function docs.can_read(docs.documents), docs.can_read_path(text), docs.can_write_path(text),
   docs.can_delete_path(text), docs.path_document(text) to authenticated;
-grant execute on function docs.token_open(text) to anon, authenticated;
+-- share_claim : clé serveur seulement (fonction docs-share).
 grant execute on function
   docs.save_folder(uuid, uuid, uuid, text), docs.delete_folder(uuid), docs.folders_list(uuid),
   docs.save_document(uuid, uuid, jsonb), docs.add_version(uuid, text, text, text), docs.document_get(uuid),
   docs.search(uuid, jsonb), docs.set_archived(uuid, boolean), docs.delete_document(uuid),
-  docs.create_share(uuid, text, timestamptz, int), docs.revoke_share(uuid), docs.my_signed_requests(uuid),
+  docs.create_share(uuid, timestamptz, int), docs.revoke_share(uuid), docs.my_signed_requests(uuid),
   docs.count_for(uuid, text, text), docs.stats(uuid)
 to authenticated;

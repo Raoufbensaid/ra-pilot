@@ -33,12 +33,12 @@ create function pg_temp.new_schemas_without_functions() returns text[] language 
                where x <> all (string_to_array(current_setting('t.covered', true), ',')));
 $$;
 select set_config('t.covered', 'timeclock,planning,rh,expense,stock,achats,docs', false);
-select pg_temp.expect('anon peut appeler dans docs', pg_temp.opened('anon', 'docs'), array['token_open']);
+select pg_temp.expect('anon peut appeler dans docs', pg_temp.opened('anon', 'docs'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans docs', pg_temp.opened('authenticated', 'docs'),
   array[
     'add_version', 'can_delete_path', 'can_read', 'can_read_path', 'can_write_path', 'count_for',
     'create_share', 'delete_document', 'delete_folder', 'document_get', 'folders_list', 'my_signed_requests',
-    'revoke_share', 'save_document', 'save_folder', 'search', 'set_archived', 'stats', 'token_open']);
+    'revoke_share', 'save_document', 'save_folder', 'search', 'set_archived', 'stats']);
 select pg_temp.expect('anon peut appeler dans achats', pg_temp.opened('anon', 'achats'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans achats', pg_temp.opened('authenticated', 'achats'),
   array[

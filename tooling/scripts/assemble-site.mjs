@@ -137,6 +137,15 @@ export const SITE_APPS = [
     ink: "#4A2AA8",
     icon: "folder-kanban",
   },
+  {
+    id: "support",
+    dir: "apps/support",
+    path: "support",
+    name: "Ra Support",
+    face: "#A7E5E0",
+    ink: "#0A5B56",
+    icon: "life-buoy",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

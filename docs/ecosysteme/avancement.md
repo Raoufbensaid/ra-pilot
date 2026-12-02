@@ -63,7 +63,11 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
 - [x] **Ra Project** : `20261205180000_project.sql`, `supabase/tests/project/project.sql`, app `apps/project`
   (Kanban, liste, calendrier, Gantt, sous-tâches, jalons, prérequis sans boucle, commentaires, temps passé,
   budget consommé, projet depuis une affaire gagnée de Ra CRM, temps projets comparé au pointage de Ra Time).
-- [ ] Restent : Support, Flow, Ra Analytics dans Ra Pilot.
+- [x] **Ra Support** : `20261205190000_support.sql`, `supabase/tests/support/support.sql`, app `apps/support`
+  (boîte de réception, notes internes, classement automatique par règles, règles d'automatisation, délais SLA,
+  satisfaction, base de connaissances, réponses types suggérées, page de contact publique `/support/f/<clé>`,
+  suivi et discussion `/support/s/<jeton>`, contact Ra CRM, pièces Ra Docs).
+- [ ] Restent : Flow, Ra Analytics dans Ra Pilot.
 
 ## Vérifier un écran sans tables
 

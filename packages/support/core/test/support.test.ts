@@ -14,11 +14,16 @@ describe("classement automatique (règles, sans IA payante)", () => {
   });
 
   it("reste neutre faute d'indice", () => {
-    expect(classify("Bonjour", "Une petite question")).toEqual({ category: "question", priority: "normal" });
+    expect(classify("Bonjour", "Une petite question")).toEqual({
+      category: "question",
+      priority: "normal",
+    });
   });
 
   it("comprend l'anglais", () => {
-    expect(classify("Invoice issue", "I was charged twice, refund please").category).toBe("billing");
+    expect(classify("Invoice issue", "I was charged twice, refund please").category).toBe(
+      "billing",
+    );
     expect(classify("Cannot login", "password reset does not work").category).toBe("account");
   });
 });

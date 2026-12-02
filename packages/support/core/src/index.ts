@@ -44,23 +44,98 @@ export function tokens(text: string): string[] {
 const CATEGORY_WORDS: [Category, string[]][] = [
   [
     "billing",
-    ["factur", "rembours", "paiement", "payer", "preleve", "prelevement", "abonnement", "tarif", "invoice", "refund", "charged", "payment", "billing", "subscription"],
+    [
+      "factur",
+      "rembours",
+      "paiement",
+      "payer",
+      "preleve",
+      "prelevement",
+      "abonnement",
+      "tarif",
+      "invoice",
+      "refund",
+      "charged",
+      "payment",
+      "billing",
+      "subscription",
+    ],
   ],
   [
     "account",
-    ["mot de passe", "connexion", "connecter", "identifiant", "mon compte", "password", "login", "log in", "sign in", "account"],
+    [
+      "mot de passe",
+      "connexion",
+      "connecter",
+      "identifiant",
+      "mon compte",
+      "password",
+      "login",
+      "log in",
+      "sign in",
+      "account",
+    ],
   ],
   [
     "bug",
-    ["panne", "bug", "erreur", "marche pas", "ne marche", "fonctionne pas", "plante", "crash", "broken", "error", "not working", "does not work", "doesn t work"],
+    [
+      "panne",
+      "bug",
+      "erreur",
+      "marche pas",
+      "ne marche",
+      "fonctionne pas",
+      "plante",
+      "crash",
+      "broken",
+      "error",
+      "not working",
+      "does not work",
+      "doesn t work",
+    ],
   ],
-  ["feature", ["suggestion", "idee", "ameliorer", "ajouter", "fonctionnalite", "feature", "would be nice", "could you add"]],
+  [
+    "feature",
+    [
+      "suggestion",
+      "idee",
+      "ameliorer",
+      "ajouter",
+      "fonctionnalite",
+      "feature",
+      "would be nice",
+      "could you add",
+    ],
+  ],
 ];
-const URGENT = ["urgent", "bloque", "panne", "critique", "asap", "immediately", "down", "blocked", "critical"];
-const HIGH = ["rembours", "preleve", "deux fois", "double", "impossible", "twice", "refund", "cannot", "can t"];
+const URGENT = [
+  "urgent",
+  "bloque",
+  "panne",
+  "critique",
+  "asap",
+  "immediately",
+  "down",
+  "blocked",
+  "critical",
+];
+const HIGH = [
+  "rembours",
+  "preleve",
+  "deux fois",
+  "double",
+  "impossible",
+  "twice",
+  "refund",
+  "cannot",
+  "can t",
+];
 
 /** Catégorie et priorité proposées pour une nouvelle demande. */
-export function classify(subject: string, body: string): { category: Category; priority: Priority } {
+export function classify(
+  subject: string,
+  body: string,
+): { category: Category; priority: Priority } {
   const text = normalize(`${subject} ${body}`);
   const has = (w: string) => text.includes(w.includes(" ") ? ` ${w} ` : ` ${w}`);
   const category = CATEGORY_WORDS.find(([, words]) => words.some(has))?.[0] ?? "question";
@@ -68,7 +143,11 @@ export function classify(subject: string, body: string): { category: Category; p
   return { category, priority };
 }
 
-function rank<T extends { id: string; title: string; body: string }>(query: string, items: T[], max: number): T[] {
+function rank<T extends { id: string; title: string; body: string }>(
+  query: string,
+  items: T[],
+  max: number,
+): T[] {
   const q = new Set(tokens(query));
   if (!q.size) return [];
   return items
@@ -86,12 +165,16 @@ function rank<T extends { id: string; title: string; body: string }>(query: stri
 }
 
 /** Articles d'aide les plus proches du texte (3 au plus). */
-export const suggestArticles = <T extends { id: string; title: string; body: string }>(query: string, articles: T[]) =>
-  rank(query, articles, 3);
+export const suggestArticles = <T extends { id: string; title: string; body: string }>(
+  query: string,
+  articles: T[],
+) => rank(query, articles, 3);
 
 /** Réponses types les plus proches du texte (3 au plus). */
-export const suggestMacros = <T extends { id: string; title: string; body: string }>(query: string, macros: T[]) =>
-  rank(query, macros, 3);
+export const suggestMacros = <T extends { id: string; title: string; body: string }>(
+  query: string,
+  macros: T[],
+) => rank(query, macros, 3);
 
 /** Échéance de première réponse selon la priorité (minutes). */
 export function slaDue(createdAt: string, priority: Priority, sla: Sla): string {

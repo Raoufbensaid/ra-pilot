@@ -33,7 +33,8 @@ export function businessAppFiles(id, crmPackage, crmAppJson) {
   if (!app) throw new Error(`App d'entreprise inconnue : ${id}`);
   const deps = { ...crmPackage.dependencies, "@ra/kit": "workspace:*" };
   delete deps["@ra/crm-core"];
-  if (existsSync(join(ROOT, "packages", id, "core", "package.json"))) deps[`@ra/${id}-core`] = "workspace:*";
+  if (existsSync(join(ROOT, "packages", id, "core", "package.json")))
+    deps[`@ra/${id}-core`] = "workspace:*";
   const pkg = { ...crmPackage, name: `@ra/${id}-app`, dependencies: deps };
 
   const expo = structuredClone(crmAppJson.expo);

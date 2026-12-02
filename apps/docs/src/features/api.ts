@@ -228,9 +228,7 @@ export function useCreateShare() {
 }
 
 /** Ouverture publique d'un lien (sans compte) par la fonction serveur docs-share. */
-export async function openShare(
-  token: string,
-): Promise<{
+export async function openShare(token: string): Promise<{
   title: string;
   file_name: string;
   mime: string;

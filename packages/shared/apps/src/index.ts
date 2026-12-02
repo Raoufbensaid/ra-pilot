@@ -200,7 +200,10 @@ export const RA_APPS: readonly RaApp[] = [
     webPath: "/achats",
     scheme: "raachats",
     status: "available",
-    quickAction: { path: "/requests", label: { fr: "Nouvelle demande d'achat", en: "New purchase request" } },
+    quickAction: {
+      path: "/requests",
+      label: { fr: "Nouvelle demande d'achat", en: "New purchase request" },
+    },
   },
   {
     id: "docs",

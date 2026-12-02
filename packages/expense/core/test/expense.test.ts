@@ -43,6 +43,48 @@ dont TVA 10% 2,77`;
     });
   });
 
+  it("ignore le numéro de TVA intracommunautaire de l'entreprise", () => {
+    const r = extractReceipt(
+      "TOTAL TTC 82,50\nNo TVA INTRACOM: FR 73 542 034 921\nN° TVA FR 12,34 56\nSIRET 542 034,92",
+    );
+    expect(r.amountCents).toBe(8250);
+    expect(r.vatCents).toBeNull();
+  });
+
+  it("lit la TVA dans un tableau HT / TVA / TTC sur la même ligne", () => {
+    const r = extractReceipt("TOTAL TTC 82,50\nTVA 20,00% 68,75 13,75 82,50");
+    expect(r.vatCents).toBe(1375);
+  });
+
+  it("lit la TVA dans un tableau dont l'en-tête est sur la ligne du dessus", () => {
+    const r = extractReceipt("Taux HT TVA TTC\n20,00% 68,75 13,75 82,50\nTOTAL TTC 82,50");
+    expect(r.vatCents).toBe(1375);
+  });
+
+  it("ne prend pas le taux (20,00 %) pour le montant de TVA", () => {
+    expect(extractReceipt("TOTAL 82,50\nTVA 13,75 (20,00%)").vatCents).toBe(1375);
+  });
+
+  it("additionne les TVA de plusieurs taux", () => {
+    const r = extractReceipt("TOTAL TTC 13,20\nTVA 20% 1,00\nTVA 5,5% 0,20");
+    expect(r.vatCents).toBe(120);
+  });
+
+  it("préfère la ligne « total TVA » au détail par taux", () => {
+    const r = extractReceipt("TVA 20% 1,00\nTVA 5,5% 0,20\nTOTAL TVA 1,20\nTOTAL TTC 13,20");
+    expect(r.vatCents).toBe(120);
+  });
+
+  it("ne prend pas le total HT pour le total à payer", () => {
+    const r = extractReceipt("TOTAL TTC 82,50\nTOTAL HT 68,75\nTVA 20% 13,75");
+    expect(r.amountCents).toBe(8250);
+    expect(r.vatCents).toBe(1375);
+  });
+
+  it("écarte une TVA supérieure ou égale au total", () => {
+    expect(extractReceipt("TOTAL TTC 10,00\nTVA 25,00").vatCents).toBeNull();
+  });
+
   it("devine la catégorie à partir des mots du ticket", () => {
     expect(guessCategory("HOTEL IBIS nuitée")).toBe("hotel");
     expect(guessCategory("SNCF billet TGV")).toBe("transport");

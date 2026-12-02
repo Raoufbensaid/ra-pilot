@@ -71,6 +71,26 @@ function title(s: string): string {
   return s.toLowerCase().replace(/(^|\s|-)\p{L}/gu, (m) => m.toUpperCase());
 }
 
+/** Taux (« 20 % », « 5,5% ») : jamais un montant. */
+const RATE = /(?<![\d.,])\d{1,2}(?:[.,]\d{1,2})?\s*%/g;
+/** Identifiants de l'entreprise (n° de TVA, SIRET, RCS…) : jamais un montant. */
+const COMPANY_ID =
+  /intra\s*com|n\s*[°o]\.?\s*(?:de\s*)?tva|tva\s*:\s*fr|siret|siren|\brcs\b|capital/i;
+const VAT_WORD = /\btva\b|\bvat\b/i;
+
+function amountsIn(line: string): number[] {
+  return [...line.replace(RATE, " ").matchAll(AMOUNT)].map((m) => toCents(m[1] ?? "0"));
+}
+
+/** TVA d'une ligne : dans « HT TVA TTC », celle qui vérifie HT + TVA = TTC ; sinon la plus petite. */
+function vatOf(found: number[]): number | null {
+  for (let i = 0; i + 2 < found.length; i++) {
+    const [ht, tva, ttc] = [found[i] ?? 0, found[i + 1] ?? 0, found[i + 2] ?? 0];
+    if (Math.abs(ht + tva - ttc) <= 1) return tva;
+  }
+  return found.length ? Math.min(...found) : null;
+}
+
 export interface ReceiptGuess {
   amountCents: number | null;
   vatCents: number | null;
@@ -84,22 +104,38 @@ export function extractReceipt(text: string): ReceiptGuess {
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
-    .filter(Boolean);
+    .filter((l) => l && !COMPANY_ID.test(l));
   let amount: number | null = null;
-  let vat: number | null = null;
+  const vats: number[] = [];
+  let vatTotal: number | null = null;
+  let tableHeader = false;
   for (const l of lines) {
-    const found = [...l.matchAll(AMOUNT)].map((m) => toCents(m[1] ?? "0"));
-    if (found.length === 0) continue;
-    if (/tva|vat/i.test(l)) vat = found[found.length - 1] ?? vat;
-    else if (/total|ttc|net [àa] payer|montant/i.test(l))
+    const found = amountsIn(l);
+    const header = tableHeader;
+    tableHeader = false;
+    if (VAT_WORD.test(l)) {
+      if (found.length === 0) {
+        tableHeader = /\bht\b|ttc/i.test(l);
+        continue;
+      }
+      const v = vatOf(found);
+      if (v === null) continue;
+      if (/total/i.test(l)) vatTotal = v;
+      else vats.push(v);
+    } else if (header && found.length >= 2) {
+      const v = vatOf(found);
+      if (v !== null) vats.push(v);
+    } else if (found.length && /total|ttc|net [àa] payer|montant/i.test(l)) {
+      if (/\bht\b/i.test(l) && !/ttc/i.test(l)) continue;
       amount = found[found.length - 1] ?? amount;
+    }
   }
   if (amount === null) {
-    const all = lines
-      .filter((l) => !/tva|vat/i.test(l))
-      .flatMap((l) => [...l.matchAll(AMOUNT)].map((m) => toCents(m[1] ?? "0")));
+    const all = lines.filter((l) => !VAT_WORD.test(l)).flatMap(amountsIn);
     amount = all.length ? Math.max(...all) : null;
   }
+  let vat = vatTotal ?? (vats.length ? vats.reduce((a, b) => a + b, 0) : null);
+  if (vat !== null && amount !== null && vat >= amount) vat = null;
   let date: string | null = null;
   const fr = /\b(\d{2})[/.-](\d{2})[/.-](\d{2,4})\b/.exec(text);
   const isoM = /\b(20\d{2})-(\d{2})-(\d{2})\b/.exec(text);

@@ -266,7 +266,9 @@ export function nestedRoutes(appRoutesDir) {
  * n'applique que 100 règles _redirects, trop peu pour toutes les pages des apps.
  */
 export function pageCopies(path, routes) {
-  return routes.map((route) => (path === "" ? `${route}/index.html` : `${path}/${route}/index.html`));
+  return routes.map((route) =>
+    path === "" ? `${route}/index.html` : `${path}/${route}/index.html`,
+  );
 }
 
 /**

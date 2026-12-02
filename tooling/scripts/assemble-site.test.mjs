@@ -101,7 +101,10 @@ describe("redirectsFor", () => {
 
 describe("pageCopies", () => {
   it("place une copie de la page d'accueil à l'adresse de chaque page", () => {
-    expect(pageCopies("time", ["sheet", "team"])).toEqual(["time/sheet/index.html", "time/team/index.html"]);
+    expect(pageCopies("time", ["sheet", "team"])).toEqual([
+      "time/sheet/index.html",
+      "time/team/index.html",
+    ]);
     expect(pageCopies("", ["settings"])).toEqual(["settings/index.html"]);
   });
 });

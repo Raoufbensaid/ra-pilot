@@ -119,6 +119,15 @@ export const SITE_APPS = [
     ink: "#7A2475",
     icon: "shopping-cart",
   },
+  {
+    id: "docs",
+    dir: "apps/docs",
+    path: "docs",
+    name: "Ra Docs",
+    face: "#DCDAD3",
+    ink: "#45423A",
+    icon: "folder-open",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

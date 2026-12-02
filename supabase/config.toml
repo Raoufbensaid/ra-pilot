@@ -11,7 +11,7 @@ enabled = true
 port = 54321
 # Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
 # endpoints. `public` and `graphql_public` schemas are included by default.
-schemas = ["public", "graphql_public", "pilot", "budget", "devis", "crm", "sign"]
+schemas = ["public", "graphql_public", "pilot", "budget", "devis", "crm", "sign", "timeclock", "expense", "stock", "project", "support", "planning", "rh", "achats", "docs", "flow"]
 # Extra schemas to add to the search_path of every request.
 extra_search_path = ["public", "extensions"]
 # The maximum number of rows returned from a view, table, or stored procedure. Limits payload size
@@ -441,4 +441,9 @@ enabled = true
 
 [functions.send-emails]
 # Appelée par la base sans connexion : elle ne fait que vider la file d'e-mails.
+verify_jwt = false
+
+[functions.docs-share]
+enabled = true
+# Page publique des liens : pas de compte ; le jeton est vérifié par la base.
 verify_jwt = false

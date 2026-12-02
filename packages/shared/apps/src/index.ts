@@ -213,8 +213,8 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#DCDAD3", edge: "#BDB9AE", ink: "#45423A", text: "#45423A" },
     webPath: "/docs",
     scheme: "radocs",
-    status: "soon",
-    quickAction: null,
+    status: "available",
+    quickAction: { path: "/", label: { fr: "Ajouter un document", en: "Add a document" } },
   },
   {
     id: "flow",

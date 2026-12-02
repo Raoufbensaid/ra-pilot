@@ -56,6 +56,10 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
 - [x] **Ra Achats** : `20261205160000_achats.sql`, `supabase/tests/achats/achats.sql`, app `apps/achats` (tableau de
   bord + réassort Ra Stock, demandes + depuis un devis Ra Devis, offres comparées, commandes, réception dans
   Ra Stock, factures rapprochées, fournisseurs, budgets et seuil).
+- [x] **Ra Docs** : `20261205170000_docs.sql`, `supabase/tests/docs/docs.sql`, fonction `supabase/functions/docs-share`
+  (à déployer avec accord), app `apps/docs` (explorateur, versions, aperçu, partage, conservation, import Ra Sign,
+  page publique `/docs/s/<jeton>`).
+- `supabase/config.toml` expose les dix nouveaux espaces (à pousser avec `config push`, avec accord).
 - [ ] Restent : Stock, Achats, Project, Support, Docs, Flow, Ra Analytics dans Ra Pilot.
 
 ## Vérifier un écran sans tables

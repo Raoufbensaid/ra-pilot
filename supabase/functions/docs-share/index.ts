@@ -69,7 +69,14 @@ Deno.serve(async (req) => {
     body: JSON.stringify({ p_token: token }),
   });
   if (!claim.ok) return json({ error: "invalid_link" }, 404);
-  const info = (await claim.json()) as { path: string; title: string; file_name: string; mime: string; size_bytes: number; expires_at: string };
+  const info = (await claim.json()) as {
+    path: string;
+    title: string;
+    file_name: string;
+    mime: string;
+    size_bytes: number;
+    expires_at: string;
+  };
 
   const signed = await fetch(`${url}/storage/v1/object/sign/${BUCKET}/${info.path}`, {
     method: "POST",

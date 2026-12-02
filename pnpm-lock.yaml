@@ -1660,6 +1660,8 @@ importers:
 
   packages/sign/core: {}
 
+  packages/support/core: {}
+
   packages/time/core: {}
 
 packages:

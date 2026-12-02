@@ -32,7 +32,15 @@ create function pg_temp.new_schemas_without_functions() returns text[] language 
                  'planning', 'rh', 'achats', 'docs', 'flow']) x
                where x <> all (string_to_array(current_setting('t.covered', true), ',')));
 $$;
-select set_config('t.covered', 'timeclock,planning,rh,expense,stock,achats,docs,project', false);
+select set_config('t.covered', 'timeclock,planning,rh,expense,stock,achats,docs,project,support', false);
+select pg_temp.expect('anon peut appeler dans support', pg_temp.opened('anon', 'support'),
+  array['public_form', 'public_rate', 'public_reply', 'public_ticket', 'submit_public']);
+select pg_temp.expect('authenticated peut appeler dans support', pg_temp.opened('authenticated', 'support'),
+  array[
+    'articles_list', 'create_ticket', 'crm_match', 'delete_article', 'delete_macro', 'delete_rule', 'get_settings',
+    'macros_list', 'new_link', 'public_form', 'public_rate', 'public_reply', 'public_ticket', 'reply', 'rotate_key',
+    'rules_list', 'save_article', 'save_macro', 'save_rule', 'save_settings', 'stats', 'submit_public', 'tickets_list',
+    'ticket_get', 'to_crm', 'update_ticket']);
 select pg_temp.expect('anon peut appeler dans project', pg_temp.opened('anon', 'project'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans project', pg_temp.opened('authenticated', 'project'),
   array[

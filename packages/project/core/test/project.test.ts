@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { createsCycle, ganttBars, isLate, monthGrid, progress, STATUSES } from "../src";
 
-const T = (id: string, status: string, extra: Record<string, unknown> = {}) => ({
-  id, status, parent_id: null, start_date: null, due_date: null, ...extra,
-}) as never;
+const T = (id: string, status: string, extra: Record<string, unknown> = {}) =>
+  ({
+    id,
+    status,
+    parent_id: null,
+    start_date: null,
+    due_date: null,
+    ...extra,
+  }) as never;
 
 describe("avancement", () => {
   it("compte les tâches terminées (sous-tâches comprises)", () => {
-    expect(progress([T("a", "done"), T("b", "todo"), T("c", "done"), T("d", "in_progress")])).toBe(50);
+    expect(progress([T("a", "done"), T("b", "todo"), T("c", "done"), T("d", "in_progress")])).toBe(
+      50,
+    );
     expect(progress([])).toBe(0);
   });
 
@@ -37,7 +45,10 @@ describe("dépendances", () => {
 describe("Gantt et calendrier", () => {
   it("place les barres en pourcentage de la période", () => {
     const bars = ganttBars(
-      [T("a", "todo", { start_date: "2026-12-01", due_date: "2026-12-10" }), T("b", "todo", { due_date: "2026-12-20" })],
+      [
+        T("a", "todo", { start_date: "2026-12-01", due_date: "2026-12-10" }),
+        T("b", "todo", { due_date: "2026-12-20" }),
+      ],
       "2026-12-01",
       "2026-12-31",
     );

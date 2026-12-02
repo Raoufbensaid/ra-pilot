@@ -143,8 +143,8 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#D7C8FF", edge: "#B8A2F2", ink: "#4A2AA8", text: "#4A2AA8" },
     webPath: "/project",
     scheme: "raproject",
-    status: "soon",
-    quickAction: null,
+    status: "available",
+    quickAction: { path: "/mine", label: { fr: "Mes tâches", en: "My tasks" } },
   },
   {
     id: "support",

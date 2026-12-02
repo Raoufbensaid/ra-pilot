@@ -443,7 +443,9 @@ declare
 begin
   select * into v_t from project.tasks where id = p_task;
   if v_t.id is null then raise exception 'not_found'; end if;
-  perform project.load(v_t.project_id);
+  if not (project.can_manage(project.load(v_t.project_id)) or coalesce(v_t.assignee = (select auth.uid()), false)) then
+    raise exception 'forbidden';
+  end if;
   if p_minutes is null or p_minutes not between 1 and 1440 or p_day is null or p_day > current_date
      or p_day < current_date - 366 then
     raise exception 'invalid_time';

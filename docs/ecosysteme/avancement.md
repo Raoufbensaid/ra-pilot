@@ -60,7 +60,10 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
   (à déployer avec accord), app `apps/docs` (explorateur, versions, aperçu, partage, conservation, import Ra Sign,
   page publique `/docs/s/<jeton>`).
 - `supabase/config.toml` expose les dix nouveaux espaces (à pousser avec `config push`, avec accord).
-- [ ] Restent : Stock, Achats, Project, Support, Docs, Flow, Ra Analytics dans Ra Pilot.
+- [x] **Ra Project** : `20261205180000_project.sql`, `supabase/tests/project/project.sql`, app `apps/project`
+  (Kanban, liste, calendrier, Gantt, sous-tâches, jalons, prérequis sans boucle, commentaires, temps passé,
+  budget consommé, projet depuis une affaire gagnée de Ra CRM, temps projets comparé au pointage de Ra Time).
+- [ ] Restent : Support, Flow, Ra Analytics dans Ra Pilot.
 
 ## Vérifier un écran sans tables
 

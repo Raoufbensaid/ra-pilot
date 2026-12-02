@@ -65,6 +65,7 @@ select pg_temp.expect_error(format('select project.save_task(%L, null, ''{"title
 select project.add_comment(current_setting('t.t1')::uuid, 'Maquettes envoyées au client');
 select project.log_time(current_setting('t.t1')::uuid, current_date, 150, '');
 select pg_temp.expect_error(format('select project.log_time(%L, current_date + 1, 60, '''')', current_setting('t.t1')), 'invalid_time');
+select pg_temp.expect_error(format('select project.log_time(%L, current_date, 60, '''')', current_setting('t.t2')), 'forbidden');
 select pg_temp.check(jsonb_array_length(project.my_tasks(current_setting('t.org')::uuid)) = 0, '3 : plus de tâche ouverte pour B');
 reset role;
 

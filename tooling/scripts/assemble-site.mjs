@@ -128,6 +128,15 @@ export const SITE_APPS = [
     ink: "#45423A",
     icon: "folder-open",
   },
+  {
+    id: "project",
+    dir: "apps/project",
+    path: "project",
+    name: "Ra Project",
+    face: "#D7C8FF",
+    ink: "#4A2AA8",
+    icon: "folder-kanban",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

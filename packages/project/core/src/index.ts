@@ -28,7 +28,11 @@ export function isLate(t: { status: string; due_date: string | null }, today: st
 }
 
 /** Vrai si « task dépend de dependsOn » créerait une boucle. */
-export function createsCycle(deps: { task_id: string; depends_on: string }[], task: string, dependsOn: string): boolean {
+export function createsCycle(
+  deps: { task_id: string; depends_on: string }[],
+  task: string,
+  dependsOn: string,
+): boolean {
   if (task === dependsOn) return true;
   // Boucle si `task` est déjà (indirectement) un prérequis de `dependsOn`.
   const seen = new Set<string>();
@@ -48,7 +52,11 @@ function dayIndex(iso: string): number {
 }
 
 /** Barres du Gantt : position et largeur en % de la période (1 jour minimum). */
-export function ganttBars<T extends TaskLike>(tasks: T[], from: string, to: string): (T & { left: number; width: number })[] {
+export function ganttBars<T extends TaskLike>(
+  tasks: T[],
+  from: string,
+  to: string,
+): (T & { left: number; width: number })[] {
   const span = dayIndex(to) - dayIndex(from) + 1;
   const r1 = (n: number) => Math.round(n * 10) / 10;
   return tasks
@@ -56,7 +64,11 @@ export function ganttBars<T extends TaskLike>(tasks: T[], from: string, to: stri
     .map((t) => {
       const start = Math.max(dayIndex(t.start_date ?? (t.due_date as string)), dayIndex(from));
       const end = Math.min(dayIndex(t.due_date ?? (t.start_date as string)), dayIndex(to));
-      return { ...t, left: r1(((start - dayIndex(from)) / span) * 100), width: r1((Math.max(1, end - start + 1) / span) * 100) };
+      return {
+        ...t,
+        left: r1(((start - dayIndex(from)) / span) * 100),
+        width: r1((Math.max(1, end - start + 1) / span) * 100),
+      };
     })
     .filter((b) => b.left < 100 && b.left + b.width > 0);
 }

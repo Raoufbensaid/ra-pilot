@@ -32,7 +32,14 @@ create function pg_temp.new_schemas_without_functions() returns text[] language 
                  'planning', 'rh', 'achats', 'docs', 'flow']) x
                where x <> all (string_to_array(current_setting('t.covered', true), ',')));
 $$;
-select set_config('t.covered', 'timeclock,planning,rh,expense,stock', false);
+select set_config('t.covered', 'timeclock,planning,rh,expense,stock,achats', false);
+select pg_temp.expect('anon peut appeler dans achats', pg_temp.opened('anon', 'achats'), array[]::text[]);
+select pg_temp.expect('authenticated peut appeler dans achats', pg_temp.opened('authenticated', 'achats'),
+  array[
+    'archive_supplier', 'cancel_request', 'choose_offer', 'create_order', 'decide_request', 'invoices_list',
+    'my_accepted_quotes', 'order_get', 'orders_list', 'receive', 'reorder_suggestions', 'request_from_quote',
+    'request_get', 'requests_list', 'save_budget', 'save_invoice', 'save_offer', 'save_request', 'save_settings',
+    'save_supplier', 'set_invoice_status', 'set_order_status', 'stats', 'submit_request', 'suppliers_list']);
 select pg_temp.expect('anon peut appeler dans stock', pg_temp.opened('anon', 'stock'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans stock', pg_temp.opened('authenticated', 'stock'),
   array[

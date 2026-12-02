@@ -1774,6 +1774,8 @@ importers:
 
   packages/rh/core: {}
 
+  packages/shared/analytics: {}
+
   packages/shared/apps: {}
 
   packages/shared/auth:

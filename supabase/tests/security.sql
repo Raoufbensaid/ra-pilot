@@ -32,7 +32,13 @@ create function pg_temp.new_schemas_without_functions() returns text[] language 
                  'planning', 'rh', 'achats', 'docs', 'flow']) x
                where x <> all (string_to_array(current_setting('t.covered', true), ',')));
 $$;
-select set_config('t.covered', 'timeclock,planning,rh,expense,stock,achats,docs', false);
+select set_config('t.covered', 'timeclock,planning,rh,expense,stock,achats,docs,project', false);
+select pg_temp.expect('anon peut appeler dans project', pg_temp.opened('anon', 'project'), array[]::text[]);
+select pg_temp.expect('authenticated peut appeler dans project', pg_temp.opened('authenticated', 'project'),
+  array[
+    'add_comment', 'add_cost', 'add_dependency', 'comments_of', 'delete_task', 'delete_time', 'from_deal',
+    'log_time', 'move_task', 'my_tasks', 'my_won_deals', 'project_get', 'projects_list', 'remove_dependency',
+    'save_project', 'save_task', 'stats', 'utilization']);
 select pg_temp.expect('anon peut appeler dans docs', pg_temp.opened('anon', 'docs'), array[]::text[]);
 select pg_temp.expect('authenticated peut appeler dans docs', pg_temp.opened('authenticated', 'docs'),
   array[

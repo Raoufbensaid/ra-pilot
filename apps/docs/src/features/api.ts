@@ -1,5 +1,5 @@
 /** Appels à la base de Ra Docs (espace « docs ») et à son stockage privé. */
-import { callRpc, useKitClient, useOrgId } from "@ra/kit";
+import { callRpc, randomName, useKitClient, useOrgId } from "@ra/kit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 
@@ -159,7 +159,7 @@ export function useUpload() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (a: {
-      file: Blob;
+      file: Blob | Uint8Array;
       name: string;
       type: string;
       docId: string | null;
@@ -174,7 +174,7 @@ export function useUpload() {
           p_id: null,
           p: a.meta ?? { title: a.name },
         }));
-      const path = `${org}/${id}/${crypto.randomUUID().replace(/-/g, "")}.${extOf(a.name)}`;
+      const path = `${org}/${id}/${randomName()}.${extOf(a.name)}`;
       const up = await supabase.storage
         .from(BUCKET)
         .upload(path, a.file, { contentType: a.type || "application/octet-stream" });

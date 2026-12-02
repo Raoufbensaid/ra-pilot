@@ -202,7 +202,8 @@ export default function DocScreen() {
 
   useEffect(() => {
     setPreview(null);
-    if (current && Platform.OS === "web") void fileUrl(current.storage_path).then(setPreview);
+    if (current && (Platform.OS === "web" || current.mime.startsWith("image/")))
+      void fileUrl(current.storage_path).then(setPreview);
   }, [current]);
 
   const open = async (path: string) => {
@@ -285,7 +286,7 @@ export default function DocScreen() {
                   unavailable=""
                   onPick={(file) =>
                     upload.mutate(
-                      { file, name: file.name, type: file.type, docId: d.id, note },
+                      { file: file.body, name: file.name, type: file.type, docId: d.id, note },
                       { onSuccess: () => setNote("") },
                     )
                   }

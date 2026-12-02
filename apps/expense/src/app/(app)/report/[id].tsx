@@ -25,11 +25,13 @@ import {
 } from "@ra/kit";
 import { Button, Card, confirm, Field, Notice, space, Text, textStyles, useTheme } from "@ra/ui";
 import { router, useLocalSearchParams } from "expo-router";
-import { Paperclip, Trash2 } from "lucide-react-native";
+import * as WebBrowser from "expo-web-browser";
+import { Paperclip, Pencil, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, Platform, Pressable, View } from "react-native";
+import { Image, Modal, Platform, Pressable, View } from "react-native";
 import {
+  type Item,
   type Report,
   receiptUrl,
   useDecide,
@@ -47,22 +49,25 @@ import { ReceiptPicker } from "@/features/receipt-picker";
 import { language } from "@/i18n";
 import { STATUS_TONE } from "../index";
 
-function ItemForm({ report }: { report: Report }) {
+const money = (cents: number) =>
+  cents ? (cents / 100).toFixed(2).replace(".", language === "fr" ? "," : ".") : "";
+
+function ItemForm({ report, item, onDone }: { report: Report; item?: Item; onDone?: () => void }) {
   const { t } = useTranslation();
   const c = useTheme();
   const settings = useSettings();
   const save = useSaveItem();
   const upload = useUploadReceipt();
   const ocr = useOcr();
-  const [day, setDay] = useState(todayIso());
-  const [category, setCategory] = useState<Category>("meal");
-  const [merchant, setMerchant] = useState("");
-  const [amount, setAmount] = useState("");
-  const [vat, setVat] = useState("");
-  const [km, setKm] = useState("");
-  const [cv, setCv] = useState("5");
-  const [note, setNote] = useState("");
-  const [receipt, setReceipt] = useState<string | null>(null);
+  const [day, setDay] = useState(item?.day ?? todayIso());
+  const [category, setCategory] = useState<Category>(item?.category ?? "meal");
+  const [merchant, setMerchant] = useState(item?.merchant ?? "");
+  const [amount, setAmount] = useState(item ? money(item.amount_cents) : "");
+  const [vat, setVat] = useState(item ? money(item.vat_cents) : "");
+  const [km, setKm] = useState(item?.km ? String(item.km) : "");
+  const [cv, setCv] = useState(item?.cv ? String(item.cv) : "5");
+  const [note, setNote] = useState(item?.note ?? "");
+  const [receipt, setReceipt] = useState<string | null>(item?.receipt_path ?? null);
   const [info, setInfo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const rates = settings.data?.mileage_rates ?? MILEAGE_RATES;
@@ -78,7 +83,7 @@ function ItemForm({ report }: { report: Report }) {
     save.mutate(
       {
         report: report.id,
-        id: null,
+        id: item?.id ?? null,
         data: {
           day,
           category,
@@ -100,19 +105,19 @@ function ItemForm({ report }: { report: Report }) {
           setNote("");
           setReceipt(null);
           setInfo(null);
+          onDone?.();
         },
       },
     );
   };
 
   return (
-    <Section title={t("report.add")}>
+    <Section title={item ? t("report.edit") : t("report.add")}>
       <Card>
         {ocr.element}
         {!mileage ? (
           <ReceiptPicker
             label={t("report.receipt")}
-            unavailable={t("report.receiptUnavailable")}
             onPick={(file) => {
               setInfo(null);
               upload.mutate(file, {
@@ -126,6 +131,7 @@ function ItemForm({ report }: { report: Report }) {
                 ocr
                   .recognize(file.dataUrl)
                   .then((text) => {
+                    if (__DEV__) console.log("[ocr]", text);
                     const g = extractReceipt(text);
                     if (g.amountCents === null && !g.date) return setInfo(t("report.unreadable"));
                     if (g.amountCents !== null)
@@ -223,6 +229,7 @@ function ItemForm({ report }: { report: Report }) {
           loading={save.isPending}
           disabled={upload.isPending}
         />
+        {onDone ? <Button variant="ghost" label={t("kit.cancel")} onPress={onDone} /> : null}
       </Card>
     </Section>
   );
@@ -241,6 +248,8 @@ export default function ReportScreen() {
   const decide = useDecide();
   const pay = useMarkPaid();
   const [comment, setComment] = useState("");
+  const [editing, setEditing] = useState<Item | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   const r = report.data;
   const editable = r?.mine && (r.status === "draft" || r.status === "rejected");
 
@@ -248,7 +257,8 @@ export default function ReportScreen() {
     const url = await receiptUrl(path);
     if (!url) return;
     if (Platform.OS === "web") window.open(url, "_blank", "noopener");
-    else void Linking.openURL(url);
+    else if (/\.(jpe?g|png|webp)$/i.test(path)) setViewing(url);
+    else void WebBrowser.openBrowserAsync(url);
   };
 
   return (
@@ -313,6 +323,16 @@ export default function ReportScreen() {
                         {editable ? (
                           <Pressable
                             accessibilityRole="button"
+                            accessibilityLabel={t("report.edit")}
+                            hitSlop={8}
+                            onPress={() => setEditing(i)}
+                          >
+                            <Pencil size={18} color={c.text} strokeWidth={1.75} />
+                          </Pressable>
+                        ) : null}
+                        {editable ? (
+                          <Pressable
+                            accessibilityRole="button"
                             accessibilityLabel={t("kit.delete")}
                             hitSlop={8}
                             onPress={() =>
@@ -334,7 +354,31 @@ export default function ReportScreen() {
               </ListCard>
             )}
           </Section>
-          {editable ? <ItemForm report={r} /> : null}
+          {editable ? (
+            <ItemForm
+              key={editing?.id ?? "new"}
+              report={r}
+              item={editing ?? undefined}
+              onDone={editing ? () => setEditing(null) : undefined}
+            />
+          ) : null}
+          <Modal
+            visible={viewing !== null}
+            animationType="fade"
+            onRequestClose={() => setViewing(null)}
+          >
+            <View style={{ flex: 1, backgroundColor: "#000000", padding: space.md, gap: space.md }}>
+              {viewing ? (
+                <Image
+                  source={{ uri: viewing }}
+                  resizeMode="contain"
+                  accessibilityLabel={t("report.view")}
+                  style={{ flex: 1, marginTop: space.xl }}
+                />
+              ) : null}
+              <Button variant="secondary" label={t("kit.close")} onPress={() => setViewing(null)} />
+            </View>
+          </Modal>
           <ErrorNotice
             error={submit.error ?? decide.error ?? pay.error ?? delItem.error ?? delReport.error}
             appKey="expense"

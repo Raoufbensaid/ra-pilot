@@ -64,7 +64,7 @@ export default function Browse() {
             onPick={(file) =>
               upload.mutate(
                 {
-                  file,
+                  file: file.body,
                   name: file.name,
                   type: file.type,
                   docId: null,

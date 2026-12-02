@@ -2,7 +2,7 @@
 
 import { useSession } from "@ra/auth";
 import type { Category } from "@ra/expense-core";
-import { callRpc, useKitClient, useOrgId } from "@ra/kit";
+import { callRpc, randomName, useKitClient, useOrgId } from "@ra/kit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { PickedFile } from "./receipt-picker";
@@ -151,7 +151,7 @@ export function useUploadReceipt() {
   return useMutation({
     mutationFn: async (file: PickedFile) => {
       if (!org || !userId) throw new Error("forbidden");
-      const name = `${crypto.randomUUID().replace(/-/g, "")}.${file.ext}`;
+      const name = `${randomName()}.${file.ext}`;
       const path = `${org}/${userId}/${name}`;
       const { error } = await supabase.storage
         .from(BUCKET)

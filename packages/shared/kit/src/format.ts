@@ -171,3 +171,17 @@ export function errorText(
   if (code.startsWith("invalid_")) return i18n.t("kit.errors.invalid_input");
   return i18n.t("kit.errors.generic");
 }
+
+/** Décode du base64 en octets (atob existe sur Hermes et sur le web). */
+export function base64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+/** Nom de fichier unique (crypto.randomUUID n'existe pas sur le téléphone). */
+export function randomName(): string {
+  const part = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+  return `${Date.now().toString(36)}${part()}${part()}`;
+}

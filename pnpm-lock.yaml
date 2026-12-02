@@ -1654,6 +1654,8 @@ importers:
 
   packages/expense/core: {}
 
+  packages/flow/core: {}
+
   packages/planning/core: {}
 
   packages/project/core: {}

@@ -32,6 +32,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import { errorText } from "./format";
 import { useWide } from "./shell";
 
 // ── Page ────────────────────────────────────────────────────────────────────
@@ -131,28 +132,10 @@ export function EmptyState({
   );
 }
 
-/** Code d'erreur métier renvoyé par la base (« forbidden », « not_found »…). */
-export function errorCode(error: unknown): string {
-  if (typeof error === "object" && error !== null) {
-    const message = String((error as { message?: unknown }).message ?? "");
-    if (/network|fetch/i.test(message)) return "network";
-    if (/^[a-z_]+$/.test(message)) return message;
-    const code = (error as { code?: unknown }).code;
-    if (code === "42501") return "forbidden";
-  }
-  return "generic";
-}
-
-/** Message lisible ; l'app peut fournir ses propres codes (clé i18n « <app>.errors.<code> »). */
+/** Message lisible ; l'app fournit ses propres codes (clé i18n « errors.<code> »). */
 export function useErrorText(appKey?: string): (error: unknown) => string {
   const { t, i18n } = useTranslation();
-  return (error) => {
-    const code = errorCode(error);
-    if (appKey && i18n.exists(`${appKey}.errors.${code}`)) return t(`${appKey}.errors.${code}`);
-    if (i18n.exists(`kit.errors.${code}`)) return t(`kit.errors.${code}`);
-    if (code.startsWith("invalid_")) return t("kit.errors.invalid_input");
-    return t("kit.errors.generic");
-  };
+  return (error) => errorText(error, { exists: (k) => i18n.exists(k), t: (k) => t(k) }, appKey);
 }
 
 export function ErrorNotice({ error, appKey }: { error: unknown; appKey?: string }) {

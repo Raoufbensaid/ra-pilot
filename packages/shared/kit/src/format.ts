@@ -137,3 +137,37 @@ export function toCsv(header: string[], rows: (string | number | null)[][]): str
   const lines = [header, ...rows].map((r) => r.map(cell).join(";"));
   return `﻿${lines.join("\r\n")}\r\n`;
 }
+
+/** Code d'erreur métier renvoyé par la base (« forbidden », « not_found »…). */
+export function errorCode(error: unknown): string {
+  if (typeof error === "object" && error !== null) {
+    const message = String((error as { message?: unknown }).message ?? "");
+    if (/network|fetch/i.test(message)) return "network";
+    if (/^[a-z_]+$/.test(message)) return message;
+    const code = (error as { code?: unknown }).code;
+    if (code === "42501") return "forbidden";
+  }
+  return "generic";
+}
+
+/**
+ * Message lisible d'une erreur. Les textes de l'app sont fusionnés à la racine
+ * par setupI18n : ses codes sont donc sous « errors.<code> » (ou, plus ancien,
+ * « <app>.errors.<code> »), puis viennent les messages communs du kit.
+ */
+export function errorText(
+  error: unknown,
+  i18n: { exists: (key: string) => boolean; t: (key: string) => string },
+  appKey?: string,
+): string {
+  const code = errorCode(error);
+  const keys = [
+    ...(appKey ? [`${appKey}.errors.${code}`] : []),
+    `errors.${code}`,
+    `kit.errors.${code}`,
+  ];
+  const found = keys.find((k) => i18n.exists(k));
+  if (found) return i18n.t(found);
+  if (code.startsWith("invalid_")) return i18n.t("kit.errors.invalid_input");
+  return i18n.t("kit.errors.generic");
+}

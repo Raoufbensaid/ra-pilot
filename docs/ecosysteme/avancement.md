@@ -67,7 +67,10 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
   (boîte de réception, notes internes, classement automatique par règles, règles d'automatisation, délais SLA,
   satisfaction, base de connaissances, réponses types suggérées, page de contact publique `/support/f/<clé>`,
   suivi et discussion `/support/s/<jeton>`, contact Ra CRM, pièces Ra Docs).
-- [ ] Restent : Flow, Ra Analytics dans Ra Pilot.
+- [x] **Ra Flow** : `20261205200000_flow.sql`, `supabase/tests/flow/flow.sql`, app `apps/flow` (éditeur par étapes,
+  18 déclencheurs, conditions, notifications, validations, attentes, tâches Ra Project, demandes Ra Support, modèles,
+  historique détaillé ; idempotent, sans boucle, jamais bloquant pour l'app d'origine).
+- [ ] Reste : Ra Analytics dans Ra Pilot.
 
 ## Vérifier un écran sans tables
 

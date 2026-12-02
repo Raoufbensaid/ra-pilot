@@ -227,8 +227,8 @@ export const RA_APPS: readonly RaApp[] = [
     accent: { face: "#FFB8BE", edge: "#F08891", ink: "#8E1724", text: "#8E1724" },
     webPath: "/flow",
     scheme: "raflow",
-    status: "soon",
-    quickAction: null,
+    status: "available",
+    quickAction: { path: "/approvals", label: { fr: "Mes validations", en: "My approvals" } },
   },
 ];
 

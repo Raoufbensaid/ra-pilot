@@ -146,6 +146,15 @@ export const SITE_APPS = [
     ink: "#0A5B56",
     icon: "life-buoy",
   },
+  {
+    id: "flow",
+    dir: "apps/flow",
+    path: "flow",
+    name: "Ra Flow",
+    face: "#FFB8BE",
+    ink: "#8E1724",
+    icon: "workflow",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */

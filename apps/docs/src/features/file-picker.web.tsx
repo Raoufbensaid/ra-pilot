@@ -2,12 +2,19 @@
 import { Button } from "@ra/ui";
 import { useRef } from "react";
 
+export interface PickedDoc {
+  name: string;
+  type: string;
+  size: number;
+  body: Blob | Uint8Array;
+}
+
 export function FilePicker({
   label,
   onPick,
 }: {
   label: string;
-  onPick: (file: File) => void;
+  onPick: (file: PickedDoc) => void;
   unavailable?: string;
 }) {
   const input = useRef<HTMLInputElement | null>(null);
@@ -22,7 +29,8 @@ export function FilePicker({
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
-          if (file && file.size <= 52428800) onPick(file);
+          if (file && file.size <= 52428800)
+            onPick({ name: file.name, type: file.type, size: file.size, body: file });
         }}
       />
       <Button label={label} onPress={() => input.current?.click()} />

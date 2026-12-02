@@ -5,6 +5,7 @@ import {
   formatDate,
   formatTime,
   Loading,
+  openSitePath,
   Page,
   PageHeader,
   Section,
@@ -24,7 +25,7 @@ import { Button, Card, Field, Notice, radius, space, Text, textStyles, useTheme 
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import {
   publicUrl,
   type Ticket,
@@ -292,13 +293,7 @@ function Side({ ticket }: { ticket: Ticket }) {
           <Text style={[textStyles.body, { color: c.text }]}>
             {t("ticket.docsCount", { count: ticket.docs })}
           </Text>
-          {Platform.OS === "web" ? (
-            <Button
-              variant="ghost"
-              label="Ra Docs →"
-              onPress={() => window.location.assign("/docs")}
-            />
-          ) : null}
+          <Button variant="ghost" label="Ra Docs →" onPress={() => openSitePath("/docs")} />
         </Card>
       </Section>
     </View>

@@ -112,7 +112,6 @@ function ItemForm({ report }: { report: Report }) {
         {!mileage ? (
           <ReceiptPicker
             label={t("report.receipt")}
-            unavailable={t("report.receiptUnavailable")}
             onPick={(file) => {
               setInfo(null);
               upload.mutate(file, {

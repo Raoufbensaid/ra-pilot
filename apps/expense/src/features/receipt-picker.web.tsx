@@ -6,7 +6,7 @@ import { Button } from "@ra/ui";
 import { useRef } from "react";
 
 export interface PickedFile {
-  blob: Blob;
+  blob: Blob | Uint8Array;
   type: string;
   ext: string;
   dataUrl: string | null;

@@ -11,6 +11,7 @@ import {
   KpiRow,
   Loading,
   monthBounds,
+  openSitePath,
   Page,
   PageHeader,
   parseEuros,
@@ -30,7 +31,7 @@ import { Button, Card, Field, Notice, radius, space, Text, textStyles, useTheme 
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { type Project, type Task, useAddCost, useMoveTask, useProject } from "@/features/api";
 import { ProjectForm } from "@/features/project-form";
 import { TaskDetail, TaskEditor } from "@/features/task-panel";
@@ -594,13 +595,11 @@ export default function ProjectPage() {
           <Text style={[textStyles.body, { color: c.text }]}>
             {t("project.docsCount", { count: p.docs })}
           </Text>
-          {Platform.OS === "web" ? (
-            <Button
-              variant="secondary"
-              label={t("project.openDocs")}
-              onPress={() => window.location.assign("/docs")}
-            />
-          ) : null}
+          <Button
+            variant="secondary"
+            label={t("project.openDocs")}
+            onPress={() => openSitePath("/docs")}
+          />
         </Card>
       </Section>
     </Page>

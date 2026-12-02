@@ -96,6 +96,17 @@ select pg_temp.check((select x ->> 'status' from jsonb_array_elements(achats.inv
 select pg_temp.expect_error(format('select achats.save_invoice(%L, %L)', current_setting('t.org'), jsonb_build_object(
   'supplier_id', current_setting('t.sup'), 'number', 'F-778', 'invoice_date', current_date, 'amount_ht_cents', 1)), 'duplicate_invoice');
 select pg_temp.expect_error(format('select achats.set_invoice_status(%L, ''paid'')', current_setting('t.inv')), 'invalid_state');
+-- Une facture en écart ne se valide que par un admin ; une facture payée ne bouge plus.
+reset role;
+select pg_temp.login('c');
+set local role authenticated;
+select pg_temp.expect_error(format('select achats.set_invoice_status(%L, ''approved'')', current_setting('t.inv')), 'forbidden');
+reset role;
+select pg_temp.login('a');
+set local role authenticated;
+select achats.set_invoice_status(current_setting('t.inv')::uuid, 'approved');
+select achats.set_invoice_status(current_setting('t.inv')::uuid, 'paid');
+select pg_temp.expect_error(format('select achats.set_invoice_status(%L, ''disputed'')', current_setting('t.inv')), 'invalid_state');
 
 -- ── 6. Budgets, réassort, Ra Devis ──
 select achats.save_budget(current_setting('t.org')::uuid, extract(year from current_date)::int, 'Fournitures', 500000);

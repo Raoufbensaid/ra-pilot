@@ -53,6 +53,9 @@ Branche : `feat/ecosysteme` (partie de `feat/pilot-dashboard-layout`, elle-même
 - [x] **Ra Stock** : `20261205150000_stock.sql` (+ `achats.suppliers`), `supabase/tests/stock/stock.sql`, app `apps/stock`
   (tableau de bord, produits + scan douchette / appareil photo, mouvements, inventaires, sortie depuis un devis
   accepté de Ra Devis).
+- [x] **Ra Achats** : `20261205160000_achats.sql`, `supabase/tests/achats/achats.sql`, app `apps/achats` (tableau de
+  bord + réassort Ra Stock, demandes + depuis un devis Ra Devis, offres comparées, commandes, réception dans
+  Ra Stock, factures rapprochées, fournisseurs, budgets et seuil).
 - [ ] Restent : Stock, Achats, Project, Support, Docs, Flow, Ra Analytics dans Ra Pilot.
 
 ## Vérifier un écran sans tables

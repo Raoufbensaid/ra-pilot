@@ -646,9 +646,19 @@ declare
 begin
   select * into v_i from achats.invoices where id = p_id for update;
   if v_i.id is null then raise exception 'not_found'; end if;
-  if p_status not in ('approved', 'paid', 'disputed') then raise exception 'invalid_state'; end if;
-  perform pilot.require_role(v_i.org_id, case when p_status = 'paid' then 'admin' else 'manager' end);
-  if p_status = 'paid' and v_i.status <> 'approved' then raise exception 'invalid_state'; end if;
+  -- Transitions permises : to_check / mismatch / disputed → approved | disputed ;
+  -- approved → paid | disputed. « paid » est définitif. Payer, ou valider une
+  -- facture en écart avec le reçu, est réservé à un admin.
+  if not (
+    (v_i.status in ('to_check', 'mismatch', 'disputed') and p_status = 'approved')
+    or (v_i.status in ('to_check', 'mismatch', 'approved') and p_status = 'disputed')
+    or (v_i.status = 'approved' and p_status = 'paid')
+  ) then
+    raise exception 'invalid_state';
+  end if;
+  perform pilot.require_role(v_i.org_id,
+    case when p_status = 'paid' or (p_status = 'approved' and v_i.status in ('mismatch', 'disputed')) then 'admin'
+         else 'manager' end);
   update achats.invoices set status = p_status where id = p_id;
   perform pilot.audit(v_i.org_id, 'achats', 'invoice.' || p_status, 'invoice', p_id::text);
   if p_status = 'paid' then

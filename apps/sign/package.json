@@ -7,6 +7,7 @@
     "@ra/apps": "workspace:*",
     "@ra/auth": "workspace:*",
     "@ra/i18n": "workspace:*",
+    "@ra/sign-core": "workspace:*",
     "@ra/ui": "workspace:*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "9.2.1",

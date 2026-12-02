@@ -1,6 +1,6 @@
 import "@/i18n";
 import { findApp } from "@ra/apps";
-import { SessionProvider, useActivateApp, useSession } from "@ra/auth";
+import { ActivationGate, SessionProvider, useSession } from "@ra/auth";
 import { ThemeProvider, useRaFonts, useTheme } from "@ra/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -23,10 +23,9 @@ function RootNavigator() {
   const c = useTheme();
   const { session, loading: sessionLoading } = useSession();
   const fontsReady = useRaFonts();
-  // Inscrit Ra CRM parmi les apps du compte (sans effet si c'est déjà fait).
-  useActivateApp("crm");
 
   const loading = sessionLoading || !fontsReady;
+  const isPublic = false;
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
   }, [loading]);
@@ -34,14 +33,22 @@ function RootNavigator() {
   if (loading) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
-      <Stack.Protected guard={session === null}>
-        <Stack.Screen name="sign-in" />
-      </Stack.Protected>
-      <Stack.Protected guard={session !== null}>
-        <Stack.Screen name="index" />
-      </Stack.Protected>
-    </Stack>
+    <ActivationGate appId="crm" appName="Ra CRM" bypass={isPublic}>
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}
+      >
+        <Stack.Protected guard={session === null}>
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+        <Stack.Protected guard={session !== null}>
+          <Stack.Screen name="(app)" />
+          <Stack.Screen name="contact/[id]" />
+          <Stack.Screen name="contact/edit" />
+          <Stack.Screen name="deal/edit" />
+          <Stack.Screen name="task/edit" />
+        </Stack.Protected>
+      </Stack>
+    </ActivationGate>
   );
 }
 

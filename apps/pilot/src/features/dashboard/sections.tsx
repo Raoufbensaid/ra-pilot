@@ -17,16 +17,20 @@ import {
 import type { TFunction } from "i18next";
 import { ChevronRight, Lightbulb } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
 import { language } from "@/i18n";
 import { formatCents } from "@/lib/format";
 import type { Dashboard, DashboardAction } from "./api";
+import type { CrmDashboard } from "./crm";
 import type { DevisDashboard } from "./devis";
 import { actionPath, openAppPath, openBudgetPath } from "./links";
+import type { SignDashboard } from "./sign";
 
 const MINT = TONES.mint;
 const HONEY = TONES.honey;
+const CLAY = TONES.clay;
+const PERI = TONES.peri;
 
 function money(cents: number) {
   return formatCents(cents, language);
@@ -67,9 +71,15 @@ const TODO_MAX = 10;
 export function TodoCard({
   budget,
   devis,
+  crm,
+  sign,
+  style,
 }: {
+  style?: StyleProp<ViewStyle>;
   budget: Dashboard | undefined;
   devis: DevisDashboard | undefined;
+  crm: CrmDashboard | undefined;
+  sign: SignDashboard | undefined;
 }) {
   const { t } = useTranslation();
   const c = useTheme();
@@ -93,12 +103,33 @@ export function TodoCard({
       meta: `${t("dashboard.validUntil", { date: dayName(a.validUntil) })} · Ra Devis`,
       open: () => void openAppPath("devis", `/quote/${a.quoteId}`),
     })),
+    ...(crm?.actions ?? []).map((a) => ({
+      key: `c-${a.taskId}`,
+      tone: CLAY.edge,
+      text: t("dashboard.actions.crm_task_due", { title: a.title }),
+      meta: `${t("dashboard.dueOn", { date: dayName(a.dueOn) })}${a.contactName ? ` · ${a.contactName}` : ""} · Ra CRM`,
+      open: () => void openAppPath("crm", "/"),
+    })),
+    ...(sign?.actions ?? []).map((a) => ({
+      key: `s-${a.requestId}`,
+      tone: PERI.edge,
+      text: t("dashboard.actions.signature_to_follow_up", {
+        signer: a.signerName,
+        title: a.title,
+      }),
+      meta: `${t("dashboard.signUntil", { date: dayName(a.expiresOn) })} · Ra Sign`,
+      open: () => void openAppPath("sign", `/request/${a.requestId}`),
+    })),
   ];
-  const total = (budget?.actionCount ?? 0) + (devis?.actionCount ?? 0);
+  const total =
+    (budget?.actionCount ?? 0) +
+    (devis?.actionCount ?? 0) +
+    (crm?.actionCount ?? 0) +
+    (sign?.actionCount ?? 0);
   const shown = items.slice(0, TODO_MAX);
   const more = total - shown.length;
   return (
-    <Card>
+    <Card style={style}>
       <View style={s.between}>
         <Text style={s.cardTitle}>{t("dashboard.todo")}</Text>
         {total > 0 ? (
@@ -177,6 +208,55 @@ export function DevisKpis({ data }: { data: DevisDashboard }) {
   );
 }
 
+// ── Chiffres de Ra CRM ──────────────────────────────────────────────────────
+
+export function CrmKpis({ data }: { data: CrmDashboard }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const s = styles(c);
+  return (
+    <View style={s.section}>
+      <Text style={s.sectionTitle}>Ra CRM</Text>
+      <View style={s.grid}>
+        <Tile label={t("dashboard.crmPipeline")} value={money(data.openCents)} tone="clay">
+          <Text style={[s.meta, { color: CLAY.ink }]}>
+            {t("dashboard.crmDeals", { count: data.openCount })}
+          </Text>
+        </Tile>
+        <Tile label={t("dashboard.crmWon")} value={money(data.wonMonthCents)}>
+          <Text style={s.meta}>{t("dashboard.crmDeals", { count: data.wonMonthCount })}</Text>
+        </Tile>
+        <Tile label={t("dashboard.crmOverdue")} value={String(data.overdueCount)}>
+          <Text style={s.meta}>{t("dashboard.crmOverdueHint")}</Text>
+        </Tile>
+      </View>
+    </View>
+  );
+}
+
+// ── Chiffres de Ra Sign ─────────────────────────────────────────────────────
+
+export function SignKpis({ data }: { data: SignDashboard }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const s = styles(c);
+  return (
+    <View style={s.section}>
+      <Text style={s.sectionTitle}>Ra Sign</Text>
+      <View style={s.grid}>
+        <Tile label={t("dashboard.signWaiting")} value={String(data.waitingCount)} tone="peri">
+          <Text style={[s.meta, { color: PERI.ink }]}>
+            {t("dashboard.signDocs", { count: data.waitingCount })}
+          </Text>
+        </Tile>
+        <Tile label={t("dashboard.signSigned")} value={String(data.signedMonthCount)}>
+          <Text style={s.meta}>{t("dashboard.signDocs", { count: data.signedMonthCount })}</Text>
+        </Tile>
+      </View>
+    </View>
+  );
+}
+
 // ── Chiffres clés ───────────────────────────────────────────────────────────
 
 function Tile({
@@ -189,7 +269,7 @@ function Tile({
   value: string;
   children?: React.ReactNode;
   /** Tuile mise en avant, à la couleur de son app. */
-  tone?: "mint" | "honey";
+  tone?: "mint" | "honey" | "clay" | "peri";
 }) {
   const c = useTheme();
   const s = styles(c);
@@ -473,7 +553,7 @@ const styles = (c: Palette) =>
     delta: { ...textStyles.meta },
     track: { height: 6, borderRadius: 3, backgroundColor: c.background, overflow: "hidden" },
     fill: { height: 6, borderRadius: 3 },
-    half: { flexGrow: 1, flexBasis: 260 },
+    half: { flexGrow: 1, flexShrink: 1, flexBasis: 260, minWidth: 0 },
     catRow: { gap: 4 },
     catName: { flexDirection: "row", alignItems: "center", gap: space.sm },
     amount: { ...textStyles.body, color: c.text, fontVariant: ["tabular-nums"] },

@@ -20,9 +20,15 @@ exception when others then
 end $$;
 grant execute on function pg_temp.expect_error(text, text) to authenticated, anon;
 
-create function pg_temp.login(p_letter text) returns void language sql as $$
+-- Connexion simulée : « amr » porte l'heure de la dernière authentification
+-- (code ou mot de passe), comme dans les jetons de Supabase.
+create function pg_temp.login_at(p_letter text, p_seconds_ago int) returns void language sql as $$
   select set_config('request.jwt.claims',
-    format('{"sub":"00000000-0000-4000-a000-00000000000%s","role":"authenticated"}', p_letter), true);
+    format('{"sub":"00000000-0000-4000-a000-00000000000%s","role":"authenticated","amr":[{"method":"otp","timestamp":%s}]}',
+      p_letter, floor(extract(epoch from now())) - p_seconds_ago), true);
+$$;
+create function pg_temp.login(p_letter text) returns void language sql as $$
+  select pg_temp.login_at(p_letter, 0);
 $$;
 
 -- ── 1. L'inscription crée le profil commun ──
@@ -97,6 +103,35 @@ end $$;
 select pg_temp.expect_error(
   'insert into budget.settings (user_id, monthly_budget_cents) values (''00000000-0000-4000-a000-00000000000a'', 1)',
   '42501');
+reset role;
+
+-- ── 7. Activer une nouvelle app demande une authentification récente ──
+-- Connexion vieille d'une heure : nouvelle app refusée ; le portail et une app
+-- déjà activée restent permis.
+select pg_temp.login_at('b', 3600);
+set local role authenticated;
+select pg_temp.expect_error('select pilot.activate_app(''crm'')', 'reauth_required');
+select pilot.activate_app('pilot');
+reset role;
+select pg_temp.login_at('a', 3600);
+set local role authenticated;
+select pilot.activate_app('budget');
+reset role;
+-- Jeton sans « amr » : refusé aussi.
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-00000000000b","role":"authenticated"}', true);
+set local role authenticated;
+select pg_temp.expect_error('select pilot.activate_app(''crm'')', 'reauth_required');
+reset role;
+-- Authentification d'il y a 2 minutes : acceptée.
+select pg_temp.login_at('b', 120);
+set local role authenticated;
+select pilot.activate_app('crm');
+do $$ begin
+  if not exists (select 1 from pilot.my_apps() where app_id = 'crm') then
+    raise exception '7 : crm activée pour B après authentification récente';
+  end if;
+end $$;
 reset role;
 
 -- ── 6. Sans compte : rien de lisible, rien d'appelable ──

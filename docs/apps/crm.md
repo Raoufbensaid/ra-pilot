@@ -1,21 +1,20 @@
 # Ra CRM
 
-- **Code** : `apps/crm` (`@ra/crm-app`), générée par `tooling/scripts/new-app.mjs`.
+- **Code** : `apps/crm` (`@ra/crm-app`), logique pure dans `packages/crm/core` (`@ra/crm-core`).
 - **Web** : https://ra-pilot.pages.dev/crm/
 - **Couleur** : argile (#FFB59C).
-- **Données** : schéma `crm`, créé vide.
-- **État** : coquille. L'app sert à suivre ses clients ; elle aura son propre cahier des charges.
+- **Données** : schéma `crm` (`contacts`, `activities`, `tasks`, `deals`), migration `20261203100000_crm.sql`, test `supabase/tests/crm/crm.sql`.
+- **Conception** : [../superpowers/specs/2026-12-01-ra-sign-crm-design.md](../superpowers/specs/2026-12-01-ra-sign-crm-design.md).
 
-## Ce que fait la coquille
+## Ce que fait l'app
 
-- connexion avec le compte Ra Pilot ;
-- activation de l'app pour le compte à l'ouverture ;
-- page « arrive bientôt » avec la description de l'app ;
-- bouton « Retour à Ra Pilot » et déconnexion.
+- **Aujourd'hui** : pipeline ouvert, gagné ce mois, tâches en retard, du jour, à venir et faites récemment (case à cocher).
+- **Contacts** : recherche, filtre par statut (prospect, client, inactif), fiche avec coordonnées, notes, tâches, affaires et journal (appel, e-mail, rendez-vous, note).
+- **Affaires** : pipeline par étape (nouveau, proposition, négociation, gagné, perdu) avec le total de chaque étape.
+- **Ra Pilot** : `crm.pilot_dashboard()` donne les tâches à faire (« À traiter ») et les chiffres de la section Ra CRM.
 
-## Pour la développer
+## Règles
 
-1. Écrire son cahier des charges et sa conception.
-2. Créer ses tables et fonctions dans le schéma `crm` par une nouvelle migration, avec RLS et fonctions `security definer`, et les ajouter à `supabase/tests/security.sql`.
-3. Passer son statut à `"available"` dans `@ra/apps`.
-4. Si le portail doit afficher un résumé, créer une passerelle `crm.pilot_summary()`.
+- Montants en centimes entiers.
+- Une affaire gagnée ou perdue reçoit sa date de clôture ; elle s'efface si l'affaire se rouvre.
+- Une affaire gagnée fait passer son contact au statut « client ».

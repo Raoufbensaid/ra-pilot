@@ -1,40 +1,55 @@
 /**
- * Cartes d'apps du portail : raccourcis vers les apps ouvertes et à venir,
- * carte d'une app à activer, liste des apps prévues.
+ * Cartes d'apps du portail : icône d'une app, carte d'une app à activer,
+ * liste des apps prévues.
  */
 import type { RaApp } from "@ra/apps";
+import { Button, Card, type Palette, radius, space, Text, textStyles, useTheme } from "@ra/ui";
 import {
-  Button,
-  Card,
-  type Palette,
-  radius,
-  shadow,
-  slab,
-  space,
-  Text,
-  TONES,
-  type Tone,
-  textStyles,
-  useTheme,
-} from "@ra/ui";
-import { FileText, PenTool, Users, Wallet } from "lucide-react-native";
+  CalendarRange,
+  Clock,
+  FileText,
+  FolderKanban,
+  FolderOpen,
+  IdCard,
+  LifeBuoy,
+  Package,
+  PenTool,
+  Receipt,
+  ShoppingCart,
+  Users,
+  Wallet,
+  Workflow,
+} from "lucide-react-native";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { language } from "@/i18n";
-import { openApp, useActivateAndOpen } from "./api";
+import { ActivateDialog } from "./activate-dialog";
+import { openApp } from "./api";
 
-/** Famille de couleur de chaque app dans la charte. */
-const APP_TONE: Record<string, Tone> = {
-  budget: "mint",
-  devis: "honey",
-  sign: "peri",
-  crm: "clay",
-  pilot: "slate",
+/** Couleurs d'une app (catalogue @ra/apps) : face, tranche, encre. */
+export function appColors(app: RaApp): { face: string; edge: string; ink: string } {
+  return { face: app.accent.face, edge: app.accent.edge, ink: app.accent.ink };
+}
+
+const ICONS = {
+  wallet: Wallet,
+  "file-text": FileText,
+  "pen-tool": PenTool,
+  users: Users,
+  clock: Clock,
+  receipt: Receipt,
+  package: Package,
+  "folder-kanban": FolderKanban,
+  "life-buoy": LifeBuoy,
+  "calendar-range": CalendarRange,
+  "id-card": IdCard,
+  "shopping-cart": ShoppingCart,
+  "folder-open": FolderOpen,
+  workflow: Workflow,
 };
 
-const ICONS = { wallet: Wallet, "file-text": FileText, "pen-tool": PenTool, users: Users };
-
-function AppIcon({
+export function AppIcon({
   app,
   size = 36,
   onTone = false,
@@ -44,7 +59,7 @@ function AppIcon({
   /** Posée sur une surface de sa propre couleur : fond blanc pour rester visible. */
   onTone?: boolean;
 }) {
-  const tone = TONES[APP_TONE[app.id] ?? "slate"];
+  const tone = appColors(app);
   const Icon = ICONS[app.icon as keyof typeof ICONS] ?? Wallet;
   return (
     <View
@@ -76,58 +91,22 @@ function Header({ app }: { app: RaApp }) {
   );
 }
 
-/** Raccourcis vers les apps : celles ouvertes (à leur couleur) puis celles à venir. */
-export function AppShortcuts({ active, soon }: { active: RaApp[]; soon: RaApp[] }) {
-  const { t } = useTranslation();
-  const c = useTheme();
-  const s = styles(c);
-  return (
-    <View style={s.shortcuts}>
-      {active.map((app) => {
-        const tone = TONES[APP_TONE[app.id] ?? "slate"];
-        return (
-          <Pressable
-            key={app.id}
-            accessibilityRole="button"
-            accessibilityLabel={t("home.open", { name: app.name })}
-            onPress={() => void openApp(app)}
-            style={({ pressed }) => [
-              s.shortcut,
-              { backgroundColor: tone.face, boxShadow: slab(tone.edge, 3) },
-              pressed && { transform: [{ translateY: 2 }] },
-            ]}
-          >
-            <AppIcon app={app} size={34} onTone />
-            <Text style={[s.name, { color: tone.ink }]}>{app.name.replace(/^Ra /, "")}</Text>
-          </Pressable>
-        );
-      })}
-      {soon.map((app) => (
-        <View
-          key={app.id}
-          style={[s.shortcut, { backgroundColor: c.surface, boxShadow: shadow.blockLow }]}
-        >
-          <AppIcon app={app} size={34} />
-          <Text style={[s.name, { color: c.textSecondary }]}>{app.name.replace(/^Ra /, "")}</Text>
-          <Text style={s.soonTag}>{t("dashboard.soonShort")}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** App disponible pas encore ouverte : l'activer l'ouvre aussitôt. */
+/** App disponible pas encore ouverte : on l'active après vérification, puis elle s'ouvre. */
 export function AvailableAppCard({ app }: { app: RaApp }) {
   const { t } = useTranslation();
-  const activate = useActivateAndOpen();
+  const [asking, setAsking] = useState(false);
   return (
     <Card>
       <Header app={app} />
       <Button
         variant="secondary"
         label={t("home.activate", { name: app.name })}
-        loading={activate.isPending}
-        onPress={() => activate.mutate(app)}
+        onPress={() => setAsking(true)}
+      />
+      <ActivateDialog
+        app={asking ? app : null}
+        onClose={() => setAsking(false)}
+        onActivated={(a) => void openApp(a)}
       />
     </Card>
   );
@@ -181,14 +160,4 @@ const styles = (c: Palette) =>
     planned: { backgroundColor: c.background, color: c.textSecondary },
     list: { paddingVertical: space.xs, gap: 0 },
     soonName: { flexDirection: "row", alignItems: "center", gap: space.sm },
-    shortcuts: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-    shortcut: {
-      flexGrow: 1,
-      flexBasis: 110,
-      alignItems: "center",
-      gap: 6,
-      paddingVertical: space.md,
-      borderRadius: radius.md,
-    },
-    soonTag: { ...textStyles.meta, fontSize: 12, color: c.textFaint },
   });

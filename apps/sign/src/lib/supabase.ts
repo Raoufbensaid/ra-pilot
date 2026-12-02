@@ -1,6 +1,6 @@
 /**
- * Client Supabase de Ra Sign. L'app n'a pas encore de données à elle : elle se
- * sert du compte commun (espace « pilot ») pour la connexion et l'activation.
+ * Client Supabase de Ra Sign : espace « sign » par défaut. La connexion et
+ * l'activation passent par le compte commun (espace « pilot »).
  */
 import { createSupabaseClient } from "@ra/auth";
 
@@ -10,4 +10,4 @@ const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
 /** Faux si le fichier .env n'est pas encore rempli. */
 export const supabaseConfigured = Boolean(url && key);
 
-export const supabase = createSupabaseClient({ url, key, schema: "pilot" });
+export const supabase = createSupabaseClient({ url, key, schema: "sign" });

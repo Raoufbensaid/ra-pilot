@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -6,6 +6,8 @@ import { RA_APPS } from "../../packages/shared/apps/src/index.ts";
 import {
   addInstallTags,
   manifestFor,
+  nestedRoutes,
+  pageCopies,
   redirectsFor,
   SITE_APPS,
   topLevelRoutes,
@@ -21,7 +23,9 @@ describe("redirectsFor", () => {
         { path: "crm", routes: ["clients"] },
       ]),
     );
-    expect(out).toContain("/budget/t  /budget/  200");
+    // Les pages elles-mêmes sont des fichiers (copies de la page d'accueil) :
+    // seules leurs sous-adresses ont besoin d'une règle.
+    expect(out).not.toContain("/budget/t  /budget/  200");
     expect(out).toContain("/budget/t/*  /budget/  200");
     expect(out).toContain("/budget/teams/*  /budget/  200");
     expect(out).toContain("/crm/clients/*  /crm/  200");
@@ -69,13 +73,39 @@ describe("redirectsFor", () => {
     expect(out.some((l) => l.startsWith("/sign-in  /budget"))).toBe(false);
     // Les anciennes adresses passent avant les pages du portail.
     expect(out.indexOf("/t/*  /budget/t/:splat  302")).toBeLessThan(
-      out.indexOf("/settings  /  200"),
+      out.indexOf("/settings/*  /  200"),
     );
+  });
+
+  it("ne met d'étoile que sur les pages qui ont des sous-pages", () => {
+    const out = lines(redirectsFor([{ path: "time", routes: ["p", "sheet"], nested: ["p"] }]));
+    expect(out.some((l) => l.startsWith("/time/sheet"))).toBe(false);
+    expect(out).toContain("/time/p/*  /time/  200");
+  });
+
+  it("le site réel reste sous la limite de 100 règles appliquées par Cloudflare", () => {
+    const root = join(import.meta.dirname, "../..");
+    const apps = SITE_APPS.map((a) => {
+      const dir = join(root, a.dir, "src/app");
+      return { path: a.path, routes: topLevelRoutes(dir), nested: nestedRoutes(dir) };
+    });
+    const out = lines(redirectsFor(apps));
+    expect(out.length).toBeLessThanOrEqual(100);
   });
 
   it("refuse un chemin ou une route invalide", () => {
     expect(() => redirectsFor([{ path: "../x", routes: [] }])).toThrow();
     expect(() => redirectsFor([{ path: "budget", routes: ["_expo"] }])).toThrow();
+  });
+});
+
+describe("pageCopies", () => {
+  it("place une copie de la page d'accueil à l'adresse de chaque page", () => {
+    expect(pageCopies("time", ["sheet", "team"])).toEqual([
+      "time/sheet/index.html",
+      "time/team/index.html",
+    ]);
+    expect(pageCopies("", ["settings"])).toEqual(["settings/index.html"]);
   });
 });
 
@@ -104,12 +134,37 @@ describe("topLevelRoutes", () => {
       touch(f);
     }
     expect(topLevelRoutes(dir)).toEqual(["history", "picker", "sign-in", "t", "teams"]);
+    expect(nestedRoutes(dir)).toEqual(["t", "teams"]);
   });
 
   it("refuse une route dynamique au premier niveau, qui capturerait les fichiers", () => {
     dir = mkdtempSync(join(tmpdir(), "routes-"));
     touch("[slug].tsx");
     expect(() => topLevelRoutes(dir)).toThrow();
+  });
+});
+
+describe("pages des apps publiées", () => {
+  // Le routeur retire l'adresse de base au début du chemin : sous « /sign »,
+  // une page « sign-in » deviendrait « /sign/-in », introuvable.
+  it("aucune page ne commence comme l'adresse de son app", () => {
+    for (const app of SITE_APPS.filter((a) => a.path !== "")) {
+      const routes = topLevelRoutes(join(import.meta.dirname, "../..", app.dir, "src/app"));
+      expect(
+        routes.filter((r) => r.startsWith(app.path)),
+        app.id,
+      ).toEqual([]);
+    }
+  });
+
+  it("chaque action rapide du portail mène à une page qui existe dans son app", () => {
+    for (const app of RA_APPS) {
+      if (!app.quickAction) continue;
+      const dir = join(import.meta.dirname, "../../apps", app.id, "src/app");
+      const rel = app.quickAction.path === "/" ? "index" : app.quickAction.path.slice(1);
+      const found = [dir, join(dir, "(app)")].some((base) => existsSync(join(base, `${rel}.tsx`)));
+      expect(found, `${app.id} ${app.quickAction.path}`).toBe(true);
+    }
   });
 });
 

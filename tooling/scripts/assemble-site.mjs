@@ -65,6 +65,96 @@ export const SITE_APPS = [
     ink: "#A63A12",
     icon: "users",
   },
+  {
+    id: "time",
+    dir: "apps/time",
+    path: "time",
+    name: "Ra Time",
+    face: "#A8DCF5",
+    ink: "#0B5579",
+    icon: "clock",
+  },
+  {
+    id: "planning",
+    dir: "apps/planning",
+    path: "planning",
+    name: "Ra Planning",
+    face: "#FFC8DD",
+    ink: "#93204F",
+    icon: "calendar-range",
+  },
+  {
+    id: "rh",
+    dir: "apps/rh",
+    path: "rh",
+    name: "Ra RH",
+    face: "#C9D3E6",
+    ink: "#2E3F66",
+    icon: "id-card",
+  },
+  {
+    id: "expense",
+    dir: "apps/expense",
+    path: "expense",
+    name: "Ra Expense",
+    face: "#D9EDA5",
+    ink: "#3F5708",
+    icon: "receipt",
+  },
+  {
+    id: "stock",
+    dir: "apps/stock",
+    path: "stock",
+    name: "Ra Stock",
+    face: "#EAD9C0",
+    ink: "#5E3F14",
+    icon: "package",
+  },
+  {
+    id: "achats",
+    dir: "apps/achats",
+    path: "achats",
+    name: "Ra Achats",
+    face: "#F3C6F0",
+    ink: "#7A2475",
+    icon: "shopping-cart",
+  },
+  {
+    id: "docs",
+    dir: "apps/docs",
+    path: "docs",
+    name: "Ra Docs",
+    face: "#DCDAD3",
+    ink: "#45423A",
+    icon: "folder-open",
+  },
+  {
+    id: "project",
+    dir: "apps/project",
+    path: "project",
+    name: "Ra Project",
+    face: "#D7C8FF",
+    ink: "#4A2AA8",
+    icon: "folder-kanban",
+  },
+  {
+    id: "support",
+    dir: "apps/support",
+    path: "support",
+    name: "Ra Support",
+    face: "#A7E5E0",
+    ink: "#0A5B56",
+    icon: "life-buoy",
+  },
+  {
+    id: "flow",
+    dir: "apps/flow",
+    path: "flow",
+    name: "Ra Flow",
+    face: "#FFB8BE",
+    ink: "#8E1724",
+    icon: "workflow",
+  },
 ];
 
 /** Fond des écrans (charte : thème clair). */
@@ -152,6 +242,36 @@ export function topLevelRoutes(appRoutesDir) {
 }
 
 /**
+ * Pages du premier niveau qui ont des sous-pages (dossiers, groupes compris) :
+ * seules celles-ci ont besoin d'une règle « /page/* ». Cloudflare Pages
+ * n'accepte que 100 règles avec étoile ; les autres règles sont ignorées.
+ */
+export function nestedRoutes(appRoutesDir) {
+  const found = new Set();
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const name = entry.name;
+      if (!entry.isDirectory() || name.startsWith("_") || name.startsWith(".")) continue;
+      if (/^\(.+\)$/.test(name)) walk(join(dir, name));
+      else found.add(name);
+    }
+  };
+  walk(appRoutesDir);
+  return [...found].sort();
+}
+
+/**
+ * Copies de la page d'accueil d'une app, une par page (« time/sheet/index.html ») :
+ * un rechargement ou un lien direct trouve un vrai fichier, sans règle. Cloudflare
+ * n'applique que 100 règles _redirects, trop peu pour toutes les pages des apps.
+ */
+export function pageCopies(path, routes) {
+  return routes.map((route) =>
+    path === "" ? `${route}/index.html` : `${path}/${route}/index.html`,
+  );
+}
+
+/**
  * Règles _redirects. Chez Cloudflare, ces règles passent avant les fichiers :
  * on ne réécrit donc que les adresses des pages (jamais « /budget/* », qui
  * capturerait aussi les fichiers JavaScript). Chaque page sert la page
@@ -161,15 +281,17 @@ export function topLevelRoutes(appRoutesDir) {
  */
 export function redirectsFor(apps) {
   const lines = [];
-  for (const { path, routes } of apps) {
+  for (const { path, routes, nested } of apps) {
     if (!VALID_PATH.test(path)) throw new Error(`Chemin d'app invalide : ${path}`);
     const prefix = path === "" ? "" : `/${path}`;
     for (const route of routes) {
       if (!VALID_ROUTE.test(route) || RESERVED.has(route)) {
         throw new Error(`Route invalide pour ${prefix || "/"} : ${route}`);
       }
-      lines.push(`${prefix}/${route}  ${prefix}/  200`);
-      lines.push(`${prefix}/${route}/*  ${prefix}/  200`);
+      // La page elle-même est un fichier (pageCopies) ; seules ses sous-adresses
+      // (« /docs/s/<jeton> ») passent par une règle. Sans liste « nested »,
+      // chaque page est supposée en avoir.
+      if (!nested || nested.includes(route)) lines.push(`${prefix}/${route}/*  ${prefix}/  200`);
     }
   }
   const portal = apps.find((a) => a.path === "");
@@ -219,7 +341,16 @@ export function assembleSite({ apps = SITE_APPS, root, outDir, build = true }) {
       const index = join(target, "index.html");
       writeFileSync(index, addInstallTags(readFileSync(index, "utf8"), app));
     }
-    withRoutes.push({ path, routes: topLevelRoutes(join(appDir, "src", "app")) });
+    const routesDir = join(appDir, "src", "app");
+    const routes = topLevelRoutes(routesDir);
+    const html = readFileSync(join(target, "index.html"));
+    for (const rel of pageCopies(path, routes)) {
+      const file = join(outDir, rel);
+      if (existsSync(file)) throw new Error(`${rel} existe déjà : une page masquerait un fichier`);
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, html);
+    }
+    withRoutes.push({ path, routes, nested: nestedRoutes(routesDir) });
   }
   writeFileSync(join(outDir, "_redirects"), redirectsFor(withRoutes));
 }

@@ -53,7 +53,7 @@ Achats ↔ Budget passent donc par Analytics, pas par une écriture dans Ra Budg
 
 | Vérification                                                                                                   | Résultat                                                                                  |
 | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Tests SQL : 28 fichiers (anciens et nouveaux), sur les 11 nouvelles migrations répétées ensemble puis annulées | 28 / 28                                                                                   |
+| Tests SQL : 28 fichiers (anciens et nouveaux), sur les 12 nouvelles migrations répétées ensemble puis annulées | 28 / 28                                                                                   |
 | `security.sql` : liste exacte des fonctions ouvertes, schéma par schéma                                        | réussi                                                                                    |
 | Tests unitaires (`pnpm test`, 42 tâches)                                                                       | 310 tests réussis                                                                         |
 | `pnpm test:emails` / `pnpm test:tooling`                                                                       | 14 / 14 et 25 / 25                                                                        |
@@ -79,7 +79,7 @@ Dans cet ordre, avec ton accord à chaque étape :
 
 1. **Relire et fusionner la branche** `feat/ecosysteme` (elle contient aussi Ra Sign, Ra CRM et le nouveau
    tableau de bord, pas encore fusionnés).
-2. **Envoyer les 11 migrations** (`20261205100000` à `20261205210000`) : d'abord
+2. **Envoyer les 12 migrations** (`20261205100000` à `20261205210000`) : d'abord
    `pnpm exec supabase db push --remote --dry-run`, puis l'envoi réel.
 3. **`config push`** pour exposer les 10 nouveaux espaces à l'API (`supabase/config.toml`), après
    `supabase config diff` pour garder les réglages d'authentification et de stockage en ligne.
